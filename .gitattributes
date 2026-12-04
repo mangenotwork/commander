@@ -1,0 +1,6 @@
+# 脚本换行符：Linux 的 sh 必须是 LF，Windows 的 bat 保持 CRLF
+*.sh text eol=lf
+*.bat text eol=crlf
+master/Dockerfile text eol=lf
+slave_linux/Dockerfile text eol=lf
+slave_windows/Dockerfile text eol=lf

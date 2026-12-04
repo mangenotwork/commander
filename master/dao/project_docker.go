@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"gitee.com/mangenotework/commander/common/entity"
-	"gitee.com/mangenotework/commander/common/logger"
-	"gitee.com/mangenotework/commander/common/utils"
+	"github.com/mangenotwork/commander/common/entity"
+	"github.com/mangenotwork/commander/common/logger"
+	"github.com/mangenotwork/commander/common/utils"
 
 	"github.com/boltdb/bolt"
 )
@@ -32,9 +32,6 @@ func (dao *DaoProjectDocker) GetALL() ([]*entity.ProjectDocker, []string) {
 	var data []*entity.ProjectDocker
 	var keys []string
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	_ = db.View(func(tx *bolt.Tx) error {
 		b := tx.Bucket([]byte(TABLE_Project_Docker))
 		c := b.Cursor()
@@ -62,9 +59,6 @@ var ProjectDockerContainerBucketName = "ProjectDockerContainer_%s" // %s 是项�
 
 func (dao *DaoProjectDocker) SetProjectDockerContainer(project, containerId string, value *entity.DockerContainerDeploy) error {
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	var err error
 	return db.Update(func(tx *bolt.Tx) error {
 		bkName := fmt.Sprintf(ProjectDockerContainerBucketName, project)
@@ -91,9 +85,6 @@ func (dao *DaoProjectDocker) SetProjectDockerContainer(project, containerId stri
 
 func (dao *DaoProjectDocker) GetProjectDockerContainer(project string) ([]*entity.DockerContainerDeploy, []string, error) {
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	var data []*entity.DockerContainerDeploy
 	var keys []string
 	bkName := fmt.Sprintf(ProjectDockerContainerBucketName, project)
@@ -120,9 +111,6 @@ func (dao *DaoProjectDocker) GetProjectDockerContainer(project string) ([]*entit
 
 func (dao *DaoProjectDocker) DelProjectDockerContainer(project, containerId string) error {
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	bkName := fmt.Sprintf(ProjectDockerContainerBucketName, project)
 	return db.Update(func(tx *bolt.Tx) error {
 		b := tx.Bucket([]byte(bkName))

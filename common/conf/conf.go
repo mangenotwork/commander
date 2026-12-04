@@ -5,7 +5,8 @@ import (
 	"io/ioutil"
 	"os"
 
-	"gitee.com/mangenotework/commander/common/logger"
+	"github.com/mangenotwork/commander/common/entity"
+	"github.com/mangenotwork/commander/common/logger"
 
 	yaml "gopkg.in/yaml.v3"
 )
@@ -15,13 +16,14 @@ var SlaveConf *slaveConfigs
 
 // masterConfigs master 配置
 type masterConfigs struct {
-	HttpServer        *HttpServer `yaml:"httpServer"`
-	UdpServer         *UdpServer  `yaml:"udpServer"`
-	TcpServer         *TcpServer  `yaml:"tcpServer"`
-	ExeStoreHousePath string      `yaml:"exeStoreHousePath"`
-	ProjectPath       string      `yaml:"projectPath"`
-	Jwt               *Jwt        `yaml:"jwt"`
-	DBPath            *DBPath     `yaml:"dbPath"`
+	HttpServer        *HttpServer     `yaml:"httpServer"`
+	UdpServer         *UdpServer      `yaml:"udpServer"`
+	TcpServer         *TcpServer      `yaml:"tcpServer"`
+	ExeStoreHousePath string          `yaml:"exeStoreHousePath"`
+	ProjectPath       string          `yaml:"projectPath"`
+	Jwt               *Jwt            `yaml:"jwt"`
+	DBPath            *DBPath         `yaml:"dbPath"`
+	Security          *SecurityConfig `yaml:"security"`
 }
 
 // slaveConfigs slave 配置
@@ -79,6 +81,15 @@ type SlaveFileServer struct {
 	Secret string `yaml:"secret"`
 }
 
+// SecurityConfig master 安全策略配置（configs.yaml 中 security 段）
+type SecurityConfig struct {
+	PasswordExpireDays int      `yaml:"passwordExpireDays"` // 密码有效期（天），默认 30
+	LoginFailLimit     int      `yaml:"loginFailLimit"`     // 登录失败阈值，默认 5
+	LockMinutes        int      `yaml:"lockMinutes"`        // 锁定时长（分钟），默认 30
+	AuditRetentionDays int      `yaml:"auditRetentionDays"` // 审计保留天数，默认 90
+	TrustedProxies     []string `yaml:"trustedProxies"`     // 可信代理 IP/CIDR
+}
+
 // InitConf 读取yaml文件
 // 获取配置
 func InitConf(obj interface{}) {
@@ -117,4 +128,32 @@ func fileExists(name string) bool {
 		}
 	}
 	return true
+}
+
+// MasterSecurity 返回当前生效的安全策略（configs.yaml 未配置时使用默认值）
+func MasterSecurity() *entity.SecuritySettings {
+	settings := &entity.SecuritySettings{
+		PasswordExpireDays: 30,
+		LoginFailLimit:     5,
+		LockMinutes:        30,
+		AuditRetentionDays: 90,
+	}
+	if MasterConf == nil || MasterConf.Security == nil {
+		return settings
+	}
+	s := MasterConf.Security
+	if s.PasswordExpireDays > 0 {
+		settings.PasswordExpireDays = s.PasswordExpireDays
+	}
+	if s.LoginFailLimit > 0 {
+		settings.LoginFailLimit = s.LoginFailLimit
+	}
+	if s.LockMinutes > 0 {
+		settings.LockMinutes = s.LockMinutes
+	}
+	if s.AuditRetentionDays > 0 {
+		settings.AuditRetentionDays = s.AuditRetentionDays
+	}
+	settings.TrustedProxies = s.TrustedProxies
+	return settings
 }

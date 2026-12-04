@@ -11,9 +11,14 @@ type Task struct {
 	Note     string // 任务描述
 }
 
-// Operate  操作记录
+// Operate  操作/安全审计记录
 type Operate struct {
-	Date     string
-	ClientIp string
-	Note     string
+	Key      string `json:"Key,omitempty"` // 存储 key（删除时使用）
+	Date     string // 事件时间
+	ClientIp string // 客户端 IP
+	Note     string // 事件描述
+	Type     string // 事件类型：security / operate
+	Account  string // 账号
+	Result   string // 结果：success / fail
+	Detail   string // 补充信息
 }

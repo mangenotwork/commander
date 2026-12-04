@@ -1,3 +1,6 @@
 master:
-  host: 127.0.0.1
+  host: 10.0.40.203
   port: 16666
+
+# master HTTP 通讯地址
+masterHttp: "http://10.0.40.203:18888"

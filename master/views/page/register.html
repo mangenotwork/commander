@@ -1,18 +1,57 @@
-<html lang="zh-CN"><head>
-    {[template "__head.html"]}
-<body>
+<!DOCTYPE html>
+<html lang="zh-CN">
 
-<div class="container">
-    <form action="/register" method="post" class="form-signin">
-        <h2 class="form-signin-heading">注册到 ManGe Commander</h2>
-        <label for="account" class="sr-only">账号</label>
-        <input type="text" id="account" name="account" class="form-control" placeholder="" required="" autofocus="">
-        <br/>
-        <label for="password" class="sr-only">密码</label>
-        <input type="password" id="password" name="password" class="form-control" placeholder="" required="">
-        <br/>
-        <button class="btn btn-lg btn-default btn-block" type="submit">提交</button>
-    </form>
+{[template "__head.html"]}
+
+<body class="auth-page">
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-brand">Commander</div>
+        <div class="auth-desc">首次使用，请创建初始账号</div>
+
+        <form id="register_form" action="/register" method="post">
+            <div class="form-group">
+                <label for="account">账号</label>
+                <input type="text" id="account" name="account" class="form-control"
+                       placeholder="至少 3 个字符" autocomplete="username" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" name="password" class="form-control"
+                       placeholder="至少 8 位，建议包含字母与数字" autocomplete="new-password" required>
+            </div>
+            <div class="form-group">
+                <label for="confirm_password">确认密码</label>
+                <input type="password" id="confirm_password" name="confirm_password" class="form-control"
+                       placeholder="请再次输入密码" autocomplete="new-password" required>
+                <div class="form-help" id="register_tip">密码长度至少 8 位，两次输入需一致。</div>
+            </div>
+            <button class="btn btn-default btn-block" type="submit">创建账号</button>
+        </form>
+
+        <div class="auth-footer">
+            <a href="/docs">使用文档</a> · <a href="/">返回首页</a>
+        </div>
+    </div>
 </div>
+
+<script>
+    document.getElementById('register_form').addEventListener('submit', function (e) {
+        var password = document.getElementById('password').value;
+        var confirm = document.getElementById('confirm_password').value;
+        var tip = document.getElementById('register_tip');
+        if (password.length < 8) {
+            e.preventDefault();
+            tip.textContent = '密码长度至少 8 位。';
+            tip.style.color = '#a94442';
+            return;
+        }
+        if (password !== confirm) {
+            e.preventDefault();
+            tip.textContent = '两次输入的密码不一致。';
+            tip.style.color = '#a94442';
+        }
+    });
+</script>
 </body>
 </html>

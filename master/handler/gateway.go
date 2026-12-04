@@ -3,9 +3,9 @@ package handler
 import (
 	"strings"
 
-	"gitee.com/mangenotework/commander/common/logger"
-	"gitee.com/mangenotework/commander/common/protocol"
-	"gitee.com/mangenotework/commander/master/dao"
+	"github.com/mangenotwork/commander/common/logger"
+	"github.com/mangenotwork/commander/common/protocol"
+	"github.com/mangenotwork/commander/master/dao"
 
 	"github.com/gin-gonic/gin"
 )

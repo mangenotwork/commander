@@ -2,8 +2,8 @@ package dao
 
 import (
 	"encoding/json"
-	"gitee.com/mangenotework/commander/common/entity"
-	"gitee.com/mangenotework/commander/common/logger"
+	"github.com/mangenotwork/commander/common/entity"
+	"github.com/mangenotwork/commander/common/logger"
 	"github.com/boltdb/bolt"
 )
 
@@ -31,9 +31,6 @@ func (dao *DaoHttpsProxy) GetALL() ([]*entity.HttpsProxy, []string) {
 	var data []*entity.HttpsProxy
 	var keys []string
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	_ = db.View(func(tx *bolt.Tx) error {
 		b := tx.Bucket([]byte(TABLE_HttpsProxy))
 		c := b.Cursor()
@@ -78,9 +75,6 @@ func (dao *DaoSocket5Proxy) GetALL() ([]*entity.Socket5Proxy, []string) {
 	var data []*entity.Socket5Proxy
 	var keys []string
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	_ = db.View(func(tx *bolt.Tx) error {
 		b := tx.Bucket([]byte(TABLE_Socket5Proxy))
 		c := b.Cursor()
@@ -126,9 +120,6 @@ func (dao *DaoTCPForward) GetALL() ([]*entity.TCPForward, []string) {
 	var data []*entity.TCPForward
 	var keys []string
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	_ = db.View(func(tx *bolt.Tx) error {
 		b := tx.Bucket([]byte(TABLE_TCPForward))
 		c := b.Cursor()

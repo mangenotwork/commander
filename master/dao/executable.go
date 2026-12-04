@@ -2,8 +2,8 @@ package dao
 
 import (
 	"encoding/json"
-	"gitee.com/mangenotework/commander/common/entity"
-	"gitee.com/mangenotework/commander/common/logger"
+	"github.com/mangenotwork/commander/common/entity"
+	"github.com/mangenotwork/commander/common/logger"
 	"github.com/boltdb/bolt"
 )
 
@@ -19,9 +19,6 @@ func (dao *DaoExecutable) Set(key string, data *entity.ExecutableFile) error {
 func (dao *DaoExecutable) Get(key []byte) (*entity.ExecutableFile, error) {
 	var data *entity.ExecutableFile
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	err := db.View(func(tx *bolt.Tx) error {
 		b := tx.Bucket([]byte(TABLE_Executable))
 		if b != nil {
@@ -39,9 +36,6 @@ func (dao *DaoExecutable) GetALL() ([]*entity.ExecutableFile, []string) {
 	var data []*entity.ExecutableFile
 	var keys []string
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	_ = db.View(func(tx *bolt.Tx) error {
 		b := tx.Bucket([]byte(TABLE_Executable))
 		c := b.Cursor()

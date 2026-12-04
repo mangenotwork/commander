@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"gitee.com/mangenotework/commander/common/entity"
-	"gitee.com/mangenotework/commander/common/logger"
-	"gitee.com/mangenotework/commander/common/utils"
+	"github.com/mangenotwork/commander/common/entity"
+	"github.com/mangenotwork/commander/common/logger"
+	"github.com/mangenotwork/commander/common/utils"
 
 	"github.com/docker/docker/api/types"
 	"github.com/docker/docker/api/types/container"

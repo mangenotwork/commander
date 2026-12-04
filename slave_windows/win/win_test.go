@@ -12,7 +12,6 @@ func TestGetCPUUse(t *testing.T) {
 	// a3 := GetEnvironment("PATH")
 	// t.Log(a3)
 
-
 	// a3 := GetEnvironment("PATH")
 	// t.Log(a3)
 

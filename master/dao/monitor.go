@@ -2,8 +2,8 @@ package dao
 
 import (
 	"encoding/json"
-	"gitee.com/mangenotework/commander/common/entity"
-	"gitee.com/mangenotework/commander/common/logger"
+	"github.com/mangenotwork/commander/common/entity"
+	"github.com/mangenotwork/commander/common/logger"
 	"github.com/boltdb/bolt"
 	"sort"
 )
@@ -30,9 +30,6 @@ func (dao *DaoMonitorRule) GetALL() ([]*entity.MonitorRule, []string) {
 	var data []*entity.MonitorRule
 	var keys []string
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	_ = db.View(func(tx *bolt.Tx) error {
 		b := tx.Bucket([]byte(TABLE_MonitorRule))
 		c := b.Cursor()
@@ -61,9 +58,6 @@ func (dao *DaoMonitorRule) SetAlarm(key string, data *entity.Alarm) error {
 func (dao *DaoMonitorRule) GetAlarm(key []byte) *entity.Alarm {
 	var buf []byte
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	_ = db.View(func(tx *bolt.Tx) error {
 		b := tx.Bucket([]byte(TABLE_MonitorAlarm))
 		if b != nil {
@@ -103,9 +97,6 @@ func (dao *DaoMonitorRule) GetAlarmALL() ([]*entity.Alarm, []string) {
 	var data []*entity.Alarm
 	var keys []string
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	_ = db.View(func(tx *bolt.Tx) error {
 		b := tx.Bucket([]byte(TABLE_MonitorAlarm))
 		c := b.Cursor()

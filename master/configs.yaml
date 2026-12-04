@@ -27,4 +27,15 @@ jwt:
 dbPath:
   data: "/media/ManGe/fe3b15b2-5de5-42d6-98ce-ed93b8af992b/master_db/data.db"
   performance: "/media/ManGe/fe3b15b2-5de5-42d6-98ce-ed93b8af992b/master_db/performance.db"
-
+# 安全策略
+# passwordExpireDays 密码有效期（天），0 表示不强制轮换
+# loginFailLimit    登录失败阈值（次）
+# lockMinutes       达到阈值后锁定 IP 的分钟数
+# auditRetentionDays 审计日志保留天数
+# trustedProxies    可信代理 IP/CIDR（可选，内网反向代理场景使用）
+security:
+  passwordExpireDays: 30
+  loginFailLimit: 5
+  lockMinutes: 30
+  auditRetentionDays: 90
+  trustedProxies: []

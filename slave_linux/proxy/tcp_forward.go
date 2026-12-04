@@ -3,8 +3,8 @@ package proxy
 import (
 	"context"
 	"fmt"
-	"gitee.com/mangenotework/commander/common/logger"
-	"gitee.com/mangenotework/commander/slve_linux/dao"
+	"github.com/mangenotwork/commander/common/logger"
+	"github.com/mangenotwork/commander/slave_linux/dao"
 	"golang.org/x/sys/unix"
 	"io"
 	"math/rand"

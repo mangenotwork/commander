@@ -1,7 +1,7 @@
 package proxy
 
 import (
-	"gitee.com/mangenotework/commander/common/logger"
+	"github.com/mangenotwork/commander/common/logger"
 	"io"
 	"log"
 	"net"

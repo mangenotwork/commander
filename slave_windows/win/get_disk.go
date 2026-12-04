@@ -1,110 +1,119 @@
 package win
 
-/*
-#ifdef WIN32
-#include "disk_info.h"
-#endif
-*/
-import "C"
-
 import (
 	"fmt"
-	"gitee.com/mangenotework/commander/common/entity"
-	"gitee.com/mangenotework/commander/common/utils"
-	_ "log"
 	"strings"
-	"unsafe"
 
+	"github.com/mangenotwork/commander/common/entity"
+	"golang.org/x/sys/windows"
 )
 
-// DiskType 磁盘类型枚举
+// DiskType 磁盘类型枚举（键与 Windows GetDriveType 返回值一致）
 var DiskType = map[int]string{
-	0: "未知磁盘",
-	1: "未知的磁盘类型",
-	2: "路径无效",
-	3: "可移动磁盘",
-	4: "固定磁盘",
-	5: "网络磁盘",
-	6: "光驱",
-	7: "内存映射盘",
+	windows.DRIVE_UNKNOWN:     "未知磁盘",
+	windows.DRIVE_NO_ROOT_DIR: "路径无效",
+	windows.DRIVE_REMOVABLE:   "可移动磁盘",
+	windows.DRIVE_FIXED:       "固定磁盘",
+	windows.DRIVE_REMOTE:      "网络磁盘",
+	windows.DRIVE_CDROM:       "光驱",
+	windows.DRIVE_RAMDISK:     "内存映射盘",
+}
+
+// windowsGetDiskCount 返回逻辑盘数量
+func windowsGetDiskCount() int {
+	mask, err := windows.GetLogicalDrives()
+	if err != nil {
+		return 0
+	}
+	count := 0
+	for i := 0; i < 26; i++ {
+		if mask&(1<<uint(i)) != 0 {
+			count++
+		}
+	}
+	return count
 }
 
 // WindowsGetDiskCount 返回磁盘数量
 func WindowsGetDiskCount() int {
-	return int(C.GetLogicalDriveCount())
+	return windowsGetDiskCount()
 }
 
-// WindowsGetDiskNameList 返回磁盘名列表
-func WindowsGetDiskNameList() []string {
-	clist := C.GetDriveNameList()
-	size := int(clist.size)
-	var b *C.char
-	ptrSize := unsafe.Sizeof(b)
-	gostring := make([]string, size)
-	if size > 0 {
-		for i := 0; i < size; i++ {
-			//这个方法是解析c 的字符串链表
-			/*
-			   typedef struct{
-			       unsigned int size;        //子字符串数量
-			       char **list;            //用字符串数组来存放字符串列表
-			   }st_strlist;
-			*/
-			//(*C.char)(*(**C.char)(unsafe.Pointer(uintptr( unsafe.Pointer(job.exHosts)) + uintptr(1)*ptrSize ) ) ))
-			element := (**C.char)(unsafe.Pointer(uintptr(unsafe.Pointer(clist.list)) + uintptr(i)*ptrSize))
-			gostring[i] = C.GoString((*C.char)(*element))
-		}
+// windowsGetDiskNameList 返回逻辑盘名称列表，例如 ["C:", "D:"]
+func windowsGetDiskNameList() []string {
+	mask, err := windows.GetLogicalDrives()
+	if err != nil {
+		return nil
 	}
-	fmt.Println(gostring)
-	return gostring
+	list := make([]string, 0, 8)
+	for i := 0; i < 26; i++ {
+		if mask&(1<<uint(i)) == 0 {
+			continue
+		}
+		list = append(list, fmt.Sprintf("%c:", 'A'+i))
+	}
+	return list
 }
 
-// WindowsGetDiskType 更具磁盘名获取磁盘类型
+// WindowsGetDiskNameList 返回磁盘名称列表
+func WindowsGetDiskNameList() []string {
+	return windowsGetDiskNameList()
+}
+
+// rootPath 补全为 "C:\" 形式的根路径
+func rootPath(diskName string) string {
+	if !strings.HasSuffix(diskName, `\`) {
+		return diskName + `\`
+	}
+	return diskName
+}
+
+// WindowsGetDiskType 根据磁盘名称获取磁盘类型
 func WindowsGetDiskType(diskName string) string {
-	cs := C.CString(diskName)
-	return DiskType[int(C.GetDrivesType(cs))]
+	ptr, err := windows.UTF16PtrFromString(rootPath(diskName))
+	if err != nil {
+		return DiskType[windows.DRIVE_UNKNOWN]
+	}
+	driveType := windows.GetDriveType(ptr)
+	if name, ok := DiskType[int(driveType)]; ok {
+		return name
+	}
+	return DiskType[windows.DRIVE_UNKNOWN]
 }
 
-// WindowsGetDiskUse 更具磁盘名获取磁盘使用信息
+// WindowsGetDiskUse 根据磁盘名称获取容量与使用率（单位 MB）
 func WindowsGetDiskUse(diskName string) (diskUse *entity.DiskUseInfo) {
 	diskUse = &entity.DiskUseInfo{}
-	cs := C.CString(diskName)
-	rc := C.GoString(C.GetDrivesFreeSpace(cs))
-	fmt.Println(rc)
-	d_list := strings.Split(rc, "@")
-	if len(d_list) != 2 {
+	ptr, err := windows.UTF16PtrFromString(rootPath(diskName))
+	if err != nil {
 		return
 	}
-	total := utils.Num2Int(d_list[0])
-	free := utils.Num2Int(d_list[1])
-	if total == 0 {
+	var freeToCaller, totalBytes, totalFreeBytes uint64
+	if err := windows.GetDiskFreeSpaceEx(ptr, &freeToCaller, &totalBytes, &totalFreeBytes); err != nil {
 		return
 	}
-	rate := 100 - (float32(free)/float32(total))*100
-
-	fmt.Println(total, free, rate)
-	diskUse.Total = total
-	diskUse.Free = free
-	diskUse.Rate = rate
-	return diskUse
-}
-
-// WindowsGetDiskInfo 返回磁盘整体信息结构数据
-func WindowsGetDiskInfo() (datas []*entity.DiskInfo) {
-	datas = make([]*entity.DiskInfo, 0)
-	for _, v := range WindowsGetDiskNameList() {
-
-		diskType := WindowsGetDiskType(v)
-		diskUse := WindowsGetDiskUse(v)
-		diskTotal := diskUse.Total
-		datas = append(datas, &entity.DiskInfo{
-			DiskName:    v,
-			DistType:    diskType,
-			DistUse:     diskUse,
-			DistTotalMB: fmt.Sprintf("%d MB", diskTotal),
-		})
+	if totalBytes == 0 {
+		return
+	}
+	diskUse.Total = int(totalBytes / 1024 / 1024)
+	diskUse.Free = int(totalFreeBytes / 1024 / 1024)
+	if diskUse.Total > 0 {
+		diskUse.Rate = float32(100) - (float32(diskUse.Free)/float32(diskUse.Total))*float32(100)
 	}
 	return
 }
 
-//TODO: 获取磁盘的IO率
+// WindowsGetDiskInfo 返回磁盘整体信息
+func WindowsGetDiskInfo() (datas []*entity.DiskInfo) {
+	datas = make([]*entity.DiskInfo, 0)
+	for _, v := range windowsGetDiskNameList() {
+		diskUse := WindowsGetDiskUse(v)
+		datas = append(datas, &entity.DiskInfo{
+			DiskName:    v,
+			DistType:    WindowsGetDiskType(v),
+			DistTotalMB: fmt.Sprintf("%d MB", diskUse.Total),
+			DistUse:     diskUse,
+		})
+	}
+	return
+}

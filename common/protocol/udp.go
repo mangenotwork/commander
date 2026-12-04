@@ -5,8 +5,8 @@ import (
 	"sync"
 	"time"
 
-	"gitee.com/mangenotework/commander/common/conf"
-	"gitee.com/mangenotework/commander/common/logger"
+	"github.com/mangenotwork/commander/common/conf"
+	"github.com/mangenotwork/commander/common/logger"
 )
 
 var (

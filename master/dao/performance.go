@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"time"
 
-	"gitee.com/mangenotework/commander/common/entity"
-	"gitee.com/mangenotework/commander/common/logger"
-	"gitee.com/mangenotework/commander/common/utils"
+	"github.com/mangenotwork/commander/common/entity"
+	"github.com/mangenotwork/commander/common/logger"
+	"github.com/mangenotwork/commander/common/utils"
 
 	"github.com/boltdb/bolt"
 )
@@ -21,9 +21,6 @@ type DaoPerformance struct {
 // SetPerformance 保存性能采集数据
 func (*DaoPerformance) SetPerformance(slave string, value *entity.SlavePerformance) error {
 	db := OpenPerformanceDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	var err error
 	return db.Update(func(tx *bolt.Tx) error {
 		bkName := fmt.Sprintf(PerformanceBucketName, slave)
@@ -61,9 +58,6 @@ func (dao *DaoPerformance) Del(slave string, key string) error {
 func (*DaoPerformance) GetPerformanceMinute(slave string) (map[string]*entity.SlavePerformance, error) {
 	data := make(map[string]*entity.SlavePerformance)
 	db := OpenPerformanceDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	err := db.View(func(tx *bolt.Tx) error {
 		var err error
 		// Assume our events bucket exists and has RFC3339 encoded time keys.
@@ -111,9 +105,6 @@ func (*DaoPerformance) GetPerformanceMinute(slave string) (map[string]*entity.Sl
 func (*DaoPerformance) GetPerformanceMinuteSection(slave, minTime, maxTime string) (map[string]*entity.SlavePerformance, error) {
 	data := make(map[string]*entity.SlavePerformance)
 	db := OpenPerformanceDB()
-	defer func() {
-		_ = db.Close()
-	}()
 
 	if db == nil {
 		logger.Errorf("db 为空")
@@ -162,9 +153,6 @@ func (*DaoPerformance) GetNowPerformance(slave string) (*entity.SlavePerformance
 	data := &entity.SlavePerformance{}
 	db := OpenPerformanceDB()
 	var err error
-	defer func() {
-		_ = db.Close()
-	}()
 	err = db.View(func(tx *bolt.Tx) error {
 		// Assume our events bucket exists and has RFC3339 encoded time keys.
 		bkName := fmt.Sprintf(PerformanceBucketName, slave)

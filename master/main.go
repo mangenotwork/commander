@@ -4,13 +4,13 @@ import (
 	"net/http"
 	_ "net/http/pprof"
 
-	"gitee.com/mangenotework/commander/common/check"
-	"gitee.com/mangenotework/commander/common/conf"
-	"gitee.com/mangenotework/commander/common/logger"
-	"gitee.com/mangenotework/commander/master/cron"
-	"gitee.com/mangenotework/commander/master/dao"
-	"gitee.com/mangenotework/commander/master/http_server"
-	"gitee.com/mangenotework/commander/master/udp_server"
+	"github.com/mangenotwork/commander/common/check"
+	"github.com/mangenotwork/commander/common/conf"
+	"github.com/mangenotwork/commander/common/logger"
+	"github.com/mangenotwork/commander/master/cron"
+	"github.com/mangenotwork/commander/master/dao"
+	"github.com/mangenotwork/commander/master/http_server"
+	"github.com/mangenotwork/commander/master/udp_server"
 )
 
 func main(){
@@ -33,6 +33,10 @@ func main(){
 	// 启动定时任务
 	go func() {
 		cron.ClearPerformance()
+	}()
+	// 审计日志保留与登录锁定清理
+	go func() {
+		cron.ClearOperate()
 	}()
 
 	select {}

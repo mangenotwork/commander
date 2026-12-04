@@ -1,0 +1,7 @@
+# 编译产物
+/dist/
+*.exe
+*.log
+
+# 本地数据/配置（Docker 部署时挂载的目录）
+/deploy/docker/data/

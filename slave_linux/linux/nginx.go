@@ -2,7 +2,7 @@ package linux
 
 import (
 	"fmt"
-	"gitee.com/mangenotework/commander/common/cmd"
+	"github.com/mangenotwork/commander/common/cmd"
 	"log"
 	"os"
 	"os/exec"

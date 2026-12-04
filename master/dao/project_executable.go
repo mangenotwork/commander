@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"gitee.com/mangenotework/commander/common/entity"
-	"gitee.com/mangenotework/commander/common/logger"
-	"gitee.com/mangenotework/commander/common/utils"
+	"github.com/mangenotwork/commander/common/entity"
+	"github.com/mangenotwork/commander/common/logger"
+	"github.com/mangenotwork/commander/common/utils"
 
 	"github.com/boltdb/bolt"
 )
@@ -32,9 +32,6 @@ func (dao *DaoProjectExecutable) GetALL() ([]*entity.ProjectExecutable, []string
 	var data []*entity.ProjectExecutable
 	var keys []string
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	_ = db.View(func(tx *bolt.Tx) error {
 		b := tx.Bucket([]byte(TABLE_Project_Executable))
 		c := b.Cursor()
@@ -62,9 +59,6 @@ var ProjectExecutableProcessBucketName = "ProjectExecutableProcess_%s" // %s 是
 // SetProjectExecutableProcess 部署时候分配的 TaskId
 func (dao *DaoProjectExecutable) SetProjectExecutableProcess(project, TaskId string, value *entity.ExecutableProcess) error {
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	var err error
 	return db.Update(func(tx *bolt.Tx) error {
 		bkName := fmt.Sprintf(ProjectExecutableProcessBucketName, project)
@@ -91,9 +85,6 @@ func (dao *DaoProjectExecutable) SetProjectExecutableProcess(project, TaskId str
 
 func (dao *DaoProjectExecutable) GetProjectExecutableProcess(project string) ([]*entity.ExecutableProcess, []string, error) {
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	var data []*entity.ExecutableProcess
 	var keys []string
 	bkName := fmt.Sprintf(ProjectExecutableProcessBucketName, project)

@@ -1,0 +1,42 @@
+# ==========================================================
+# Commander Docker Compose（Windows 容器，仅 slave_windows）
+#
+# 前置条件：
+#   * Windows 版 Docker 引擎（Docker Desktop 切换到 “Windows containers”）；
+#   * 已在 Windows 宿主机执行过 slave_windows\build.bat
+#     （生成 dist\slave_windows\commander-slave-windows.exe）；
+#   * master 已在宿主机或局域网中以 Linux 容器方式运行，
+#     对外暴露 16666/udp 与 18888/tcp；
+#   * slave_windows 配置默认指向 10.0.40.203 的 master，
+#     若 master 在别的机器，请修改 deploy/docker/slave_windows/configs.yaml。
+#
+# 使用：
+#   docker compose -f docker-compose.windows.yml up -d --build
+# ==========================================================
+name: commander-windows
+
+services:
+  slave_windows:
+    image: commander/slave_windows:${TAG:-latest}
+    container_name: commander-slave-windows
+    build:
+      context: .
+      dockerfile: slave_windows/Dockerfile
+      args:
+        WINDOWS_BASE: ${WINDOWS_BASE:-mcr.microsoft.com/windows/servercore:ltsc2022}
+    restart: unless-stopped
+    # 单独使用 Docker 部署 slave 时，一般需要想上报宿主机信息，
+    # 但 Windows 容器无法像 Linux 一样共享宿主机命名空间，默认按 NAT 网络运行。
+    #
+    # 覆盖配置：Windows 容器不支持“单文件” bind mount（source 必须是目录），
+    # 因此推荐把配置目录挂进来，并用 working_dir 指向该目录：
+    # volumes:
+    #   - type: bind
+    #     source: C:\commander\config
+    #     target: C:\config
+    #     read_only: true
+    # working_dir: C:\config
+    # （另一种方式是修改 deploy/docker/slave_windows/configs.yaml 后重建镜像）
+    #
+    # 如果 master 地址不同，请修改 deploy/docker/slave_windows/configs.yaml，
+    # 并确保可访问 master 的 16666/udp、18888/tcp（见 DEPLOY.md 第 2.4 节）。

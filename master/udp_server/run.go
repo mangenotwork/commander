@@ -6,10 +6,10 @@ import (
 	"strings"
 	"time"
 
-	"gitee.com/mangenotework/commander/common/conf"
-	"gitee.com/mangenotework/commander/common/logger"
-	"gitee.com/mangenotework/commander/common/protocol"
-	"gitee.com/mangenotework/commander/common/utils"
+	"github.com/mangenotwork/commander/common/conf"
+	"github.com/mangenotwork/commander/common/logger"
+	"github.com/mangenotwork/commander/common/protocol"
+	"github.com/mangenotwork/commander/common/utils"
 )
 
 func RunUDPServer() {

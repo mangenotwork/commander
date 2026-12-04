@@ -5,7 +5,7 @@ import (
 	"io/ioutil"
 	"os/exec"
 
-	"gitee.com/mangenotework/commander/common/logger"
+	"github.com/mangenotwork/commander/common/logger"
 )
 
 // LinuxSendCommand Linux Send Command Linux执行命令

@@ -13,8 +13,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"gitee.com/mangenotework/commander/common/entity"
-	"gitee.com/mangenotework/commander/slve_linux/dao"
+	"github.com/mangenotwork/commander/common/entity"
+	"github.com/mangenotwork/commander/slave_linux/dao"
 	"io"
 	"io/ioutil"
 	"math/rand"
@@ -26,10 +26,10 @@ import (
 	"syscall"
 	"time"
 
-	"gitee.com/mangenotework/commander/common/cmd"
-	"gitee.com/mangenotework/commander/common/conf"
-	"gitee.com/mangenotework/commander/common/logger"
-	"gitee.com/mangenotework/commander/common/utils"
+	"github.com/mangenotwork/commander/common/cmd"
+	"github.com/mangenotwork/commander/common/conf"
+	"github.com/mangenotwork/commander/common/logger"
+	"github.com/mangenotwork/commander/common/utils"
 
 	"golang.org/x/sys/unix"
 )

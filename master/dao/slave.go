@@ -3,8 +3,8 @@ package dao
 import (
 	"encoding/json"
 
-	"gitee.com/mangenotework/commander/common/entity"
-	"gitee.com/mangenotework/commander/common/logger"
+	"github.com/mangenotwork/commander/common/entity"
+	"github.com/mangenotwork/commander/common/logger"
 	"github.com/boltdb/bolt"
 )
 
@@ -31,9 +31,6 @@ func (dao *DaoSlave) GetALL() ([]*entity.HostInfo, []string) {
 	var data []*entity.HostInfo
 	var keys []string
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	_ = db.View(func(tx *bolt.Tx) error {
 		b := tx.Bucket([]byte(TABLE_Slave))
 		c := b.Cursor()

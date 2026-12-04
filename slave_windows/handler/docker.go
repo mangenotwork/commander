@@ -1,6 +1,6 @@
 package handler
 
-import "gitee.com/mangenotework/commander/common/protocol"
+import "github.com/mangenotwork/commander/common/protocol"
 
 // HaveDocker TODO 是否安装了docker
 func HaveDocker(ctx *protocol.HandlerCtx) {

@@ -1,8 +1,8 @@
 package linux
 
 import (
-	"gitee.com/mangenotework/commander/common/cmd"
-	"gitee.com/mangenotework/commander/common/logger"
+	"github.com/mangenotwork/commander/common/cmd"
+	"github.com/mangenotwork/commander/common/logger"
 	"log"
 	"os/exec"
 	"strings"

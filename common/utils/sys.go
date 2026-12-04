@@ -4,7 +4,7 @@ import (
 	"archive/tar"
 	"archive/zip"
 	"fmt"
-	"gitee.com/mangenotework/commander/common/logger"
+	"github.com/mangenotwork/commander/common/logger"
 	"io"
 	"io/ioutil"
 	"log"

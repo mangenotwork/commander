@@ -49,7 +49,7 @@
                 const t = this;
                 console.log(t.slave, t.container_id);
 
-                const WSContainerLogUrl = "ws://127.0.0.1:18888/ws/executable/log?slave="+t.slave+"&task_id="+t.task_id;
+                const WSContainerLogUrl = WSURL("/ws/executable/log?slave="+t.slave+"&task_id="+t.task_id);
                 t.socket = new WebSocket(WSContainerLogUrl);
                 //t.socket.binaryType = 'arraybuffer';
                 t.socket.onopen = function(){

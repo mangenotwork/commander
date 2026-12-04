@@ -1,0 +1,39 @@
+# ==========================================================
+# Docker 部署专用 master 配置
+# 容器内工作目录为 /app，所有可变数据统一放到 /data（对应数据卷）
+# ==========================================================
+
+# http server 端口（Web 界面 / master HTTP API）
+httpServer:
+  prod: "18888"
+
+# udp server 端口（slave 与 master 通讯）
+udpServer:
+  prod: 16666
+
+# tcp server 端口
+tcpServer:
+  prod: 17777
+
+# 可执行文件保存路径
+exeStoreHousePath: "/data/exeStoreHouse"
+
+# 项目的可执行文件保存路径
+projectPath: "/data/projectPath"
+
+# JWT secret & expire（生产环境请修改 secret）
+jwt:
+  secret: "commander-docker-secret-change-me"
+  expire: 86400
+
+# 数据持久化保存路径
+dbPath:
+  data: "/data/master_db/data.db"
+  performance: "/data/master_db/performance.db"
+# 安全策略（密码轮换、登录失败锁定、审计保留、可信代理）
+security:
+  passwordExpireDays: 30
+  loginFailLimit: 5
+  lockMinutes: 30
+  auditRetentionDays: 90
+  trustedProxies: []

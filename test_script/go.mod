@@ -1,4 +1,4 @@
-module gitee.com/mangenotework/commander/test_script
+module github.com/mangenotwork/commander/test_script
 
 go 1.16
 

@@ -1,0 +1,19 @@
+# Docker 构建上下文只保留编译所需内容，减小镜像构建体积
+.git
+.gitignore
+.gitattributes
+*.md
+todo.txt
+img
+doc
+test_script
+test_server
+
+# 编译产物：master / slave_linux 镜像在容器内重新编译，不需要本地产物；
+# slave_windows 镜像是把 Windows 下编译好的 exe 打包进镜像，需要保留。
+dist/master
+dist/slave_linux
+*.log
+
+# 本地数据目录
+deploy/docker/data

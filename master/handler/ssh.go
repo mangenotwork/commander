@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	"gitee.com/mangenotework/commander/common/logger"
+	"github.com/mangenotwork/commander/common/logger"
 
 	"github.com/gin-gonic/gin"
 	"github.com/gorilla/websocket"

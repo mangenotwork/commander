@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"time"
 
-	"gitee.com/mangenotework/commander/common/conf"
+	"github.com/mangenotwork/commander/common/conf"
 
 	"github.com/dgrijalva/jwt-go"
 )

@@ -1,19 +1,32 @@
-<html lang="zh-CN"><head>
-    {[template "__head.html"]}
-<body>
+<!DOCTYPE html>
+<html lang="zh-CN">
 
-<div class="container">
-    <form action="/login" method="post" class="form-signin">
-        <h2 class="form-signin-heading">登录到 ManGe Commander</h2>
-        <label for="account" class="sr-only">账号</label>
-        <input type="text" id="account" name="account" class="form-control" placeholder="" required="" autofocus="">
-        <br/>
-        <label for="password" class="sr-only">密码</label>
-        <input type="password" id="password" name="password" class="form-control" placeholder="" required="">
-        <br/>
-        <button class="btn btn-lg btn-default btn-block" type="submit">进入</button>
-    </form>
+{[template "__head.html"]}
 
+<body class="auth-page">
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-brand">Commander</div>
+        <div class="auth-desc">轻量 DevOps 平台 · 登录</div>
+
+        <form action="/login" method="post">
+            <div class="form-group">
+                <label for="account">账号</label>
+                <input type="text" id="account" name="account" class="form-control"
+                       placeholder="请输入账号" autocomplete="username" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" name="password" class="form-control"
+                       placeholder="请输入密码" autocomplete="current-password" required>
+            </div>
+            <button class="btn btn-default btn-block" type="submit">登 录</button>
+        </form>
+
+        <div class="auth-footer">
+            <a href="/docs">使用文档</a> · <a href="/">返回首页</a>
+        </div>
+    </div>
 </div>
 </body>
 </html>

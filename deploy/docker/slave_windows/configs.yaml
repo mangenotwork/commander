@@ -1,0 +1,31 @@
+# ==========================================================
+# Docker 部署专用 slave_windows 配置
+# master 地址统一使用 10.0.40.203；
+# 如果 master 实际地址不同，请按实际环境调整。
+# ==========================================================
+
+# master UDP 通讯地址
+master:
+  host: 10.0.40.203
+  port: 16666
+
+# master HTTP 通讯地址
+masterHttp: "http://10.0.40.203:18888"
+
+# 可执行文件保存路径
+exeStoreHousePath: 'C:\data\exeStoreHousePath_Windows\'
+
+# 可执行文件日志保存路径
+exeStoreHouseLogs: 'C:\data\exeStoreHouseLogs\'
+
+# 项目的可执行文件保存路径
+projectExeStoreHousePath: 'C:\data\projectExeStoreHousePath_Windows\'
+
+# 数据持久化保存路径
+dbPath:
+  data: 'C:\data\slave_windows_db\data.db'
+
+# 文件服务（当前 slave_windows 未启动文件服务，保留配置以兼容）
+fileServer:
+  port: "18889"
+  secret: "commander-docker-file-secret-change-me"

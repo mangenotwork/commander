@@ -2,17 +2,17 @@ package dao
 
 import (
 	"encoding/json"
-	"gitee.com/mangenotework/commander/common/entity"
-	"gitee.com/mangenotework/commander/common/logger"
-	"gitee.com/mangenotework/commander/common/utils"
-	"github.com/boltdb/bolt"
 	"sort"
+	"strings"
+
+	"github.com/mangenotwork/commander/common/entity"
+	"github.com/mangenotwork/commander/common/logger"
+	"github.com/mangenotwork/commander/common/utils"
+	"github.com/boltdb/bolt"
 )
 
-// TABLE_Operate 表  操作记录 数据持久化  key:操作时间  value: 操作数据
+// TABLE_Operate 表名 operate：操作/安全审计记录，key 为“时间 + 随机串”
 const TABLE_Operate = "operate"
-
-type DaoOperate struct{}
 
 var OperateUrlMap map[string]string = map[string]string{
 	"/login":                               "登录操作",
@@ -56,75 +56,166 @@ var OperateUrlMap map[string]string = map[string]string{
 	"/api/slave/hosts/update":              "修改 hosts 文件",
 }
 
-// Set 创建与修改任务
+type DaoOperate struct{}
+
+// Set 兼容旧调用：按请求 URL 记录业务操作（只记录 OperateUrlMap 中登记过的接口）
 func (dao *DaoOperate) Set(clientIp, url string) error {
 	note, ok := OperateUrlMap[url]
 	if !ok {
 		return nil
 	}
-	data := &entity.Operate{
-		Date:     utils.NowTimeStr(),
-		ClientIp: clientIp,
-		Note:     note,
-	}
-	return Set(TABLE_Operate, utils.NowTimeStr(), data)
+	return dao.SetEvent(clientIp, "", entity.AuditTypeOperate, note, entity.AuditResultSuccess, "")
 }
 
-// GetALL 查看所有任务
-func (dao *DaoOperate) GetALL() ([]*entity.Operate, []string) {
-	var data []*entity.Operate
-	var keys []string
+// SetEvent 写入一条审计记录
+func (dao *DaoOperate) SetEvent(clientIp, account, typ, note, result, detail string) error {
+	if typ == "" {
+		typ = entity.AuditTypeOperate
+	}
+	if result == "" {
+		result = entity.AuditResultSuccess
+	}
+	date := utils.NowTimeStr()
+	key := date + "-" + utils.IDMd5()[:10]
+	data := &entity.Operate{
+		Key:      key,
+		Date:     date,
+		ClientIp: clientIp,
+		Note:     note,
+		Type:     typ,
+		Account:  account,
+		Result:   result,
+		Detail:   detail,
+	}
+	return Set(TABLE_Operate, key, data)
+}
+
+// list 读取审计记录（typ 为空表示全部），按时间倒序
+func (dao *DaoOperate) list(typ string) ([]*entity.Operate, error) {
+	data := make([]*entity.Operate, 0)
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
-	_ = db.View(func(tx *bolt.Tx) error {
+	err := db.View(func(tx *bolt.Tx) error {
 		b := tx.Bucket([]byte(TABLE_Operate))
+		if b == nil {
+			return nil
+		}
 		c := b.Cursor()
-		i := 0
 		for k, v := c.First(); k != nil; k, v = c.Next() {
-			i++
-			if i > 100 {
-				break
-			}
-			keys = append(keys, string(k))
-			hostInfo := &entity.Operate{}
-			err := json.Unmarshal(v, &hostInfo)
-			if err != nil {
+			item := &entity.Operate{}
+			if err := json.Unmarshal(v, item); err != nil {
 				logger.Error(err)
 				continue
 			}
-			data = append(data, hostInfo)
+			item.Key = string(k)
+			if typ != "" && item.Type != typ {
+				continue
+			}
+			data = append(data, item)
 		}
-		logger.Info(data)
 		return nil
 	})
-	return data, keys
-}
-
-// GetALLPage 翻页查
-func (dao *DaoOperate) GetALLPage(pg int) []*entity.Operate {
-	data, _ := dao.GetALL()
 	sort.Slice(data, func(i, j int) bool {
+		if data[i].Date == data[j].Date {
+			return data[i].Key > data[j].Key
+		}
 		return data[i].Date > data[j].Date
 	})
-	rse := make([]*entity.Operate, 0, 10)
-	fn := pg * 10
-	ln := (pg + 1) * 10
-	for n, v := range data {
-		if n < fn {
+	return data, err
+}
+
+// GetALL 读取最近 100 条审计记录（兼容旧代码）
+func (dao *DaoOperate) GetALL() ([]*entity.Operate, []string) {
+	data, _ := dao.list("")
+	keys := make([]string, 0, len(data))
+	limited := data
+	if len(limited) > 100 {
+		limited = limited[:100]
+	}
+	for _, v := range limited {
+		keys = append(keys, v.Key)
+	}
+	return limited, keys
+}
+
+// GetPage 分页读取审计记录，返回当前页数据与总数
+func (dao *DaoOperate) GetPage(pg, size int, typ string) ([]*entity.Operate, int) {
+	if size <= 0 {
+		size = 10
+	}
+	if pg < 0 {
+		pg = 0
+	}
+	all, _ := dao.list(typ)
+	total := len(all)
+	start := pg * size
+	if start > total {
+		start = total
+	}
+	end := start + size
+	if end > total {
+		end = total
+	}
+	page := make([]*entity.Operate, 0, end-start)
+	page = append(page, all[start:end]...)
+	return page, total
+}
+
+// GetALLPage 兼容旧分页接口
+func (dao *DaoOperate) GetALLPage(pg int) []*entity.Operate {
+	data, _ := dao.GetPage(pg, 10, "")
+	return data
+}
+
+// Del 按 key 删除一条记录
+func (dao *DaoOperate) Del(key string) error {
+	return Delete(TABLE_Operate, key)
+}
+
+// DeleteByDate 按日期删除（兼容旧前端只传 date 的情况），返回删除条数
+func (dao *DaoOperate) DeleteByDate(date string) (int, error) {
+	data, _ := dao.list("")
+	n := 0
+	for _, v := range data {
+		if v.Date == date || strings.HasPrefix(v.Key, date) {
+			if err := dao.Del(v.Key); err != nil {
+				return n, err
+			}
+			n++
+		}
+	}
+	return n, nil
+}
+
+// Cleanup 清理超过保留天数的审计记录，返回清理条数
+func (dao *DaoOperate) Cleanup(auditRetentionDays int) int {
+	if auditRetentionDays <= 0 {
+		return 0
+	}
+	cutoff := utils.Unix2Date(utils.DayAgo(auditRetentionDays))
+	data, _ := dao.list("")
+	n := 0
+	for _, v := range data {
+		if v.Date < cutoff {
+			if err := dao.Del(v.Key); err == nil {
+				n++
+			}
+		}
+	}
+	return n
+}
+
+// Export 导出审计记录（typ 为空表示全部；begin/end 为空表示不限制日期）
+func (dao *DaoOperate) Export(typ, beginDate, endDate string) []*entity.Operate {
+	data, _ := dao.list(typ)
+	rse := make([]*entity.Operate, 0, len(data))
+	for _, v := range data {
+		if beginDate != "" && v.Date < beginDate {
 			continue
 		}
-		if n > ln {
-			break
+		if endDate != "" && v.Date > endDate {
+			continue
 		}
 		rse = append(rse, v)
 	}
 	return rse
 }
-
-func (dao *DaoOperate) Del(key string) error {
-	return Delete(TABLE_Operate, key)
-}
-
-// TODO  导出所有操作

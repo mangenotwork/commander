@@ -2,10 +2,10 @@ package linux
 
 import (
 	"fmt"
-	"gitee.com/mangenotework/commander/common/cmd"
-	"gitee.com/mangenotework/commander/common/entity"
-	"gitee.com/mangenotework/commander/common/logger"
-	"gitee.com/mangenotework/commander/common/utils"
+	"github.com/mangenotwork/commander/common/cmd"
+	"github.com/mangenotwork/commander/common/entity"
+	"github.com/mangenotwork/commander/common/logger"
+	"github.com/mangenotwork/commander/common/utils"
 	"os"
 	"regexp"
 	"runtime"

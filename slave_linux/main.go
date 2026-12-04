@@ -1,12 +1,12 @@
 package main
 
 import (
-	"gitee.com/mangenotework/commander/common/check"
-	"gitee.com/mangenotework/commander/common/conf"
-	"gitee.com/mangenotework/commander/common/protocol"
-	"gitee.com/mangenotework/commander/slve_linux/dao"
-	"gitee.com/mangenotework/commander/slve_linux/fileser"
-	"gitee.com/mangenotework/commander/slve_linux/handler"
+	"github.com/mangenotwork/commander/common/check"
+	"github.com/mangenotwork/commander/common/conf"
+	"github.com/mangenotwork/commander/common/protocol"
+	"github.com/mangenotwork/commander/slave_linux/dao"
+	"github.com/mangenotwork/commander/slave_linux/fileser"
+	"github.com/mangenotwork/commander/slave_linux/handler"
 	"log"
 	"net/http"
 	_ "net/http/pprof"

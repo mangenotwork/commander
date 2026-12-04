@@ -1,7 +1,7 @@
 package linux
 
 import (
-	"gitee.com/mangenotework/commander/common/cmd"
+	"github.com/mangenotwork/commander/common/cmd"
 	"strings"
 )
 

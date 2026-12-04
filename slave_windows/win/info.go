@@ -1,160 +1,133 @@
 package win
 
-
-/*
-#include "get_info.h"
-#include "get_pid.h"
-*/
-import "C"
-
 import (
 	"fmt"
-	"gitee.com/mangenotework/commander/common/utils"
 	"log"
+	"os"
+	"os/exec"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 	"unsafe"
 
-	"gitee.com/mangenotework/commander/common/cmd"
-	"gitee.com/mangenotework/commander/common/entity"
+	"github.com/mangenotwork/commander/common/cmd"
+	"github.com/mangenotwork/commander/common/entity"
+	"github.com/mangenotwork/commander/common/utils"
+	"golang.org/x/sys/windows"
 )
 
-// RunMetrics 获取屏幕尺寸
+// RunMetrics 获取屏幕尺寸（宽）
 func RunMetrics() string {
-	return C.GoString(C.GET_CXSCREEN())
+	return fmt.Sprintf("%d", getSystemMetrics(0))
 }
 
 // GetComputerName 获取计算机名称
 func GetComputerName() string {
-	return C.GoString(C.WindowsGetComputerName())
-}
-
-// GetEnvironment 获取计算机环境变量
-/*
-%WINDIR%                 {系统目录- C:\WINDOWS}
-%SYSTEMROOT%             {系统目录- C:\WINDOWS}
-%SYSTEMDRIVE%            {系统根目录- C:}
-%HOMEDRIVE%              {当前用户根目录- C:}
-%USERPROFILE%            {当前用户目录- C:\Documents and Settings\wy}
-%HOMEPATH%               {当前用户路径- \Documents and Settings\wy}
-%TMP%                    {当前用户临时文件夹- C:\DOCUME~1\wy\LOCALS~1\Temp}
-%TEMP%                   {当前用户临时文件夹- C:\DOCUME~1\wy\LOCALS~1\Temp}
-%APPDATA%                {当前用户数据文件夹- C:\Documents and Settings\wy\Application Data}
-%PROGRAMFILES%           {程序默认安装目录- C:\Program Files}
-%COMMONPROGRAMFILES%     {文件通用目录- C:\Program Files\Common Files}
-%USERNAME%               {当前用户名- wy}
-%ALLUSERSPROFILE%        {所有用户文件目录- C:\Documents and Settings\All Users}
-%OS%                     {操作系统名- Windows_NT}
-%COMPUTERNAME%           {计算机名- IBM-B63851E95C9}
-%NUMBER_OF_PROCESSORS%   {处理器个数- 1}
-%PROCESSOR_ARCHITECTURE% {处理器芯片架构 - x86}
-%PROCESSOR_LEVEL%        {处理器型号- 6}
-%PROCESSOR_REVISION%     {处理器修订号- 0905}
-%USERDOMAIN%             {包含用户帐号的域- IBM-B63851E95C9}
-%COMSPEC%                {C:\WINDOWS\system32\cmd.exe}
-
-%PATHEXT% {执行文件类型 -.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.pyo;.pyc;.py;.pyw}
-%PATH%    {搜索路径}
-*/
-func GetEnvironment(input string) string {
-	cs := C.CString(input)
-	return C.GoString(C.GetEnvironment(cs))
-}
-
-// GetSystemInfo 取得与底层硬件平台有关的信息
-func GetSystemInfo() {
-	a := C.WindowsGetSystemInfo()
-	log.Println(a)
-	// http://www.office-cn.net/t/api/system_info.htm
-	log.Println(a.dwPageSize)
-	//fmt.Println(a.dwOemID)
-	log.Println(a.lpMinimumApplicationAddress)
-	log.Println(a.lpMaximumApplicationAddress)
-	log.Println(a.dwActiveProcessorMask)
-	//fmt.Println(a.dwNumberOrfProcessors)
-	log.Println(a.dwProcessorType)
-	log.Println(a.dwAllocationGranularity)
-	log.Println(a.wProcessorLevel)
-	log.Println(a.wProcessorRevision)
-}
-
-func GETSystemPowerStatus() {
-	a := C.GETSystemPowerStatus()
-
-	fmt.Println(a)
-
-	//ACLineStatus   交流电源状态
-	//0  Offline
-	//1		Online
-	//255    Unknown status
-	fmt.Println(a.ACLineStatus)
-
-	//BatteryFlag   电池充电状态。 可以包含一或多个以下值
-	// 1	高，电量大于66%
-	// 2	低，小于33%
-	// 4	极低，小于5%
-	// 8	充电中
-	// 128	没有电池
-	// 255	未知，无法读取状态
-	fmt.Println(a.BatteryFlag)
-
-	//Reserved1   保留，必须为0
-	fmt.Println(a.Reserved1)
-
-	//BatteryLifeTime    秒为单位的电池剩余电量, 若未知则为-1
-	fmt.Println(a.BatteryLifeTime)
-
-	//BatteryFullLifeTime   秒为单位的电池充满电的电量，若未知则为-1
-	fmt.Println(a.BatteryFullLifeTime)
-}
-
-// GETTickCount 用于获取自windows启动以来经历的时间长度（毫秒）
-func GETTickCount() {
-	a := C.GET_TickCount()
-	log.Println(a)
-}
-
-// WindowsGetUserDefaultLangID 为当前用户取得默认语言ID
-func WindowsGetUserDefaultLangID() {
-	a := C.WindowsGetUserDefaultLangID()
-	log.Println(a)
-}
-
-// WindowsGetOsInfo 获取 windows系统型号
-func WindowsGetOsInfo() string {
-	osinfo := C.GetOsInfo()
-	buildNumber := osinfo.dwBuildNumber
-	osName := "Windows ?"
-	versionNumber := fmt.Sprintf("%d.%d", osinfo.dwMajorVersion, osinfo.dwMinorVersion)
-	switch versionNumber {
-	case "6.2":
-		osName = "Windows 10/Servers-2012"
-	case "6.1":
-		osName = "Windows 7/Servers-2008-R2"
-	case "6.0":
-		osName = "Windows Vista/Servers-2008"
-	case "5.2":
-		osName = "Windows XP-x64/Servers-2003"
-	case "5.1":
-		osName = "Windows XP"
-	case "5.0":
-		osName = "Windows 2000"
+	name, err := windows.ComputerName()
+	if err != nil || name == "" {
+		if hostname, hErr := os.Hostname(); hErr == nil {
+			return hostname
+		}
+		return "unknown"
 	}
-	fmt.Println("Name  = ", osName)
-	fmt.Println("versionNumber  = ", versionNumber)
-	fmt.Println("BuildNumber  = ", buildNumber)
-	return fmt.Sprintf("%s (%s) build:%d", osName, versionNumber, int(buildNumber))
+	return name
 }
 
-// WindowsGetMemoryInfo 获取 内存大小
+// GetEnvironment 获取计算机环境变量（如 PATH、USERPROFILE）
+func GetEnvironment(input string) string {
+	input = strings.Trim(strings.TrimSpace(input), "%")
+	if input == "" {
+		return ""
+	}
+	if value, ok := os.LookupEnv(input); ok {
+		return value
+	}
+	return os.Getenv(input)
+}
+
+// GetSystemInfo 取得与底层硬件平台有关的信息（仅用于日志排查）
+func GetSystemInfo() {
+	info := getNativeSystemInfo()
+	log.Println("ProcessorArchitecture = ", info.ProcessorArchitecture)
+	log.Println("PageSize = ", info.PageSize)
+	log.Println("MinimumApplicationAddress = ", info.MinimumApplicationAddress)
+	log.Println("MaximumApplicationAddress = ", info.MaximumApplicationAddress)
+	log.Println("ActiveProcessorMask = ", info.ActiveProcessorMask)
+	log.Println("NumberOfProcessors = ", info.NumberOfProcessors)
+	log.Println("ProcessorType = ", info.ProcessorType)
+	log.Println("AllocationGranularity = ", info.AllocationGranularity)
+	log.Println("ProcessorLevel = ", info.ProcessorLevel)
+	log.Println("ProcessorRevision = ", info.ProcessorRevision)
+}
+
+// GETSystemPowerStatus 获取电源/电池状态（仅用于日志排查）
+func GETSystemPowerStatus() {
+	status, ok := getSystemPowerStatus()
+	if !ok {
+		log.Println("获取电源状态失败")
+		return
+	}
+	log.Println("ACLineStatus = ", status.ACLineStatus)
+	log.Println("BatteryFlag = ", status.BatteryFlag)
+	log.Println("BatteryLifePercent = ", status.BatteryLifePercent)
+	log.Println("SystemStatusFlag = ", status.SystemStatusFlag)
+	log.Println("BatteryLifeTime = ", status.BatteryLifeTime)
+	log.Println("BatteryFullLifeTime = ", status.BatteryFullLifeTime)
+}
+
+// GETTickCount 获取自 Windows 启动以来的毫秒数
+func GETTickCount() {
+	log.Println(getTickCount64())
+}
+
+// WindowsGetUserDefaultLangID 获取当前用户默认语言 ID
+func WindowsGetUserDefaultLangID() {
+	log.Println(getUserDefaultLangID())
+}
+
+// WindowsGetOsInfo 获取 Windows 系统名称、版本号与 build 号
+func WindowsGetOsInfo() string {
+	const currentVersion = `SOFTWARE\Microsoft\Windows NT\CurrentVersion`
+	productName := regString(currentVersion, "ProductName")
+	build := regString(currentVersion, "CurrentBuild")
+	if build == "" {
+		build = regString(currentVersion, "CurrentBuildNumber")
+	}
+
+	version := ""
+	if major, ok := regDWORD(currentVersion, "CurrentMajorVersionNumber"); ok {
+		minor, _ := regDWORD(currentVersion, "CurrentMinorVersionNumber")
+		version = fmt.Sprintf("%d.%d", major, minor)
+	}
+	if version == "" {
+		version = regString(currentVersion, "CurrentVersion")
+	}
+	if productName == "" {
+		productName = "Windows"
+	}
+	// Windows 11 的内部版本号仍以 10.0 开头，注册表 ProductName 也可能保留 "Windows 10"，
+	// 这里按 build 号做一次名称修正，便于展示。
+	if buildNum, err := strconv.Atoi(strings.TrimSpace(build)); err == nil && buildNum >= 22000 {
+		productName = strings.Replace(productName, "Windows 10", "Windows 11", 1)
+	}
+	if build == "" {
+		if version == "" {
+			return productName
+		}
+		return fmt.Sprintf("%s (%s)", productName, version)
+	}
+	if version == "" {
+		return fmt.Sprintf("%s build:%s", productName, build)
+	}
+	return fmt.Sprintf("%s (%s) build:%s", productName, version, build)
+}
+
+// WindowsGetMemoryInfo 获取内存信息（单位 MB）
 func WindowsGetMemoryInfo() *entity.MemInfo {
-	mem := C.GetMemoryInfo()
-	fmt.Println("内存占用率 = ", mem.dwMemoryLoad)
-	fmt.Println("总物理内存 = ", mem.ullTotalPhys/1024/1024, " MB")
-	fmt.Println("闲置物理内存 = ", mem.ullAvailPhys/1024/1024, " MB")
-	memTotal := int64(mem.ullTotalPhys / 1024 / 1024) //MB
-	memFree := int64(mem.ullAvailPhys / 1024 / 1024)
+	mem := globalMemoryStatus()
+	memTotal := int64(mem.TotalPhys / 1024 / 1024)
+	memFree := int64(mem.AvailPhys / 1024 / 1024)
 	return &entity.MemInfo{
 		MemTotal: memTotal,
 		MemUsed:  memTotal - memFree,
@@ -162,49 +135,60 @@ func WindowsGetMemoryInfo() *entity.MemInfo {
 	}
 }
 
-// WindowsGetMemoryTotal 获取系统内存的大小
+// WindowsGetMemoryTotal 获取系统内存总大小
 func WindowsGetMemoryTotal() string {
-	mem := C.GetMemoryInfo()
-	return fmt.Sprintf("%dMB", int(mem.ullTotalPhys/1024/1024))
+	mem := globalMemoryStatus()
+	return fmt.Sprintf("%dMB", int(mem.TotalPhys/1024/1024))
 }
 
-// GetBaseBoardID 获取主板ID
+// WindowsGetProcMemInfo 获取性能采集结构需要的内存信息（单位 MB）
+func WindowsGetProcMemInfo() *entity.ProcMemInfo {
+	mem := globalMemoryStatus()
+	total := int64(mem.TotalPhys / 1024 / 1024)
+	free := int64(mem.AvailPhys / 1024 / 1024)
+	return &entity.ProcMemInfo{
+		MemTotal: total,
+		MemUsed:  total - free,
+		MemFree:  free,
+	}
+}
+
+// GetBaseBoardID 获取主板/整机序列号：
+// 优先 wmic；Windows 11 等已移除 wmic 的环境回退到注册表 BIOS 信息。
 func GetBaseBoardID() string {
-	cmds := []string{"wmic", "baseboard", "get", "serialnumber"}
-	boardId := ""
-	boardIdStr := cmd.WindowsSendCommand(cmds)
-	boardIdList := strings.Split(boardIdStr, "\r\r\n")
-	log.Println(boardIdList)
-	boardIds := []string{}
-	for _, v := range boardIdList {
-		if v != "" {
-			boardIds = append(boardIds, v)
+	if _, err := exec.LookPath("wmic"); err == nil {
+		out := cmd.WindowsSendCommand([]string{"wmic", "baseboard", "get", "serialnumber"})
+		for _, line := range strings.Split(strings.ReplaceAll(out, "\r", ""), "\n") {
+			line = strings.TrimSpace(line)
+			if line == "" || strings.EqualFold(line, "SerialNumber") {
+				continue
+			}
+			return line
 		}
 	}
-	if len(boardIds) >= 2 {
-		boardId = boardIdList[1]
+	const biosPath = `HARDWARE\DESCRIPTION\System\BIOS`
+	for _, name := range []string{"SystemSerialNumber", "BaseBoardProduct", "SystemProductName"} {
+		if v := regString(biosPath, name); v != "" {
+			return v
+		}
 	}
-	return boardId
+	return ""
 }
 
-// RunNetstatE 执行 netstat -e  返回接收字节和发送字节
+// RunNetstatE 执行 netstat -e，返回接收字节和发送字节
 func RunNetstatE() (input int64, output int64) {
 	input, output = 0, 0
-	cmds := []string{"netstat", "-e"}
-	rStr := cmd.WindowsSendCommand(cmds)
+	rStr := cmd.WindowsSendCommand([]string{"netstat", "-e"})
 	reg := regexp.MustCompile(`[0-9]+`)
 	sList := reg.FindAllString(rStr, -1)
 	if len(sList) >= 2 {
 		input = utils.Str2Int64(sList[0])
 		output = utils.Str2Int64(sList[1])
 	}
-	log.Println("input = ", input)
-	log.Println("output = ", output)
 	return
 }
 
-// GetNetIOFromCMD 采集网络带宽
-//通过netstat -e  命令进行采集
+// GetNetIOFromCMD 采集网络带宽（通过 netstat -e）
 func GetNetIOFromCMD() (networks []*entity.NetWorkIO) {
 	t1 := time.Now().UnixNano()
 	input1, output1 := RunNetstatE()
@@ -212,16 +196,13 @@ func GetNetIOFromCMD() (networks []*entity.NetWorkIO) {
 	t2 := time.Now().UnixNano()
 	input2, output2 := RunNetstatE()
 	t := (t2 - t1) / 1000 / 1000
+	if t <= 0 {
+		t = 1
+	}
 	input := input2 - input1
 	output := output2 - output1
 	inputMS := ((float32(input) / 1024) / float32(t)) * 1000
 	outputMS := ((float32(output) / 1024) / float32(t)) * 1000
-	log.Println("t = ", t, " ms")
-	log.Println("input = ", input)
-	log.Println("output = ", output)
-	log.Println("inputms = ", inputMS, "kb/s")
-	log.Println("outputms = ", outputMS, "kb/s")
-	networks = make([]*entity.NetWorkIO, 0)
 
 	networks = append(networks, &entity.NetWorkIO{
 		Name: "网络",
@@ -231,60 +212,64 @@ func GetNetIOFromCMD() (networks []*entity.NetWorkIO) {
 	return
 }
 
-// GetTcpConnCount 获取有效连接数
-//通过 netstat -an|find "ESTABLISHED" /c 命令
+// GetTcpConnCount 获取有效连接数（通过 netstat -an）
 func GetTcpConnCount() int {
-	cmds := []string{"cmd", "/c", "netstat -an"}
-	rStr := cmd.WindowsSendCommand(cmds)
-	//log.Println(rStr)
-	rStrList := strings.Split(rStr, "\n")
+	rStr := cmd.WindowsSendCommand([]string{"cmd", "/c", "netstat -an"})
 	count := 0
-	for _, v := range rStrList {
-		if strings.Index(v, "ESTABLISHED") != -1 {
+	for _, v := range strings.Split(rStr, "\n") {
+		if strings.Contains(v, "ESTABLISHED") {
 			count++
 		}
 	}
-	log.Println(count)
 	return count
 }
 
-// GetWindowsPIDInfo 获取windows pid
+// GetWindowsPIDInfo 获取 Windows 进程 PID 与进程名列表（Toolhelp32，纯 Go）
 func GetWindowsPIDInfo() (count int, pidList []string) {
-	cList := C.GetWindowsPID()
-	size := int(cList.size)
-	var b *C.char
-	ptrSize := unsafe.Sizeof(b)
-	goString := make([]string, size)
-	if size > 0 {
-		for i := 0; i < size; i++ {
-			element := (**C.char)(unsafe.Pointer(uintptr(unsafe.Pointer(cList.list)) + uintptr(i)*ptrSize))
-			goString[i] = C.GoString((*C.char)(*element))
+	snapshot, err := windows.CreateToolhelp32Snapshot(windows.TH32CS_SNAPPROCESS, 0)
+	if err != nil {
+		log.Println("CreateToolhelp32Snapshot error: ", err)
+		return 0, nil
+	}
+	defer windows.CloseHandle(snapshot)
+
+	entry := windows.ProcessEntry32{}
+	entry.Size = uint32(unsafe.Sizeof(entry))
+	if err := windows.Process32First(snapshot, &entry); err != nil {
+		log.Println("Process32First error: ", err)
+		return 0, nil
+	}
+	for {
+		pidList = append(pidList, fmt.Sprintf("%d:%s", entry.ProcessID, windows.UTF16ToString(entry.ExeFile[:])))
+		if err := windows.Process32Next(snapshot, &entry); err != nil {
+			break
 		}
 	}
-	log.Println(goString)
-	count = size
-	pidList = goString
+	count = len(pidList)
 	return
 }
 
-func GetProcessList(pg int) (pBaseInfo []*entity.ProcessBaseInfo){
+// GetProcessList 获取进程列表（每页 100 个）
+func GetProcessList(pg int) (pBaseInfo []*entity.ProcessBaseInfo) {
+	if pg < 1 {
+		pg = 1
+	}
 	data := make([]*entity.ProcessBaseInfo, 0)
-	count, pidList := GetWindowsPIDInfo()
-	log.Println("GetProcessList count, pidList = ", count, pidList)
-	for i, v := range pidList{
-		// 先限制到 100个
-		if i < (pg-1)*100 || i > pg*100 {
+	_, pidList := GetWindowsPIDInfo()
+	start := (pg - 1) * 100
+	end := pg * 100
+	for i, v := range pidList {
+		if i < start || i >= end {
 			continue
 		}
-		vList := strings.Split(v, ":")
+		vList := strings.SplitN(v, ":", 2)
 		if len(vList) < 2 {
 			continue
 		}
 		data = append(data, &entity.ProcessBaseInfo{
-			PID : vList[0],
+			PID:   vList[0],
 			PName: vList[1],
 		})
 	}
 	return data
 }
-

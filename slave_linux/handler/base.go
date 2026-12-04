@@ -3,8 +3,8 @@ package handler
 import (
 	"net"
 
-	"gitee.com/mangenotework/commander/common/logger"
-	"gitee.com/mangenotework/commander/common/protocol"
+	"github.com/mangenotwork/commander/common/logger"
+	"github.com/mangenotwork/commander/common/protocol"
 )
 
 var InitFunc = []func(conn *net.UDPConn){Health, ReportHostInfo}

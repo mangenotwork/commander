@@ -8,7 +8,7 @@ import (
 	"os"
 	"regexp"
 
-	"gitee.com/mangenotework/commander/common/logger"
+	"github.com/mangenotwork/commander/common/logger"
 )
 
 // HTTPDownLoad 下载

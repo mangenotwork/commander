@@ -3,7 +3,7 @@
 ---
 
 2. [解决] 任务列表记录不完整
-   
+
 ---
 
 3. [解决] 报警数据按日期排序 最近时间， 并且增加分页
@@ -16,10 +16,10 @@
 ---
 
 6. [解决] 镜像列表点击部署这个容器点不动
- 
+
 ---
 
-7. [解决] docker 容器没有 restart=always   
+7. [解决] docker 容器没有 restart=always
 ---
 
 8. [解决]  slave 配置的地址路径，没有则自动生成
@@ -43,19 +43,19 @@ dbPath:
 9.  [解决] 偶尔 主页, Slave(服务器)数量 与实际不匹配
 ---
 
-10. [解决]  crash  
+10. [解决]  crash
 ```
 2022-10-10 15:45:14 |Info  |f=master/udp_server/host.go:32 | 保存采集性能成功
     panic: runtime error: invalid memory address or nil pointer dereference
     [signal SIGSEGV: segmentation violation code=0x1 addr=0x10 pc=0xa45d0a]
 
 goroutine 10990 [running]:
-gitee.com/mangenotework/commander/master/udp_server.Hello(0xc0002ac080)
-/media/mange/c73f23f4-81bc-4d93-961c-bb6643e59ea6/MyGo/src/gitee.com/mangenotework/commander/master/udp_server/host.go:39 +0x22a
-gitee.com/mangenotework/commander/master/udp_server.Handle(0xc0002ac020, 0xc000322000)
-/media/mange/c73f23f4-81bc-4d93-961c-bb6643e59ea6/MyGo/src/gitee.com/mangenotework/commander/master/udp_server/run.go:101 +0xba
-created by gitee.com/mangenotework/commander/master/udp_server.RunUDPServer.func1
-/media/mange/c73f23f4-81bc-4d93-961c-bb6643e59ea6/MyGo/src/gitee.com/mangenotework/commander/master/udp_server/run.go:55 +0x66b
+github.com/mangenotwork/commander/master/udp_server.Hello(0xc0002ac080)
+/media/mange/c73f23f4-81bc-4d93-961c-bb6643e59ea6/MyGo/src/github.com/mangenotwork/commander/master/udp_server/host.go:39 +0x22a
+github.com/mangenotwork/commander/master/udp_server.Handle(0xc0002ac020, 0xc000322000)
+/media/mange/c73f23f4-81bc-4d93-961c-bb6643e59ea6/MyGo/src/github.com/mangenotwork/commander/master/udp_server/run.go:101 +0xba
+created by github.com/mangenotwork/commander/master/udp_server.RunUDPServer.func1
+/media/mange/c73f23f4-81bc-4d93-961c-bb6643e59ea6/MyGo/src/github.com/mangenotwork/commander/master/udp_server/run.go:55 +0x66b
 exit status 2
 ```
 ---
@@ -72,21 +72,21 @@ ReferenceError: data is not defined
 
 ---
 
-12. [解决]  crash,删除缓存后没有建立表，导致取数据空指针 
+12. [解决]  crash,删除缓存后没有建立表，导致取数据空指针
 ```bigquery
-/media/mange/c73f23f4-81bc-4d93-961c-bb6643e59ea6/MyGo/pkg/mod/github.com/boltdb/bolt@v1.3.1/bucket.go:91 (0x7af991) 
-        (*Bucket).Cursor: b.tx.stats.CursorCount++                                                                   
-/media/mange/c73f23f4-81bc-4d93-961c-bb6643e59ea6/MyGo/src/gitee.com/mangenotework/commander/master/dao/project_executable.go:66 (0x7af995)                                                                                               
-        (*DaoProjectExecutable).GetALL.func2: c := b.Cursor()                                                        
-/media/mange/c73f23f4-81bc-4d93-961c-bb6643e59ea6/MyGo/pkg/mod/github.com/boltdb/bolt@v1.3.1/db.go:629 (0x796c32)    
-        (*DB).View: err = fn(t)                                                                                      
-/media/mange/c73f23f4-81bc-4d93-961c-bb6643e59ea6/MyGo/src/gitee.com/mangenotework/commander/master/dao/project_executable.go:64 (0x7a9685)                                                                                               
-        (*DaoProjectExecutable).GetALL: _=db.View(func(tx *bolt.Tx) error {                                          
-/media/mange/c73f23f4-81bc-4d93-961c-bb6643e59ea6/MyGo/src/gitee.com/mangenotework/commander/master/handler/project_executable.go:111 (0x9d4e4e)                                                                                          
-        ProjectExecutableList: data, _ := new(dao.DaoProjectExecutable).GetALL()  
+/media/mange/c73f23f4-81bc-4d93-961c-bb6643e59ea6/MyGo/pkg/mod/github.com/boltdb/bolt@v1.3.1/bucket.go:91 (0x7af991)
+        (*Bucket).Cursor: b.tx.stats.CursorCount++
+/media/mange/c73f23f4-81bc-4d93-961c-bb6643e59ea6/MyGo/src/github.com/mangenotwork/commander/master/dao/project_executable.go:66 (0x7af995)
+        (*DaoProjectExecutable).GetALL.func2: c := b.Cursor()
+/media/mange/c73f23f4-81bc-4d93-961c-bb6643e59ea6/MyGo/pkg/mod/github.com/boltdb/bolt@v1.3.1/db.go:629 (0x796c32)
+        (*DB).View: err = fn(t)
+/media/mange/c73f23f4-81bc-4d93-961c-bb6643e59ea6/MyGo/src/github.com/mangenotwork/commander/master/dao/project_executable.go:64 (0x7a9685)
+        (*DaoProjectExecutable).GetALL: _=db.View(func(tx *bolt.Tx) error {
+/media/mange/c73f23f4-81bc-4d93-961c-bb6643e59ea6/MyGo/src/github.com/mangenotwork/commander/master/handler/project_executable.go:111 (0x9d4e4e)
+        ProjectExecutableList: data, _ := new(dao.DaoProjectExecutable).GetALL()
 ```
 
---- 
+---
 13. [解决] slave 页面 有时候数据显示不到
 
 ---
@@ -137,9 +137,9 @@ ReferenceError: data is not defined
 ```bigquery
 2022-10-19 15:32:22 |Info  |f=common/protocol/udp.go:219 | Command = 268ce0d3010f8d22b38997126679d1f6CMD_DockerRm: docker rm
 2022/10/19 15:32:22 docker pull err  =  gzip: invalid header
-2022-10-19 15:32:22 |Info  |f=slave_linux/handler/docker.go:266 | containerId = 
+2022-10-19 15:32:22 |Info  |f=slave_linux/handler/docker.go:266 | containerId =
 2022-10-19 15:32:22 |Info  |f=slave_linux/handler/docker.go:267 | 删除一个容器 ......
-2022-10-19 15:32:22 |Error |f=slave_linux/handler/docker.go:276 | 删除容器失败 err = Error: No such container: 
+2022-10-19 15:32:22 |Error |f=slave_linux/handler/docker.go:276 | 删除容器失败 err = Error: No such container:
 ```
 
 ---
@@ -180,12 +180,12 @@ unexpected end of JSON input
 panic: interface conversion: interface {} is nil, not string
 
 goroutine 1013 [running]:
-gitee.com/mangenotework/commander/slve_linux/gateway.GetIps({0xc000492540, 0x9}, {0xc000492536, 0x5})
-        /media/ManGe/fe3b15b2-5de5-42d6-98ce-ed93b8af992b/mygo/src/gitee.com/mangenotework/commander/slave_linux/gateway/main.go:414 +0x459
-gitee.com/mangenotework/commander/slve_linux/gateway.RunGateway.func1()
-        /media/ManGe/fe3b15b2-5de5-42d6-98ce-ed93b8af992b/mygo/src/gitee.com/mangenotework/commander/slave_linux/gateway/main.go:93 +0x3c
-created by gitee.com/mangenotework/commander/slve_linux/gateway.RunGateway
-        /media/ManGe/fe3b15b2-5de5-42d6-98ce-ed93b8af992b/mygo/src/gitee.com/mangenotework/commander/slave_linux/gateway/main.go:91 +0x28a
+github.com/mangenotwork/commander/slave_linux/gateway.GetIps({0xc000492540, 0x9}, {0xc000492536, 0x5})
+        /media/ManGe/fe3b15b2-5de5-42d6-98ce-ed93b8af992b/mygo/src/github.com/mangenotwork/commander/slave_linux/gateway/main.go:414 +0x459
+github.com/mangenotwork/commander/slave_linux/gateway.RunGateway.func1()
+        /media/ManGe/fe3b15b2-5de5-42d6-98ce-ed93b8af992b/mygo/src/github.com/mangenotwork/commander/slave_linux/gateway/main.go:93 +0x3c
+created by github.com/mangenotwork/commander/slave_linux/gateway.RunGateway
+        /media/ManGe/fe3b15b2-5de5-42d6-98ce-ed93b8af992b/mygo/src/github.com/mangenotwork/commander/slave_linux/gateway/main.go:91 +0x28a
 exit status 2
 
 ```
@@ -193,7 +193,7 @@ exit status 2
 ---
 33. [解决] slave 离线概率比较高
 ```bigquery
-|f=master/handler/host.go:23 | 192.168.3.228  离线  udpC = nil 
+|f=master/handler/host.go:23 | 192.168.3.228  离线  udpC = nil
 ```
 
 ---
@@ -205,12 +205,12 @@ panic: runtime error: invalid memory address or nil pointer dereference
 [signal SIGSEGV: segmentation violation code=0x1 addr=0x10 pc=0xa33b58]
 
 goroutine 446 [running]:
-gitee.com/mangenotework/commander/master/udp_server.Hello(0xc000067600)
-        /media/ManGe/fe3b15b2-5de5-42d6-98ce-ed93b8af992b/mygo/src/gitee.com/mangenotework/commander/master/udp_server/host.go:40 +0x1d8
-gitee.com/mangenotework/commander/master/udp_server.Handle(0xc0000675e0, 0xc0005724c0)
-        /media/ManGe/fe3b15b2-5de5-42d6-98ce-ed93b8af992b/mygo/src/gitee.com/mangenotework/commander/master/udp_server/run.go:92 +0xaf
-created by gitee.com/mangenotework/commander/master/udp_server.RunUDPServer.func1
-        /media/ManGe/fe3b15b2-5de5-42d6-98ce-ed93b8af992b/mygo/src/gitee.com/mangenotework/commander/master/udp_server/run.go:49 +0x558
+github.com/mangenotwork/commander/master/udp_server.Hello(0xc000067600)
+        /media/ManGe/fe3b15b2-5de5-42d6-98ce-ed93b8af992b/mygo/src/github.com/mangenotwork/commander/master/udp_server/host.go:40 +0x1d8
+github.com/mangenotwork/commander/master/udp_server.Handle(0xc0000675e0, 0xc0005724c0)
+        /media/ManGe/fe3b15b2-5de5-42d6-98ce-ed93b8af992b/mygo/src/github.com/mangenotwork/commander/master/udp_server/run.go:92 +0xaf
+created by github.com/mangenotwork/commander/master/udp_server.RunUDPServer.func1
+        /media/ManGe/fe3b15b2-5de5-42d6-98ce-ed93b8af992b/mygo/src/github.com/mangenotwork/commander/master/udp_server/run.go:49 +0x558
 
 ```
 

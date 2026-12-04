@@ -1,8 +1,8 @@
 package handler
 
 import (
-	"gitee.com/mangenotework/commander/common/utils"
-	"gitee.com/mangenotework/commander/master/dao"
+	"github.com/mangenotwork/commander/common/utils"
+	"github.com/mangenotwork/commander/master/dao"
 
 	"github.com/gin-gonic/gin"
 )

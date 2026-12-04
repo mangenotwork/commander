@@ -1,0 +1,67 @@
+# ==========================================================
+# Commander Docker Compose（Linux 容器）
+#   master      : Web UI + HTTP API + UDP 通讯 + TCP
+#   slave_linux : 纳管 Linux 主机/容器的 slave
+#
+# 使用：
+#   docker compose up -d --build
+#   访问 http://<宿主机IP>:18888
+#
+# 说明：
+# * 配置默认打包进镜像，修改后请执行 docker compose up -d --build 重建；
+#   也可以取消各服务 volumes 里 configs.yaml 挂载的注释，修改后 restart 即可；
+# * slave_linux 配置默认指向 10.0.40.203；如果 master 与 slave 在同一 compose 网络，
+#   也可以改回服务名 master；
+# * 挂载 /var/run/docker.sock 才能让 slave_linux 管理宿主机 Docker；
+#   如不需要 Docker 管理功能可注释掉该行；
+# * 如需监控宿主机真实资源/进程，可参考 DEPLOY.md 的 host 模式
+#   （--network host --pid host + 挂载 /var/run/docker.sock）。
+# ==========================================================
+name: commander
+
+services:
+  master:
+    image: commander/master:${TAG:-latest}
+    container_name: commander-master
+    build:
+      context: .
+      dockerfile: master/Dockerfile
+      args:
+        GO_IMAGE: ${GO_IMAGE:-golang:1.25-bookworm}
+        GOPROXY: ${GOPROXY:-https://goproxy.cn,direct}
+    restart: unless-stopped
+    ports:
+      - "18888:18888/tcp"   # Web / HTTP API
+      - "16666:16666/udp"   # slave UDP 通讯
+      - "17777:17777/tcp"   # TCP（预留端口，当前版本未使用）
+    environment:
+      TZ: Asia/Shanghai
+    volumes:
+      - master-data:/data
+      # 如需自定义配置，取消下面注释并修改文件：
+      # - ./deploy/docker/master/configs.yaml:/app/configs.yaml:ro
+
+  slave_linux:
+    image: commander/slave_linux:${TAG:-latest}
+    container_name: commander-slave-linux
+    build:
+      context: .
+      dockerfile: slave_linux/Dockerfile
+      args:
+        GO_IMAGE: ${GO_IMAGE:-golang:1.25-bookworm}
+        GOPROXY: ${GOPROXY:-https://goproxy.cn,direct}
+    restart: unless-stopped
+    depends_on:
+      - master
+    environment:
+      TZ: Asia/Shanghai
+    volumes:
+      - slave-linux-data:/data
+      # 管理宿主机 Docker 需要挂载 socket
+      - /var/run/docker.sock:/var/run/docker.sock
+      # 如需自定义配置，取消下面注释并修改文件：
+      # - ./deploy/docker/slave_linux/configs.yaml:/app/configs.yaml:ro
+
+volumes:
+  master-data:
+  slave-linux-data:

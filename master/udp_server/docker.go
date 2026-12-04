@@ -5,13 +5,13 @@ import (
 	"strings"
 	"time"
 
-	"gitee.com/mangenotework/commander/common/entity"
-	"gitee.com/mangenotework/commander/common/enum"
-	"gitee.com/mangenotework/commander/common/logger"
-	"gitee.com/mangenotework/commander/common/protocol"
-	"gitee.com/mangenotework/commander/common/utils"
-	"gitee.com/mangenotework/commander/master/dao"
-	"gitee.com/mangenotework/commander/master/handler"
+	"github.com/mangenotwork/commander/common/entity"
+	"github.com/mangenotwork/commander/common/enum"
+	"github.com/mangenotwork/commander/common/logger"
+	"github.com/mangenotwork/commander/common/protocol"
+	"github.com/mangenotwork/commander/common/utils"
+	"github.com/mangenotwork/commander/master/dao"
+	"github.com/mangenotwork/commander/master/handler"
 
 	"github.com/docker/docker/api/types"
 )

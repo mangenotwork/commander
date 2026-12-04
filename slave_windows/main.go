@@ -1,9 +1,9 @@
 package main
 
 import (
-	"gitee.com/mangenotework/commander/common/conf"
-	"gitee.com/mangenotework/commander/common/protocol"
-	"gitee.com/mangenotework/commander/slave_windows/handler"
+	"github.com/mangenotwork/commander/common/conf"
+	"github.com/mangenotwork/commander/common/protocol"
+	"github.com/mangenotwork/commander/slave_windows/handler"
 	"log"
 )
 

@@ -1,7 +1,7 @@
 package utils
 
 import (
-	"gitee.com/mangenotework/commander/common/logger"
+	"github.com/mangenotwork/commander/common/logger"
 	"net"
 )
 

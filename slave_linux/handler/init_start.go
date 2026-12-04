@@ -1,10 +1,10 @@
 package handler
 
 import (
-	"gitee.com/mangenotework/commander/common/entity"
-	"gitee.com/mangenotework/commander/common/logger"
-	"gitee.com/mangenotework/commander/slve_linux/dao"
-	"gitee.com/mangenotework/commander/slve_linux/gateway"
+	"github.com/mangenotwork/commander/common/entity"
+	"github.com/mangenotwork/commander/common/logger"
+	"github.com/mangenotwork/commander/slave_linux/dao"
+	"github.com/mangenotwork/commander/slave_linux/gateway"
 )
 
 func InitStart(){

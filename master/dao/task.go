@@ -2,12 +2,12 @@ package dao
 
 import (
 	"encoding/json"
-	"gitee.com/mangenotework/commander/common/enum"
-	"gitee.com/mangenotework/commander/common/utils"
+	"github.com/mangenotwork/commander/common/enum"
+	"github.com/mangenotwork/commander/common/utils"
 	"sort"
 
-	"gitee.com/mangenotework/commander/common/entity"
-	"gitee.com/mangenotework/commander/common/logger"
+	"github.com/mangenotwork/commander/common/entity"
+	"github.com/mangenotwork/commander/common/logger"
 	"github.com/boltdb/bolt"
 )
 
@@ -66,9 +66,6 @@ func (dao *DaoTask) GetALL() ([]*entity.Task, []string) {
 	var data []*entity.Task
 	var keys []string
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	_ = db.View(func(tx *bolt.Tx) error {
 		b := tx.Bucket([]byte(TABLE_Task))
 		c := b.Cursor()

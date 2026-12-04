@@ -9,11 +9,11 @@ import (
 	"sync"
 	"time"
 
-	"gitee.com/mangenotework/commander/common/docker"
-	"gitee.com/mangenotework/commander/common/entity"
-	"gitee.com/mangenotework/commander/common/logger"
-	"gitee.com/mangenotework/commander/common/protocol"
-	"gitee.com/mangenotework/commander/common/utils"
+	"github.com/mangenotwork/commander/common/docker"
+	"github.com/mangenotwork/commander/common/entity"
+	"github.com/mangenotwork/commander/common/logger"
+	"github.com/mangenotwork/commander/common/protocol"
+	"github.com/mangenotwork/commander/common/utils"
 
 	"github.com/docker/docker/api/types/container"
 )

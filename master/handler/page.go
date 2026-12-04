@@ -6,13 +6,12 @@ import (
 	"net/http"
 	"sort"
 	"strings"
-	"sync"
 
-	"gitee.com/mangenotework/commander/common/entity"
-	"gitee.com/mangenotework/commander/common/logger"
-	"gitee.com/mangenotework/commander/common/protocol"
-	"gitee.com/mangenotework/commander/common/utils"
-	"gitee.com/mangenotework/commander/master/dao"
+	"github.com/mangenotwork/commander/common/entity"
+	"github.com/mangenotwork/commander/common/logger"
+	"github.com/mangenotwork/commander/common/protocol"
+	"github.com/mangenotwork/commander/common/utils"
+	"github.com/mangenotwork/commander/master/dao"
 
 	"github.com/gin-gonic/gin"
 )
@@ -53,13 +52,16 @@ func PGLogin(c *gin.Context) {
 			password := j.GetString("password")
 			user, err := new(dao.DaoUser).Get()
 			if err == nil && account == user.Account && password == user.Password {
+				if PasswordExpired(user) {
+					c.Redirect(http.StatusFound, "/password")
+					return
+				}
 				c.Redirect(http.StatusFound, "/home")
 				return
 			}
 		}
 	}
 	user, _ := new(dao.DaoUser).Get()
-	//logger.Info(err, user)
 	if user == nil || user.Account == "" {
 		c.HTML(http.StatusOK, "register.html", gin.H{
 			"pgid": PageId,
@@ -71,105 +73,122 @@ func PGLogin(c *gin.Context) {
 	})
 	return
 }
-
 func Register(c *gin.Context) {
-	account := c.Request.PostFormValue("account")
+	account := strings.TrimSpace(c.Request.PostFormValue("account"))
 	password := c.Request.PostFormValue("password")
-	logger.Info(account)
-	logger.Info(password)
-	if len(account) == 0 || len(password) == 0 {
-		c.HTML(http.StatusOK, "register.html", gin.H{
-			"pgid": utils.IDMd5(),
-		})
-		return
-	}
-	user, err := new(dao.DaoUser).Get()
-	if err == nil && user.Account != "" {
+	confirm := c.Request.PostFormValue("confirm_password")
+	ip := ClientIP(c)
+
+	if account == "" || password == "" || len([]rune(password)) < 8 {
 		c.HTML(http.StatusOK, "err.html", gin.H{
-			"err": "已存在账号无法创建多个账号!",
+			"err": "账号/密码不能为空，且密码长度至少 8 位",
 		})
 		return
-	} else {
-		_ = new(dao.DaoUser).Set(&entity.User{
-			Account:  account,
-			Password: utils.MD5String(password),
+	}
+	if confirm != "" && confirm != password {
+		c.HTML(http.StatusOK, "err.html", gin.H{
+			"err": "两次输入的密码不一致",
 		})
-		c.Redirect(http.StatusFound, "/")
 		return
 	}
-}
 
-var LoginIP sync.Map
-
-// LoginIPStore Store save deviceId and conn
-func LoginIPStore(ipStr string, times int) {
-	LoginIP.Store(ipStr, times)
-}
-
-// LoginIPLoad Load get ws context
-func LoginIPLoad(ipStr string) int {
-	val, ok := LoginIP.Load(ipStr)
-	if ok {
-		return val.(int)
+	user, err := new(dao.DaoUser).Get()
+	if err == nil && user != nil && user.Account != "" {
+		c.HTML(http.StatusOK, "err.html", gin.H{
+			"err": "已存在账号，无法重复创建",
+		})
+		return
 	}
-	return 0
+
+	now := utils.NowUnix()
+	if err := new(dao.DaoUser).Set(&entity.User{
+		Account:            account,
+		Password:           utils.MD5String(password),
+		CreateTime:         now,
+		PasswordUpdateTime: now,
+	}); err != nil {
+		c.HTML(http.StatusOK, "err.html", gin.H{
+			"err": "创建账号失败：" + err.Error(),
+		})
+		return
+	}
+	auditEvent(ip, account, entity.AuditTypeSecurity, "创建初始账号", entity.AuditResultSuccess, "")
+	c.Redirect(http.StatusFound, "/")
+	return
 }
 
-// Delete delete conn
-func Delete(ipStr string) {
-	LoginIP.Delete(ipStr)
-}
-
-// Login
-// 保证安全方案
-// 1. 定期更新账号密码 TODO
-// 2. 记录操作  TODO
-// 3. 记录请求  TODO
-// 4. 白名单  TODO
-// 5. 暴力登录检验，一个ip只有五次试错机会，超过拉黑ip
-// master 与 slave 安全方案
-// 1. 非对称加密 TODO
 func Login(c *gin.Context) {
-	account := c.Request.PostFormValue("account")
+	account := strings.TrimSpace(c.Request.PostFormValue("account"))
 	password := c.Request.PostFormValue("password")
-	logger.Info(account)
-	logger.Info(password)
-	if len(account) == 0 || len(password) == 0 {
+	ip := ClientIP(c)
+	s := securitySettings()
+
+	if account == "" || password == "" {
 		c.HTML(http.StatusOK, "err.html", gin.H{
 			"err": "账号密码为空!",
 		})
 		return
 	}
-	// 获取ip， ip 计数
-	ip := GetIP(c.Request)
-	times := LoginIPLoad(ip)
-	if times > 5 {
+
+	// 1. IP 白名单：启用后仅白名单内的 IP 允许登录
+	whitelist := new(dao.DaoSecurity).GetWhitelist()
+	whitelisted := WhitelistMatch(whitelist, ip)
+	if len(whitelist) > 0 && !whitelisted {
+		auditEvent(ip, account, entity.AuditTypeSecurity, entity.AuditLoginDenied, entity.AuditResultFail, "")
 		c.HTML(http.StatusOK, "err.html", gin.H{
-			"err": "已经尝试过5次登录未成功，将封锁客户端ip",
+			"err": "当前 IP（" + ip + "）不在登录白名单，禁止登录",
 		})
 		return
 	}
-	// 验证
+
+	// 2. 暴力破解锁定（白名单 IP 豁免）
+	if !whitelisted && LoginLocked(ip) {
+		auditEvent(ip, account, entity.AuditTypeSecurity, entity.AuditLoginLockedDenied, entity.AuditResultFail, "")
+		c.HTML(http.StatusOK, "err.html", gin.H{
+			"err": fmt.Sprintf("该 IP 登录失败次数过多，已被锁定，请 %d 分钟后再试", s.LockMinutes),
+		})
+		return
+	}
+
+	// 3. 校验账号密码
 	user, err := new(dao.DaoUser).Get()
-	if err == nil && account == user.Account && utils.MD5String(password) == user.Password {
-		// TODO 验证白名单
-		// 颁发jwt
-		j := utils.NewJWT()
-		j.AddClaims("account", account)
-		j.AddClaims("password", user.Password)
-		token, _ := j.Token()
-		LoginIPStore(ip, 1)
-		c.SetCookie("authenticate", token, 60*60*24*7, "/", "", false, true)
+	if err == nil && user != nil && account == user.Account && utils.MD5String(password) == user.Password {
+		now := utils.NowUnix()
+		// 历史数据没有密码修改时间：视为本次开始计算轮换周期
+		if user.PasswordUpdateTime <= 0 {
+			user.PasswordUpdateTime = now
+		}
+		user.LastLoginTime = now
+		if err := new(dao.DaoUser).Set(user); err != nil {
+			logger.Error("更新登录信息失败: ", err)
+		}
+		ClearLoginLock(ip)
+		auditEvent(ip, account, entity.AuditTypeSecurity, entity.AuditLoginSuccess, entity.AuditResultSuccess, "")
+		issueToken(c, user)
+		if PasswordExpired(user) {
+			c.Redirect(http.StatusFound, "/password")
+			return
+		}
 		c.Redirect(http.StatusFound, "/home")
 		return
 	}
-	LoginIPStore(ip, times+1)
+
+	// 4. 登录失败：白名单 IP 不计数；其它 IP 累计失败次数，达到阈值即锁定
+	if !whitelisted {
+		if RecordLoginFailure(ip, account) {
+			auditEvent(ip, account, entity.AuditTypeSecurity, entity.AuditLoginLocked, entity.AuditResultFail, "")
+			c.HTML(http.StatusOK, "err.html", gin.H{
+				"err": fmt.Sprintf("登录失败次数过多，该 IP 已被锁定 %d 分钟", s.LockMinutes),
+			})
+			return
+		}
+	}
+	auditEvent(ip, account, entity.AuditTypeSecurity, entity.AuditLoginFailed, entity.AuditResultFail, "")
 	c.HTML(http.StatusOK, "err.html", gin.H{
-		"err": "账号或密码错误，尝试5次登录未成功，将封锁客户端ip",
+		"err": fmt.Sprintf("账号或密码错误（连续失败 %d 次将锁定 IP）", s.LoginFailLimit),
 	})
 	return
 }
-
 func ClearToken(c *gin.Context) {
 	c.SetCookie("authenticate", "", 60*60*24*7, "/", "", false, true)
 	c.Redirect(http.StatusFound, "/")
@@ -550,6 +569,19 @@ func PGEnvDeployed(c *gin.Context) {
 	envCheck := entity.EnvDeployedCheckArg{
 		Software: []string{"docker", "nginx"},
 	}
+	// 没有在线 slave 时直接渲染空页面，避免等待 UDP 响应或空指针
+	if len(online) == 0 || slave == "" || slave == "0" {
+		msg = " 暂无在线服务器，请先部署并启动 slave。"
+		c.HTML(http.StatusOK, "env_deployed.html", gin.H{
+			"pgid":     PageId,
+			"nav":      "env_deployed",
+			"Slave":    slave,
+			"Msg":      msg,
+			"EnvCheck": envCheckRes,
+		})
+		return
+	}
+
 	// 获取 是否安装  docker  nginx
 	buf, err := protocol.DataEncoder(envCheck)
 	if err != nil {
@@ -559,15 +591,35 @@ func PGEnvDeployed(c *gin.Context) {
 	rse, err := UDPSend(slave, protocol.CMD_EnvDeployedCheck, buf)
 	if err != nil {
 		logger.Error(err)
+		msg = " 下发任务失败：" + err.Error()
+		c.HTML(http.StatusOK, "env_deployed.html", gin.H{
+			"pgid":     PageId,
+			"nav":      "env_deployed",
+			"Slave":    slave,
+			"Msg":      msg,
+			"EnvCheck": envCheckRes,
+		})
+		return
 	}
 	tx, err := protocol.Get(rse)
-	if err != nil {
-		c.JSON(200, err)
+	if err != nil || tx == nil {
+		logger.Error("等待 slave 响应失败: ", err)
+		msg = " 等待 slave 响应超时或失败。"
+		c.HTML(http.StatusOK, "env_deployed.html", gin.H{
+			"pgid":     PageId,
+			"nav":      "env_deployed",
+			"Slave":    slave,
+			"Msg":      msg,
+			"EnvCheck": envCheckRes,
+		})
+		return
 	}
 	defer protocol.Close(rse)
 	select {
 	case err = <-tx.Err:
-		c.JSON(200, err)
+		if err != nil {
+			msg = " 查询失败：" + err.Error()
+		}
 	case rse := <-tx.Data:
 		logger.Info("rse = ", rse.(*entity.EnvDeployedCheckRse))
 		envCheckRes = rse.(*entity.EnvDeployedCheckRse)
@@ -621,10 +673,18 @@ func PGSSH(c *gin.Context) {
 	})
 }
 
-// Settings Commander设置
+// Settings Commander 设置页面（账号安全、IP 白名单、安全策略）
 func Settings(c *gin.Context) {
 	c.HTML(http.StatusOK, "settings.html", gin.H{
 		"pgid": utils.IDMd5(),
-		"nav":  "home",
+		"nav":  "",
+	})
+}
+
+// PGDocs 使用文档页面（未登录也可访问）
+func PGDocs(c *gin.Context) {
+	c.HTML(http.StatusOK, "docs.html", gin.H{
+		"pgid": utils.IDMd5(),
+		"nav":  "",
 	})
 }

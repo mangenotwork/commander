@@ -1,0 +1,538 @@
+/* ==========================================================
+ * Commander 全局样式
+ * ----------------------------------------------------------
+ * 基于 Bootstrap 3 的 dashboard 风格进行统一整理，保持原有
+ * “黑白灰 + 简洁表格”的视觉风格，只使用原生 CSS，不依赖任何
+ * Node.js / 构建工具。
+ *
+ * 目录：
+ *   1. 基础布局（照搬并收敛 Bootstrap dashboard 示例）
+ *   2. 导航与侧边栏
+ *   3. 页面标题、工具条与卡片
+ *   4. 表格、表单、按钮
+ *   5. 登录 / 注册 / 错误页
+ *   6. 使用文档页（/docs）
+ *   7. 响应式与打印
+ * ========================================================== */
+
+body {
+    padding-top: 50px;
+    background: #f7f7f7;
+    color: #333;
+    font-size: 14px;
+}
+
+a {
+    color: #337ab7;
+}
+
+/* ---------- 1. 基础布局 ---------- */
+.main {
+    padding: 20px 24px 48px;
+}
+
+@media (min-width: 768px) {
+    .main {
+        padding-right: 40px;
+        padding-left: 40px;
+    }
+}
+
+.panel-plain {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 3px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+}
+
+.panel-plain > h5 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    font-weight: 600;
+}
+
+/* ---------- 2. 导航与侧边栏 ---------- */
+.navbar-inverse {
+    background-color: #222;
+    border-color: #222;
+}
+
+.navbar-inverse .navbar-brand {
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: .5px;
+}
+
+.navbar-inverse .navbar-nav > li > a {
+    color: #cfcfcf;
+}
+
+.navbar-inverse .navbar-nav > li > a:hover,
+.navbar-inverse .navbar-nav > li > a:focus {
+    color: #fff;
+}
+
+.sidebar {
+    position: fixed;
+    top: 51px;
+    bottom: 0;
+    left: 0;
+    z-index: 1000;
+    display: block;
+    padding: 20px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-right: 1px solid #eee;
+    background: #fff;
+}
+
+.nav-sidebar {
+    margin-right: -20px;
+    margin-left: -20px;
+}
+
+.nav-sidebar > li > a {
+    padding-right: 20px;
+    padding-left: 20px;
+    color: #333;
+    font-size: 14px;
+}
+
+.nav-sidebar > li > a:hover {
+    background-color: #f2f2f2;
+}
+
+.nav-sidebar > .active > a,
+.nav-sidebar > .active > a:hover,
+.nav-sidebar > .active > a:focus {
+    color: #fff;
+    background-color: #333;
+}
+
+.nav-sidebar .nav-sub {
+    font-size: 13px;
+}
+
+.nav-sidebar .nav-group-title {
+    padding: 12px 20px 6px;
+    font-size: 11px;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.sidebar-footer {
+    margin-top: 24px;
+    font-size: 12px;
+    color: #999;
+}
+
+/* ---------- 3. 页面标题、工具条与卡片 ---------- */
+.page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.page-head .page-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.page-head .page-title small {
+    margin-left: 8px;
+    color: #999;
+}
+
+.page-head .page-actions .btn {
+    margin-left: 6px;
+}
+
+.toolbar {
+    margin-bottom: 14px;
+}
+
+.toolbar .btn {
+    margin-right: 6px;
+    margin-bottom: 6px;
+}
+
+.jumbotron {
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 3px;
+}
+
+.stat-card {
+    display: block;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    color: #333;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 3px;
+    text-decoration: none;
+}
+
+.stat-card:hover,
+.stat-card:focus {
+    color: #333;
+    text-decoration: none;
+    border-color: #ccc;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+}
+
+.stat-card .stat-value {
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.stat-card .stat-label {
+    color: #888;
+    font-size: 12px;
+}
+
+.func-btn {
+    display: block;
+    padding: 14px 6px;
+    margin-bottom: 12px;
+    text-align: center;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 3px;
+    color: #333;
+}
+
+.func-btn:hover,
+.func-btn:focus {
+    color: #333;
+    text-decoration: none;
+    border-color: #ccc;
+}
+
+.func-btn .glyphicon {
+    display: block;
+    font-size: 20px;
+    margin-bottom: 6px;
+    color: #666;
+}
+
+/* ---------- 4. 表格、表单、按钮 ---------- */
+.table-responsive {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 3px;
+    padding: 4px 8px;
+}
+
+.table {
+    margin-bottom: 8px;
+}
+
+.table > thead > tr > th {
+    background: #fafafa;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.table td,
+.table th {
+    vertical-align: middle;
+    word-break: break-all;
+}
+
+.table-empty {
+    padding: 24px 0;
+    text-align: center;
+    color: #999;
+}
+
+.form-control:focus {
+    border-color: #999;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, .06);
+}
+
+.form-help {
+    margin-top: 6px;
+    color: #888;
+    font-size: 12px;
+}
+
+.btn-default {
+    background: #fff;
+}
+
+.btn-group .btn + .btn {
+    margin-left: -1px;
+}
+
+.label-soft {
+    background: #f0f0f0;
+    color: #555;
+}
+
+.modal-content {
+    border-radius: 3px;
+}
+
+/* ---------- 5. 登录 / 注册 / 错误页 ---------- */
+body.auth-page {
+    padding-top: 0;
+    min-height: 100vh;
+    background: #f2f2f2;
+}
+
+.auth-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 380px;
+    padding: 32px 32px 26px;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 4px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .06);
+}
+
+.auth-card .auth-brand {
+    margin-bottom: 6px;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: .5px;
+}
+
+.auth-card .auth-desc {
+    margin-bottom: 24px;
+    color: #888;
+    font-size: 13px;
+}
+
+.auth-card .btn-block {
+    margin-top: 18px;
+}
+
+.auth-card .auth-footer {
+    margin-top: 18px;
+    font-size: 13px;
+    color: #888;
+    text-align: center;
+}
+
+.auth-card .auth-footer a {
+    margin: 0 4px;
+}
+
+.auth-alert {
+    margin-bottom: 16px;
+}
+
+.err-card {
+    max-width: 520px;
+}
+
+/* ---------- 6. 使用文档页（/docs） ---------- */
+body.doc-page {
+    padding-top: 50px;
+    background: #fff;
+}
+
+.doc-topbar {
+    background: #222;
+}
+
+.doc-topbar .navbar-brand {
+    color: #fff;
+    font-weight: 600;
+}
+
+.doc-topbar .navbar-nav > li > a {
+    color: #cfcfcf;
+}
+
+.doc-topbar .navbar-nav > li > a:hover {
+    color: #fff;
+}
+
+.doc-layout {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 24px 64px;
+}
+
+.doc-toc {
+    position: sticky;
+    top: 72px;
+    padding: 12px 14px;
+    background: #fafafa;
+    border: 1px solid #eee;
+    border-radius: 3px;
+}
+
+.doc-toc h5 {
+    margin-top: 4px;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.doc-toc ul {
+    padding-left: 16px;
+    margin-bottom: 0;
+}
+
+.doc-toc li {
+    margin-bottom: 6px;
+    line-height: 1.4;
+}
+
+.doc-content {
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.doc-content .doc-section {
+    padding-bottom: 10px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.doc-content .doc-section:last-child {
+    border-bottom: 0;
+}
+
+.doc-content .doc-section h2 {
+    margin-top: 0;
+    margin-bottom: 14px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.doc-content .doc-section h3 {
+    margin-top: 22px;
+    margin-bottom: 10px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.doc-content code {
+    padding: 2px 5px;
+    background: #f6f8fa;
+    border: 1px solid #eee;
+    border-radius: 3px;
+    color: #444;
+}
+
+.doc-content pre {
+    padding: 14px 16px;
+    overflow-x: auto;
+    background: #f6f8fa;
+    border: 1px solid #eee;
+    border-radius: 3px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.doc-content pre code {
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+
+.doc-content table {
+    width: 100%;
+    margin-bottom: 16px;
+    border-collapse: collapse;
+}
+
+.doc-content th,
+.doc-content td {
+    padding: 8px 10px;
+    border: 1px solid #eee;
+    vertical-align: top;
+}
+
+.doc-content th {
+    background: #fafafa;
+    text-align: left;
+}
+
+.doc-note {
+    padding: 10px 14px;
+    background: #fffaf0;
+    border: 1px solid #f2e2c4;
+    border-radius: 3px;
+    color: #7a5d2a;
+}
+
+.doc-footer {
+    padding: 20px 0 8px;
+    color: #999;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* ---------- 7. 响应式与打印 ---------- */
+@media (max-width: 991px) {
+    .doc-toc {
+        position: static;
+        margin-bottom: 18px;
+    }
+}
+
+@media (max-width: 767px) {
+    body {
+        padding-top: 50px;
+    }
+
+    .main {
+        padding: 16px;
+    }
+
+    .sidebar {
+        position: static;
+        padding: 12px 0;
+        border-right: 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .nav-sidebar {
+        margin: 0;
+    }
+
+    .page-head {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .page-head .page-actions {
+        margin-top: 10px;
+    }
+}
+
+@media print {
+    .navbar,
+    .sidebar,
+    .doc-toc,
+    .page-actions,
+    .toolbar {
+        display: none !important;
+    }
+
+    body {
+        padding-top: 0;
+        background: #fff;
+    }
+}

@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"gitee.com/mangenotework/commander/common/utils"
+	"github.com/mangenotwork/commander/common/utils"
 
 	"github.com/boltdb/bolt"
 )

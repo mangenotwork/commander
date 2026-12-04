@@ -1,12 +1,14 @@
 package routers
 
 import (
-	"gitee.com/mangenotework/commander/common/logger"
-	"gitee.com/mangenotework/commander/common/utils"
-	"gitee.com/mangenotework/commander/master/dao"
 	"net"
 	"net/http"
 	"strings"
+
+	"github.com/mangenotwork/commander/common/logger"
+	"github.com/mangenotwork/commander/common/utils"
+	"github.com/mangenotwork/commander/master/dao"
+	"github.com/mangenotwork/commander/master/handler"
 
 	"github.com/gin-gonic/gin"
 )
@@ -94,6 +96,7 @@ func CorsHandler() gin.HandlerFunc {
 }
 
 // AuthPG 认证  权限验证中间件
+// 密码过期后，除修改密码页和退出登录外，其它页面统一跳转到 /password
 func AuthPG() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		token, _ := c.Cookie("authenticate")
@@ -104,7 +107,12 @@ func AuthPG() gin.HandlerFunc {
 				account := j.GetString("account")
 				password := j.GetString("password")
 				user, uErr := new(dao.DaoUser).Get()
-				if uErr == nil && account == user.Account && password == user.Password {
+				if uErr == nil && user != nil && account == user.Account && password == user.Password {
+					path := c.Request.URL.Path
+					if path != "/password" && path != "/clear" && handler.PasswordExpired(user) {
+						c.Redirect(http.StatusFound, "/password")
+						return
+					}
 					c.Next()
 					return
 				}

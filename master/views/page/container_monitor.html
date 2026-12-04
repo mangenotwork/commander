@@ -41,7 +41,7 @@
 {[template "__init_js.html"]}
 
 <!-- 引入 echarts.js -->
-<script src="https://cdn.staticfile.org/echarts/4.3.0/echarts.min.js?pgid={[.pgid]}"></script>
+<script src="/static/js/echarts.min.js?v={[.pgid]}"></script>
 <script type="text/javascript">
     var app = new Vue({
         el: '#app',
@@ -64,7 +64,7 @@
                 const t = this;
                 console.log(t.slave, t.container_id);
 
-                const WSContainerLogUrl = "ws://127.0.0.1:18888/ws/container/log?slave="+t.slave+"&container="+t.container_id;
+                const WSContainerLogUrl = WSURL("/ws/container/log?slave="+t.slave+"&container="+t.container_id);
                 t.socket = new WebSocket(WSContainerLogUrl);
                 //t.socket.binaryType = 'arraybuffer';
                 t.socket.onopen = function(){

@@ -59,7 +59,7 @@
     var user = "{[.user]}";
     var password = "{[.password]}";
 
-    var socket = new WebSocket('ws://127.0.0.1:18888/ws/ssh?ip='+ip+"&port="+port+"&user="+user+"&password="+password);
+    var socket = new WebSocket(WSURL("/ws/ssh?ip="+ip+"&port="+port+"&user="+user+"&password="+password));
 
     socket.onopen = function () {
 

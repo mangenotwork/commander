@@ -1,8 +1,8 @@
 package http_server
 
 import (
-	"gitee.com/mangenotework/commander/common/conf"
-	"gitee.com/mangenotework/commander/master/routers"
+	"github.com/mangenotwork/commander/common/conf"
+	"github.com/mangenotwork/commander/master/routers"
 
 	"github.com/gin-gonic/gin"
 )

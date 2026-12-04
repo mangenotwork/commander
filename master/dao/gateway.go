@@ -3,8 +3,8 @@ package dao
 import (
 	"encoding/json"
 
-	"gitee.com/mangenotework/commander/common/entity"
-	"gitee.com/mangenotework/commander/common/logger"
+	"github.com/mangenotwork/commander/common/entity"
+	"github.com/mangenotwork/commander/common/logger"
 	"github.com/boltdb/bolt"
 )
 
@@ -30,9 +30,6 @@ func (dao *DaoGateway) GetALL() ([]*entity.GatewayBase, []string) {
 	var data []*entity.GatewayBase
 	var keys []string
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	_ = db.View(func(tx *bolt.Tx) error {
 		b := tx.Bucket([]byte(TABLE_Gateway))
 		c := b.Cursor()

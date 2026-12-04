@@ -1,7 +1,7 @@
 package handler
 
 import (
-	"gitee.com/mangenotework/commander/common/protocol"
+	"github.com/mangenotwork/commander/common/protocol"
 	"github.com/gin-gonic/gin"
 )
 

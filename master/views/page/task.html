@@ -15,34 +15,43 @@
 
             <div class="col-sm-9 col-sm-offset-3 col-md-10 col-md-offset-2 main">
 
-                <h4><b>任务列表</b></h4>
-                <button type="button" class="btn btn-default" @click="RefreshTask()" >刷新数据</button>
+                <div class="page-head">
+                    <h4 class="page-title">记录中心 <small>任务记录 / 操作与安全审计</small></h4>
+                </div>
+
+                <h4><b>任务记录</b></h4>
+                <div class="toolbar">
+                    <button type="button" class="btn btn-default" @click="RefreshTask()">刷新数据</button>
+                </div>
                 <div class="table-responsive">
-                    <table class="table table-hover" style="word-break:break-all; word-wrap:break-all;">
+                    <table class="table table-hover">
                         <thead>
                         <tr>
                             <th style="width: 15%">任务ID</th>
                             <th style="width: 10%">所在主机</th>
                             <th style="width: 20%">任务描述</th>
                             <th style="width: 20%">任务结果</th>
-                            <th style="width: 10%">任务状态码</th>
-                            <th style="width: 10%">任务状态</th>
-                            <th style="width: 15%">任务创建时间</th>
-                            <th >操作</th>
+                            <th style="width: 8%">状态码</th>
+                            <th style="width: 8%">状态</th>
+                            <th style="width: 14%">创建时间</th>
+                            <th>操作</th>
                         </tr>
                         </thead>
                         <tbody>
                         <tr v-for="item in task_list">
-                            <td>{{item.ID}}</td>
-                            <td>{{item.IP}}</td>
-                            <td>{{item.Note}}</td>
-                            <td>{{item.Result}}</td>
-                            <td>{{item.State}}</td>
-                            <td>{{item.StateStr}}</td>
-                            <td>{{item.Create}}</td>
+                            <td>{{ item.ID }}</td>
+                            <td>{{ item.IP }}</td>
+                            <td>{{ item.Note }}</td>
+                            <td>{{ item.Result }}</td>
+                            <td>{{ item.State }}</td>
+                            <td>{{ item.StateStr }}</td>
+                            <td>{{ item.Create }}</td>
                             <td>
                                 <button type="button" class="btn btn-default btn-sm" @click="TaskDelete(item)">删除</button>
                             </td>
+                        </tr>
+                        <tr v-if="task_list.length === 0">
+                            <td colspan="8" class="table-empty">暂无任务记录</td>
                         </tr>
                         </tbody>
                     </table>
@@ -54,28 +63,51 @@
                     </nav>
                 </div>
 
-
-                <h4><b>操作记录</b></h4>
-                <button type="button" class="btn btn-default" @click="RefreshOperate()" >刷新数据</button>
-
+                <h4><b>操作与安全审计</b></h4>
+                <div class="toolbar">
+                    <select class="form-control" style="display:inline-block;width:180px;" v-model="operate_type" @change="RefreshOperate(true)">
+                        <option value="">全部事件</option>
+                        <option value="security">安全事件</option>
+                        <option value="operate">业务操作</option>
+                    </select>
+                    <button type="button" class="btn btn-default" @click="RefreshOperate(true)">刷新数据</button>
+                    <button type="button" class="btn btn-default" @click="ExportAudit()">导出 CSV</button>
+                    <span class="form-help">审计日志默认保留 90 天，由 master 定时清理。</span>
+                </div>
                 <div class="table-responsive">
-                    <table class="table table-hover" style="word-break:break-all; word-wrap:break-all;">
+                    <table class="table table-hover">
                         <thead>
                         <tr>
-                            <th >Date</th>
-                            <th >所在主机</th>
-                            <th >描述</th>
-                            <th >操作</th>
+                            <th style="width: 16%">时间</th>
+                            <th style="width: 12%">类型</th>
+                            <th style="width: 10%">账号</th>
+                            <th style="width: 14%">客户端 IP</th>
+                            <th style="width: 8%">结果</th>
+                            <th>描述</th>
+                            <th style="width: 70px;">操作</th>
                         </tr>
                         </thead>
                         <tbody>
                         <tr v-for="item in operate_list">
-                            <td>{{item.Date}}</td>
-                            <td>{{item.ClientIp}}</td>
-                            <td>{{item.Note}}</td>
+                            <td>{{ item.Date }}</td>
+                            <td><span class="label" :class="item.Type === 'security' ? 'label-warning' : 'label-soft'">{{ TypeName(item.Type) }}</span></td>
+                            <td>{{ item.Account }}</td>
+                            <td>{{ item.ClientIp }}</td>
+                            <td>
+                                <span class="label" :class="item.Result === 'fail' ? 'label-danger' : 'label-success'">
+                                    {{ item.Result === 'fail' ? '失败' : '成功' }}
+                                </span>
+                            </td>
+                            <td>
+                                {{ item.Note }}
+                                <span v-if="item.Detail" class="form-help">{{ item.Detail }}</span>
+                            </td>
                             <td>
                                 <button type="button" class="btn btn-default btn-sm" @click="OperateDelete(item)">删除</button>
                             </td>
+                        </tr>
+                        <tr v-if="operate_list.length === 0">
+                            <td colspan="7" class="table-empty">暂无操作记录</td>
                         </tr>
                         </tbody>
                     </table>
@@ -89,102 +121,105 @@
             </div>
         </div>
     </div>
-
-
 </div>
 
 {[template "__js.html"]}
 {[template "__init_js.html"]}
 
-<script type="text/javascript">
+<script>
     var app = new Vue({
         el: '#app',
         data: {
             url: new Url(),
-            project: "{[.project]}",
             task_list: [],
             operate_list: [],
             task_pg: 0,
             operate_pg: 0,
+            operate_type: ''
         },
         methods: {
-            GetList: function () {
+            TypeName: function (typ) {
+                if (typ === 'security') {
+                    return '安全';
+                }
+                if (typ === 'operate') {
+                    return '操作';
+                }
+                return typ || '操作';
+            },
+            GetTaskList: function () {
                 const t = this;
-                AjaxRequestText(t.url.TaskList(t.task_pg), {}, "GET", function(d){
-                    //console.log(d);
+                AjaxRequestText(t.url.TaskList(t.task_pg), {}, 'GET', function (d) {
                     var jsonObj = JSON.parse(d);
-                    t.task_list = jsonObj.body.data;
-                    console.log(t.task_list);
+                    t.task_list = jsonObj.body.data || [];
                 });
             },
             RefreshTask: function () {
-                const t = this;
-                t.GetList();
+                this.GetTaskList();
             },
             TaskDelete: function (item) {
-                ///task/delete
                 const t = this;
-                AjaxRequestText(t.url.TaskDelete(item.ID), {}, "GET", function(d){
-                    console.log(d);
-                    t.GetList();
-                });
-            },
-            GetOperateList: function () {
-                const t = this;
-                AjaxRequestText(t.url.OperateList(t.operate_pg), {}, "GET", function(d){
-                    //console.log(d);
-                    var jsonObj = JSON.parse(d);
-                    t.operate_list = jsonObj.body.data;
-                    console.log(t.operate_list);
+                AjaxRequestText(t.url.TaskDelete(item.ID), {}, 'GET', function () {
+                    t.GetTaskList();
+                    Alert('已删除');
                 });
             },
             TaskLastPG: function () {
-                const t = this;
-                t.task_pg = t.task_pg-1;
-                t.GetList();
+                if (this.task_pg > 0) {
+                    this.task_pg--;
+                    this.GetTaskList();
+                }
             },
             TaskNextPG: function () {
+                if (this.task_list.length < 10) {
+                    return;
+                }
+                this.task_pg++;
+                this.GetTaskList();
+            },
+            GetOperateList: function () {
                 const t = this;
-                t.task_pg = t.task_pg+1;
-                t.GetList();
+                AjaxRequestText(t.url.OperateList(t.operate_pg, t.operate_type), {}, 'GET', function (d) {
+                    var jsonObj = JSON.parse(d);
+                    t.operate_list = jsonObj.body.data || [];
+                });
+            },
+            RefreshOperate: function (resetPage) {
+                if (resetPage) {
+                    this.operate_pg = 0;
+                }
+                this.GetOperateList();
             },
             OperateDelete: function (item) {
                 const t = this;
-                AjaxRequestText(t.url.OperateDelete(item.Date), {}, "GET", function(d){
-                    console.log(d);
+                AjaxRequestText('/api/operate/delete?key=' + encodeURIComponent(item.Key || item.Date), {}, 'GET', function () {
                     t.GetOperateList();
+                    Alert('已删除');
                 });
             },
-            RefreshOperate: function () {
-                const t = this;
-                t.GetOperateList();
-            },
-
             OperateLastPG: function () {
-                const t = this;
-                t.operate_pg = t.operate_pg-1;
-                t.GetOperateList();
+                if (this.operate_pg > 0) {
+                    this.operate_pg--;
+                    this.GetOperateList();
+                }
             },
-
             OperateNextPG: function () {
-                const t = this;
-                t.operate_pg = t.operate_pg+1;
-                t.GetOperateList();
+                if (this.operate_list.length < 10) {
+                    return;
+                }
+                this.operate_pg++;
+                this.GetOperateList();
             },
-
-
+            ExportAudit: function () {
+                window.location = this.url.OperateExport();
+            }
         },
-        created:function(){
-            console.log("created");
-            this.GetList();
+        created: function () {
+            this.GetTaskList();
             this.GetOperateList();
             WSConnectNotice();
-        },
-        mounted:function(){
-
-        },
-    })
-
+        }
+    });
 </script>
 
 </body>

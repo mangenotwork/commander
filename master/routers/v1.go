@@ -1,7 +1,7 @@
 package routers
 
 import (
-	"gitee.com/mangenotework/commander/master/handler"
+	"github.com/mangenotwork/commander/master/handler"
 )
 
 func V1() {
@@ -10,8 +10,11 @@ func V1() {
 
 	// ========================================================================================== pg (页面)
 	v1.GET("/", handler.PGLogin)                                                  // 登录页面
-	v1.POST("/register", handler.Register)                                        // 登录页面
+	v1.GET("/docs", handler.PGDocs)                                               // 使用文档（未登录可访问）
+	v1.POST("/register", handler.Register)                                        // 注册（首次创建账号）
 	v1.POST("/login", handler.Login)                                              // 登录
+	v1.GET("/password", AuthPG(), handler.PGPassword)                              // 修改密码
+	v1.POST("/password", AuthPG(), handler.ChangePassword)                         // 修改密码
 	v1.GET("/home", AuthPG(), handler.PGIndex)                                    // 首页
 	v1.GET("/docker/:slave", AuthPG(), handler.PGDockerManage)                    // salve 的docker 管理页面
 	v1.GET("/slave/:slave", AuthPG(), handler.PGSlave)                            // salve 页面
@@ -37,7 +40,7 @@ func V1() {
 	v1.GET("/dir/:slave", AuthPG(), handler.PGDir)                                // TODO 目录&文件  功能: 文件上传 下载 删除 新建目录
 	v1.GET("/ssh", AuthPG(), handler.PGSSH)                                       // ssh
 	v1.GET("/clear", handler.ClearToken)                                          // 清除token
-	v1.GET("/settings", handler.Settings)                                         // 设置页面
+	v1.GET("/settings", AuthPG(), handler.Settings)                                // 设置页面（账号安全、白名单）
 
 	// ========================================================================================== WebSocket
 	Router.Any("/ws/notice", handler.WebSocketNotice)                // 通知
@@ -177,10 +180,16 @@ func V1() {
 		// TODO 定时任务，定时清理新能采集数据，避免持续增大， 可配置限制大小
 	}
 
-	// ========== operatenotes （operate notes; 记录操作的接口）
+	// ========== operatenotes （操作与安全审计记录）
 	{
 		api.GET("/operate/list", handler.OperateList)
 		api.GET("/operate/delete", handler.OperateDelete)
+		api.GET("/operate/export", handler.OperateExport)
+
+		api.GET("/security/status", handler.SecurityStatus)
+		api.GET("/security/whitelist", handler.SecurityWhitelistList)
+		api.POST("/security/whitelist/add", handler.SecurityWhitelistAdd)
+		api.POST("/security/whitelist/remove", handler.SecurityWhitelistRemove)
 	}
 
 	// ========== deployed 部署软件相关

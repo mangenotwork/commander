@@ -6,8 +6,8 @@
 第一版:  
 
 bug:  slave_windows 
-..\common\utils\jwt.go:11:2: missing go.sum entry for module providing package github.com/dgrijalva/jwt-go (imported by gitee.com/mangenotework/commander/common/utils); to add:
-        go get gitee.com/mangenotework/commander/common/utils@v0.0.0-00010101000000-000000000000
+..\common\utils\jwt.go:11:2: missing go.sum entry for module providing package github.com/dgrijalva/jwt-go (imported by github.com/mangenotwork/commander/common/utils); to add:
+        go get github.com/mangenotwork/commander/common/utils@v0.0.0-00010101000000-000000000000
 
 
 

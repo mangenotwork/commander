@@ -1,11 +1,11 @@
-module gitee.com/mangenotework/commander/slve_linux
+module github.com/mangenotwork/commander/slave_linux
 
 go 1.16
 
-replace gitee.com/mangenotework/commander/common => ../common
+replace github.com/mangenotwork/commander/common => ../common
 
 require (
-	gitee.com/mangenotework/commander/common v0.0.0-00010101000000-000000000000
+	github.com/mangenotwork/commander/common v0.0.0-00010101000000-000000000000
 	github.com/boltdb/bolt v1.3.1
 	github.com/docker/docker v20.10.17+incompatible
 	github.com/gin-gonic/gin v1.8.1

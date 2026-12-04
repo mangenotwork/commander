@@ -5,15 +5,18 @@ import (
 	"log"
 	"os"
 
-	"gitee.com/mangenotework/commander/common/entity"
-	"gitee.com/mangenotework/commander/common/protocol"
-	"gitee.com/mangenotework/commander/common/utils"
-	"gitee.com/mangenotework/commander/slave_windows/win"
+	"github.com/mangenotwork/commander/common/entity"
+	"github.com/mangenotwork/commander/common/enum"
+	"github.com/mangenotwork/commander/common/protocol"
+	"github.com/mangenotwork/commander/common/utils"
+	"github.com/mangenotwork/commander/slave_windows/win"
 )
 
 // hostInfo 获取主机信息
 func hostInfo() *entity.HostInfo {
-	info := &entity.HostInfo{}
+	info := &entity.HostInfo{
+		SlaveVersion: enum.SlaveVersion,
+	}
 	//主机名称
 	info.HostName = win.GetComputerName()
 	log.Println("主机名称 = ", info.HostName)
@@ -54,10 +57,10 @@ func hostInfo() *entity.HostInfo {
 	return info
 }
 
-func CMDReportHostInfo(ctx *protocol.HandlerCtx){
+func CMDReportHostInfo(ctx *protocol.HandlerCtx) {
 	info := hostInfo()
 	buf, err := protocol.GobEncoder(info)
-	if  err != nil {
+	if err != nil {
 		fmt.Println(err)
 		return
 	}
@@ -67,17 +70,16 @@ func CMDReportHostInfo(ctx *protocol.HandlerCtx){
 	}
 }
 
-
 // SlaveProcessList 获取进程列表
-func SlaveProcessList(ctx *protocol.HandlerCtx){
+func SlaveProcessList(ctx *protocol.HandlerCtx) {
 	psList := win.GetProcessList(utils.Any2Int(string(ctx.Stream.Data)))
 	log.Println("psList = ", psList)
 	buf, err := protocol.DataEncoder(psList)
-	if  err != nil {
+	if err != nil {
 		fmt.Println(err)
 	}
 	err = ctx.Send(buf)
-	if  err != nil {
+	if err != nil {
 		fmt.Println(err)
 	}
 }
@@ -86,11 +88,11 @@ func SlaveProcessList(ctx *protocol.HandlerCtx){
 func SlaveENVList(ctx *protocol.HandlerCtx) {
 	envs := os.Environ()
 	buf, err := protocol.DataEncoder(envs)
-	if  err != nil {
+	if err != nil {
 		fmt.Println(err)
 	}
 	err = ctx.Send(buf)
-	if  err != nil {
+	if err != nil {
 		fmt.Println(err)
 	}
 }
@@ -99,11 +101,11 @@ func SlaveENVList(ctx *protocol.HandlerCtx) {
 func SlaveDiskInfo(ctx *protocol.HandlerCtx) {
 	data := win.WindowsGetDiskInfo()
 	buf, err := protocol.DataEncoder(data)
-	if  err != nil {
+	if err != nil {
 		fmt.Println(err)
 	}
 	err = ctx.Send(buf)
-	if  err != nil {
+	if err != nil {
 		fmt.Println(err)
 	}
 }

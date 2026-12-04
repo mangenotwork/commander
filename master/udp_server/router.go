@@ -1,6 +1,6 @@
 package udp_server
 
-import "gitee.com/mangenotework/commander/common/protocol"
+import "github.com/mangenotwork/commander/common/protocol"
 
 var handle = UDPHandler{
 	protocol.CMD_Health:               Hello,

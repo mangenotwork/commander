@@ -1,9 +1,9 @@
 package cron
 
 import (
-	"gitee.com/mangenotework/commander/common/logger"
-	"gitee.com/mangenotework/commander/common/utils"
-	"gitee.com/mangenotework/commander/master/dao"
+	"github.com/mangenotwork/commander/common/logger"
+	"github.com/mangenotwork/commander/common/utils"
+	"github.com/mangenotwork/commander/master/dao"
 	"time"
 )
 

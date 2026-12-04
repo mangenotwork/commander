@@ -2,9 +2,9 @@ package dao
 
 import (
 	"encoding/json"
-	"gitee.com/mangenotework/commander/common/entity"
-	"gitee.com/mangenotework/commander/common/logger"
-	"gitee.com/mangenotework/commander/common/utils"
+	"github.com/mangenotwork/commander/common/entity"
+	"github.com/mangenotwork/commander/common/logger"
+	"github.com/mangenotwork/commander/common/utils"
 	"github.com/boltdb/bolt"
 )
 
@@ -18,9 +18,6 @@ func (dao *DaoUser) Set(data *entity.User) error {
 		return err
 	}
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	return db.Update(func(tx *bolt.Tx) error {
 		b := tx.Bucket([]byte(TABLE_User))
 		if b != nil {
@@ -51,9 +48,6 @@ func (dao *DaoUser) SetWhiteIP(ip string) error {
 		return err
 	}
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	return db.Update(func(tx *bolt.Tx) error {
 		b := tx.Bucket([]byte(TABLE_User))
 		if b != nil {
@@ -70,9 +64,6 @@ func (dao *DaoUser) SetWhiteIP(ip string) error {
 func (dao *DaoUser) GetWhite() []string {
 	var buf []byte
 	db := OpenDB()
-	defer func() {
-		_ = db.Close()
-	}()
 	_ = db.View(func(tx *bolt.Tx) error {
 		b := tx.Bucket([]byte(TABLE_User))
 		if b != nil {

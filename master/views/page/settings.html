@@ -14,9 +14,85 @@
             {[template "__sidebar.html" .]}
 
             <div class="col-sm-9 col-sm-offset-3 col-md-10 col-md-offset-2 main">
-                <h4><b>Commander设置</b></h4>
 
-                TODO...
+                <div class="page-head">
+                    <h4 class="page-title">设置</h4>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="panel-plain">
+                            <h5>账号安全</h5>
+                            <dl class="dl-horizontal">
+                                <dt>账号</dt><dd>{{ status.account }}</dd>
+                                <dt>密码状态</dt>
+                                <dd>
+                                    <span class="label" :class="status.password_expired ? 'label-danger' : 'label-success'">
+                                        {{ status.password_expired ? '已过期，需要修改' : '正常' }}
+                                    </span>
+                                </dd>
+                                <dt>上次修改</dt><dd>{{ status.password_update_time }}</dd>
+                                <dt>密码有效期</dt><dd>{{ status.password_expire_time }}（{{ status.security.passwordExpireDays }} 天轮换）</dd>
+                            </dl>
+                            <a class="btn btn-default" href="/password">修改密码</a>
+                            <div class="form-help">修改密码后其它已登录会话的令牌会失效。</div>
+                        </div>
+
+                        <div class="panel-plain">
+                            <h5>IP 白名单</h5>
+                            <p class="form-help">白名单为空表示不启用；启用后仅白名单内的 IP/CIDR 可以登录，白名单 IP 不受暴力破解锁定限制。</p>
+                            <div class="input-group" style="max-width: 420px;">
+                                <input type="text" class="form-control" v-model="new_ip"
+                                       placeholder="例如 10.0.40.203 或 10.0.40.0/24">
+                                <span class="input-group-btn">
+                                    <button class="btn btn-default" type="button" @click="AddWhitelist()">添加</button>
+                                </span>
+                            </div>
+                            <div class="table-responsive" style="margin-top: 12px;">
+                                <table class="table table-hover">
+                                    <thead>
+                                    <tr>
+                                        <th>IP / CIDR</th>
+                                        <th style="width: 90px;">操作</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr v-for="ip in status.whitelist">
+                                        <td>{{ ip }}</td>
+                                        <td>
+                                            <button class="btn btn-default btn-sm" @click="RemoveWhitelist(ip)">删除</button>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="status.whitelist.length === 0">
+                                        <td colspan="2" class="table-empty">未配置白名单（不限制登录 IP）</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="panel-plain">
+                            <h5>安全策略</h5>
+                            <table class="table table-hover">
+                                <tr><th>密码有效期</th><td>{{ status.security.passwordExpireDays }} 天</td></tr>
+                                <tr><th>登录失败阈值</th><td>{{ status.security.loginFailLimit }} 次</td></tr>
+                                <tr><th>锁定时间</th><td>{{ status.security.lockMinutes }} 分钟</td></tr>
+                                <tr><th>审计日志保留</th><td>{{ status.security.auditRetentionDays }} 天</td></tr>
+                                <tr><th>当前锁定 IP 数</th><td>{{ status.locked_count }}</td></tr>
+                            </table>
+                            <div class="form-help">以上策略来自 master 配置文件的 <code>security</code> 段，修改后重启 master 生效。</div>
+                        </div>
+
+                        <div class="panel-plain">
+                            <h5>操作与安全审计</h5>
+                            <p class="form-help">在「记录」页面查看登录、改密、白名单变更等安全事件与业务操作记录，支持分页、删除与 CSV 导出。</p>
+                            <a class="btn btn-default" href="/task">查看审计记录</a>
+                            <button class="btn btn-default" @click="ExportAudit()">导出 CSV</button>
+                        </div>
+                    </div>
+                </div>
 
             </div>
         </div>
@@ -26,36 +102,63 @@
 {[template "__js.html"]}
 {[template "__init_js.html"]}
 
-<script type="text/javascript">
+<script>
     var app = new Vue({
         el: '#app',
         data: {
             url: new Url(),
-            slave_list: {},
+            status: {
+                account: '',
+                password_expired: false,
+                password_update_time: '',
+                password_expire_time: '',
+                whitelist: [],
+                locked_count: 0,
+                security: {
+                    passwordExpireDays: 0,
+                    loginFailLimit: 0,
+                    lockMinutes: 0,
+                    auditRetentionDays: 0
+                }
+            },
+            new_ip: ''
         },
-
         methods: {
-            GetSlaveList:function (){
+            LoadStatus: function () {
                 const t = this;
-                AjaxRequestText(t.url.SlaveSelect(), {}, "GET", function(d){
-                    //console.log(d);
-                    var jsonObj = JSON.parse(d);
-                    t.slave_list = jsonObj.body.data;
+                AjaxRequest(t.url.SecurityStatus(), {}, 'GET', function (d) {
+                    t.status = d.body.data;
                 });
             },
-
+            AddWhitelist: function () {
+                const t = this;
+                const ip = (t.new_ip || '').trim();
+                if (!ip) {
+                    Alert('请输入 IP 或 CIDR', 'warning');
+                    return;
+                }
+                PostForm(t.url.SecurityWhitelistAdd(), 'ip=' + encodeURIComponent(ip), function () {
+                    t.new_ip = '';
+                    t.LoadStatus();
+                    Alert('已添加白名单：' + ip);
+                });
+            },
+            RemoveWhitelist: function (ip) {
+                const t = this;
+                PostForm(t.url.SecurityWhitelistRemove(), 'ip=' + encodeURIComponent(ip), function () {
+                    t.LoadStatus();
+                    Alert('已删除白名单：' + ip);
+                });
+            },
+            ExportAudit: function () {
+                window.location = this.url.OperateExport();
+            }
         },
-
-        created:function(){
-            console.log("created");
+        created: function () {
+            this.LoadStatus();
             WSConnectNotice();
-        },
-
-        mounted:function(){
-
-        },
-    })
-
+        }
+    });
 </script>
 
 </body>

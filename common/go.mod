@@ -1,4 +1,4 @@
-module gitee.com/mangenotework/commander/common
+module github.com/mangenotwork/commander/common
 
 go 1.16
 
