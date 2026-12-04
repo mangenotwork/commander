@@ -1,0 +1,102 @@
+定位:  轻量化，简单好理解,开箱即用,降低个人开发者的运维成本，适配AI时代的快速迭代, 简洁易懂，学习成本很低,全容器化执行环境，构建环境一致性好,功能单一好理解，标准范式，极致简洁的设计理念，
+
+
+
+
+第一版:  
+
+bug:  slave_windows 
+..\common\utils\jwt.go:11:2: missing go.sum entry for module providing package github.com/dgrijalva/jwt-go (imported by gitee.com/mangenotework/commander/common/utils); to add:
+        go get gitee.com/mangenotework/commander/common/utils@v0.0.0-00010101000000-000000000000
+
+
+
+支持docker部署
+
+
+bug:   slave_linux
+# runtime/internal/sys
+/usr/local/go/src/runtime/internal/sys/intrinsics_common.go:9:5: len8tab redeclared in this block
+        /usr/local/go/src/runtime/internal/sys/intrinsics.go:76:7: other declaration of len8tab
+/usr/local/go/src/runtime/internal/sys/intrinsics_common.go:28:5: ntz8tab redeclared in this block
+        /usr/local/go/src/runtime/internal/sys/intrinsics.go:25:7: other declaration of ntz8tab
+/usr/local/go/src/runtime/internal/sys/intrinsics_common.go:48:6: Len64 redeclared in this block
+        /usr/local/go/src/runtime/internal/sys/intrinsics.go:99:6: other declaration of Len64
+/usr/local/go/src/runtime/internal/sys/intrinsics_common.go:66:7: m0 redeclared in this block
+        /usr/local/go/src/runtime/internal/sys/intrinsics.go:117:7: other declaration of m0
+/usr/local/go/src/runtime/internal/sys/intrinsics_common.go:67:7: m1 redeclared in this block
+        /usr/local/go/src/runtime/internal/sys/intrinsics.go:118:7: other declaration of m1
+/usr/local/go/src/runtime/internal/sys/intrinsics_common.go:68:7: m2 redeclared in this block
+        /usr/local/go/src/runtime/internal/sys/intrinsics.go:119:7: other declaration of m2
+/usr/local/go/src/runtime/internal/sys/intrinsics_common.go:71:6: OnesCount64 redeclared in this block
+        /usr/local/go/src/runtime/internal/sys/intrinsics.go:122:6: other declaration of OnesCount64
+/usr/local/go/src/runtime/internal/sys/intrinsics_common.go:101:5: deBruijn64tab redeclared in this block
+        /usr/local/go/src/runtime/internal/sys/intrinsics.go:16:5: other declaration of deBruijn64tab
+/usr/local/go/src/runtime/internal/sys/intrinsics_common.go:108:7: deBruijn64 redeclared in this block
+        /usr/local/go/src/runtime/internal/sys/intrinsics.go:23:7: other declaration of deBruijn64
+/usr/local/go/src/runtime/internal/sys/intrinsics_common.go:111:6: TrailingZeros64 redeclared in this block
+        /usr/local/go/src/runtime/internal/sys/intrinsics.go:53:6: other declaration of TrailingZeros64
+/usr/local/go/src/runtime/internal/sys/intrinsics_common.go:111:6: too many errors
+
+
+文档截图全部去掉，文档旧了暂时不要截图
+
+
+现在配置文件统一修改一下:  
+master 地址是  ip： 10.0.40.203    http:   http://10.0.40.203/
+
+
+master web界面 的 command主页， 开发者，社区， 在线帮助， 使用文档 使用了外链的地方去掉
+
+
+第二版: 
+
+UI优化与升级
+
+登录与安全:  定期更新账号密码机制,  记录操作行为，白名单机制， 暴力登录检验，一个ip只有五次试错机会，超过拉黑ip
+
+页面模块增加 ： 使用文档页面
+
+测试并优化:  "commander"自带网关，主要用于转发，负载， LVS是L4
+
+测试并优化:   "commander" 数据持久化是自带嵌入式数据库，无需第三方数据库。
+
+
+“环境部署” 一键安装与部署docker环境
+
+
+“网络转发管理” 网络转发服务，可以实现代理，转发，动态配置规则
+
+
+
+第三版:
+ 
+master 与 slave 通讯安全方案
+
+master集群 方案 使用 raft算法来实现
+
+
+
+第四版:
+
+开发 内置 Docker镜像仓库
+
+
+支持 git 操作
+
+支持编程 工作流脚本  
+
+
+
+
+后续:
+要支持  定义流水线，支持阶段编排、规则触发、并行执行  也要想到如何降低流水线编写成本
+支持镜像版本回滚
+支持多集群统一管理、多环境部署，配套 Argo Rollouts 实现蓝绿 / 金丝雀发布
+提供MCP 方便agent调用
+最终目标是追求分布式、声明式、弹性化
+
+增加审计能力： 操作与配置审计：谁改了什么规则，变更可追溯、差异可对比；  流水线执行审计：构建过程干了什么；     部署变更审计：环境上改了什么； 凭据与访问审计：敏感资源怎么用的； 合规与报表能力：审计结果怎么用； 
+
+
+治理 ：  流水线与配置治理：统一交付标准；  身份与权限治理：权责清晰，最小权限；  部署与环境治理：守住生产稳定底线；  
