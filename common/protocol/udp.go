@@ -89,11 +89,11 @@ func (c *UdpClientCache) gcLoop() {
 // DeleteExpired 删除过期数据项
 func (c *UdpClientCache) DeleteExpired() {
 	now := time.Now().Unix()
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	for k, v := range c.items {
 		if v.Expiration > 0 && now > v.Expiration {
-			c.mu.Lock()
 			delete(c.items, k)
-			c.mu.Unlock()
 		}
 	}
 }
@@ -142,8 +142,10 @@ func (c *UdpClientCache) RetryGet(k string) (*UdpClient, bool) {
 
 // GetAllKey get all key  当前在线的slave
 func (c *UdpClientCache) GetAllKey() []string {
-	keys := make([]string, 0)
-	for k, _ := range c.items {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	keys := make([]string, 0, len(c.items))
+	for k := range c.items {
 		keys = append(keys, k)
 	}
 	return keys
@@ -206,7 +208,7 @@ func UDPClient(handler Handler, fs []func(conn *net.UDPConn), errFs []func()) {
 		for {
 			n, _, err := conn.ReadFromUDP(data)
 			if err != nil {
-				logger.Error("error during read: %s", err)
+				logger.Error("error during read: ", err)
 				for _, errf := range errFs {
 					go errf()
 				}

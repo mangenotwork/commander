@@ -3,6 +3,7 @@ package main
 import (
 	"net/http"
 	_ "net/http/pprof"
+	"os"
 
 	"github.com/mangenotwork/commander/common/check"
 	"github.com/mangenotwork/commander/common/conf"
@@ -13,7 +14,7 @@ import (
 	"github.com/mangenotwork/commander/master/udp_server"
 )
 
-func main(){
+func main() {
 	conf.MasterInitConf()
 	check.MasterInitPath()
 	dao.DBInit()
@@ -26,8 +27,14 @@ func main(){
 	http_server.RunHttpServer()
 
 	// 启动 http/pprof
+	// 默认监听 127.0.0.1:6060；如有冲突（例如本机同时运行多个 master）
+	// 可通过环境变量 COMMANDER_PPROF_ADDR 指定其它地址。
 	go func() {
-		_=http.ListenAndServe("127.0.0.1:6060", nil)
+		addr := os.Getenv("COMMANDER_PPROF_ADDR")
+		if addr == "" {
+			addr = "127.0.0.1:6060"
+		}
+		_ = http.ListenAndServe(addr, nil)
 	}()
 
 	// 启动定时任务

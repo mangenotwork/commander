@@ -22,6 +22,7 @@ function PostForm(url, data, success) {
         contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
         async: true,
         cache: false,
+        timeout: 15000,
         success: success,
         error: function (xhr) {
             console.log('POST 请求失败: ' + url + ' status=' + xhr.status);
@@ -53,6 +54,8 @@ function QueryParam(name, def) {
             contentType: "application/json",
             async: true,
             cache: false,
+            // 统一超时：避免个别接口异常时请求一直挂起，占满浏览器并发连接
+            timeout: 15000,
             success: success,
             error: function (data) {
                 console.log(data.status + "错误的请求: " + url);
@@ -70,6 +73,7 @@ function QueryParam(name, def) {
             contentType: "text",
             async: true,
             cache: false,
+            timeout: 15000,
             success: success,
             error: function (data) {
                 console.log(data.status + "错误的请求: " + url);

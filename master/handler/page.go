@@ -615,14 +615,15 @@ func PGEnvDeployed(c *gin.Context) {
 		return
 	}
 	defer protocol.Close(rse)
-	select {
-	case err = <-tx.Err:
-		if err != nil {
-			msg = " 查询失败：" + err.Error()
+	data, err := WaitUDPResponse(tx, UDPResponseTimeout)
+	if err != nil {
+		logger.Error("查询 slave 环境失败: ", err)
+		msg = " 查询失败：" + err.Error()
+	} else if data != nil {
+		if checkRse, ok := data.(*entity.EnvDeployedCheckRse); ok {
+			logger.Info("rse = ", checkRse)
+			envCheckRes = checkRse
 		}
-	case rse := <-tx.Data:
-		logger.Info("rse = ", rse.(*entity.EnvDeployedCheckRse))
-		envCheckRes = rse.(*entity.EnvDeployedCheckRse)
 	}
 	c.HTML(http.StatusOK, "env_deployed.html", gin.H{
 		"pgid":     PageId,

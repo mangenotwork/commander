@@ -29,6 +29,8 @@ var (
 type WsContext struct {
 	Key  string
 	Conn *websocket.Conn
+	// writeMu 防止多个广播协程同时向同一个连接写入
+	writeMu sync.Mutex
 }
 
 var notice sync.Map // 通知的ws连接， 服务端都是广播
@@ -37,8 +39,20 @@ var notice sync.Map // 通知的ws连接， 服务端都是广播
 func BroadcastNotice(data []byte) {
 	notice.Range(func(k, v interface{}) bool {
 		client, ok := v.(*WsContext)
-		if ok {
-			_ = client.Conn.WriteMessage(websocket.TextMessage, data)
+		if !ok || client == nil {
+			notice.Delete(k)
+			return true
+		}
+		client.writeMu.Lock()
+		// 设置写超时：浏览器已经关闭但服务端尚未感知的连接，如果一直阻塞在
+		// WriteMessage 上，会拖住整个 UDP 处理协程。写失败就清理掉这个连接。
+		_ = client.Conn.SetWriteDeadline(time.Now().Add(3 * time.Second))
+		err := client.Conn.WriteMessage(websocket.TextMessage, data)
+		client.writeMu.Unlock()
+		if err != nil {
+			logger.Infof("通知连接写入失败，清理连接: %v", err)
+			notice.Delete(k)
+			_ = client.Conn.Close()
 		}
 		return true
 	})
@@ -52,24 +66,28 @@ func WebSocketNotice(c *gin.Context) {
 		logger.Error("ws 连接失败 = ", err)
 		return
 	}
+	defer func() {
+		_ = conn.Close()
+	}()
 	client := &WsContext{
 		Key:  utils.IDMd5(),
 		Conn: conn,
 	}
 	notice.Store(client.Key, client)
+	defer func() {
+		notice.Delete(client.Key)
+	}()
 	for {
 		// 超时错误
 		err = client.Conn.SetReadDeadline(time.Now().Add(time.Duration(deadLineTimeOut) * time.Minute))
 		if err != nil {
 			logger.Error("连接超时")
-			notice.Delete(client.Key)
 			return
 		}
 		// 读取数据
 		_, data, err := conn.ReadMessage()
 		if err != nil {
 			logger.Error("读取数据错误")
-			notice.Delete(client.Key)
 			return
 		}
 		logger.Info("WebSocket 读取到的数据 ", data)
@@ -95,6 +113,7 @@ func WebSocketContainerLog(c *gin.Context) {
 	logger.Info(udpC.Conn, udpC.IP)
 	protocol.UDPSend(udpC.Conn, packate)
 	protocol.Set(requst)
+	defer protocol.Close(requst)
 	// 连接ws
 	var deadLineTimeOut = 3
 	conn, err := upGrader.Upgrade(c.Writer, c.Request, nil)
@@ -102,6 +121,9 @@ func WebSocketContainerLog(c *gin.Context) {
 		logger.Error("ws 连接失败 = ", err)
 		return
 	}
+	defer func() {
+		_ = conn.Close()
+	}()
 	tx, err := protocol.Get(requst)
 	if err != nil {
 		_ = conn.WriteMessage(websocket.TextMessage, []byte("websocket 请求id 过期"))
@@ -113,13 +135,13 @@ func WebSocketContainerLog(c *gin.Context) {
 			err = conn.SetReadDeadline(time.Now().Add(time.Duration(deadLineTimeOut) * time.Minute))
 			if err != nil {
 				logger.Info("连接超时")
-				tx.Stop <- 1
+				tx.SendStop()
 				return
 			}
 			// 读取数据
 			_, data, err := conn.ReadMessage()
 			if err != nil {
-				tx.Stop <- 1
+				tx.SendStop()
 				return
 			}
 			logger.Info("WebSocket 读取到的数据 ", data)
@@ -177,6 +199,7 @@ func WebSocketExecutableLog1(c *gin.Context) {
 	logger.Info(udpC.Conn, udpC.IP)
 	protocol.UDPSend(udpC.Conn, packate)
 	protocol.Set(requst)
+	defer protocol.Close(requst)
 	// 连接ws
 	var deadLineTimeOut = 3
 	conn, err := upGrader.Upgrade(c.Writer, c.Request, nil)
@@ -184,6 +207,9 @@ func WebSocketExecutableLog1(c *gin.Context) {
 		logger.Error("ws 连接失败 = ", err)
 		return
 	}
+	defer func() {
+		_ = conn.Close()
+	}()
 	tx, err := protocol.Get(requst)
 	if err != nil {
 		_ = conn.WriteMessage(websocket.TextMessage, []byte("websocket 请求id 过期"))
@@ -195,13 +221,13 @@ func WebSocketExecutableLog1(c *gin.Context) {
 			err = conn.SetReadDeadline(time.Now().Add(time.Duration(deadLineTimeOut) * time.Minute))
 			if err != nil {
 				logger.Info("连接超时")
-				tx.Stop <- 1
+				tx.SendStop()
 				return
 			}
 			// 读取数据
 			_, data, err := conn.ReadMessage()
 			if err != nil {
-				tx.Stop <- 1
+				tx.SendStop()
 				return
 			}
 			logger.Info("WebSocket 读取到的数据 ", data)
@@ -253,6 +279,7 @@ func WebSocketExecutableLog(c *gin.Context) {
 	}
 	requst := utils.IDMd5() // 6854823418404110336
 	protocol.Set(requst)
+	defer protocol.Close(requst)
 
 	// 连接ws
 	var deadLineTimeOut = 3
@@ -261,6 +288,9 @@ func WebSocketExecutableLog(c *gin.Context) {
 		logger.Error("ws 连接失败 = ", err)
 		return
 	}
+	defer func() {
+		_ = conn.Close()
+	}()
 	tx, err := protocol.Get(requst)
 	if err != nil {
 		_ = conn.WriteMessage(websocket.TextMessage, []byte("websocket 请求id 过期"))
@@ -273,20 +303,24 @@ func WebSocketExecutableLog(c *gin.Context) {
 			err = conn.SetReadDeadline(time.Now().Add(time.Duration(deadLineTimeOut) * time.Minute))
 			if err != nil {
 				logger.Error("连接超时")
-				tx.Stop <- 1
+				tx.SendStop()
 				return
 			}
 			// 读取数据
 			_, data, err := conn.ReadMessage()
 			if err != nil {
-				tx.Stop <- 1
+				tx.SendStop()
 				return
 			}
 			logger.Info("WebSocket 读取到的数据 ", data)
 		}
 	}()
 
+	done := make(chan struct{})
+	defer close(done)
 	go func() {
+		ticker := time.NewTicker(5 * time.Second)
+		defer ticker.Stop()
 		for {
 			logger.Info("requst = ", requst)
 			packate, err := protocol.Packet(protocol.CMD_ExecutablePIDLog, requst, []byte(taskId))
@@ -296,7 +330,11 @@ func WebSocketExecutableLog(c *gin.Context) {
 			logger.Info("发送数据: ", packate)
 			logger.Info(udpC.Conn, udpC.IP)
 			protocol.UDPSend(udpC.Conn, packate)
-			time.Sleep(5 * time.Second)
+			select {
+			case <-done:
+				return
+			case <-ticker.C:
+			}
 		}
 	}()
 

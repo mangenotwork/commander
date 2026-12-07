@@ -1,10 +1,11 @@
 package cron
 
 import (
+	"time"
+
 	"github.com/mangenotwork/commander/common/logger"
 	"github.com/mangenotwork/commander/common/utils"
 	"github.com/mangenotwork/commander/master/dao"
-	"time"
 )
 
 // 由于BoltDB的设计使然，即使明明已删除了最旧的日志条目，BoltDB在磁盘上使用的空间也不会缩小。相反，
@@ -12,6 +13,10 @@ import (
 // BoltDB在一种名为“空闲链表”（freelist）的结构中跟踪这些空闲页面。通常，写入延迟并不受更新空闲链表所需的时间的显著影响
 
 // ClearPerformance 清理旧的 performance 数据
+//
+// 注意：这里必须批量删除（单事务删除多条），不能每删除一条就开一次写事务。
+// 否则历史数据多时会产生几十万/上百万次 fsync，把磁盘 I/O 打满，表现为
+// master 页面和所有接口一起变慢、一直转圈。
 func ClearPerformance() {
 	for {
 		time.Sleep(100 * time.Second)
@@ -40,6 +45,48 @@ func ClearPerformance() {
 
 }
 
+// cleanupPerformanceRange 清理指定时间段内的性能数据。
+// keepPer > 0 时按 key 前 keepPer 个字符分组，每组保留 1 条（例如 keepPer=16 表示每分钟保留 1 条）；
+// keepPer <= 0 时整个时间段只保留 1 条。
+func cleanupPerformanceRange(slave, minTime, maxTime string, keepPer int) {
+	keys, err := new(dao.DaoPerformance).GetPerformanceKeysSection(slave, minTime, maxTime)
+	if err != nil {
+		logger.Error("读取性能数据失败: ", err)
+		return
+	}
+	if len(keys) <= 1 {
+		return
+	}
+
+	delKeys := make([]string, 0, len(keys)-1)
+	if keepPer <= 0 {
+		// keys 按时间升序排列，保留最早的一条
+		delKeys = append(delKeys, keys[1:]...)
+	} else {
+		groups := make(map[string][]string)
+		for _, k := range keys {
+			prefix := k
+			if keepPer < len(k) {
+				prefix = k[:keepPer]
+			}
+			groups[prefix] = append(groups[prefix], k)
+		}
+		for _, group := range groups {
+			if len(group) > 1 {
+				delKeys = append(delKeys, group[1:]...)
+			}
+		}
+	}
+	if len(delKeys) == 0 {
+		return
+	}
+	if err := new(dao.DaoPerformance).DelKeys(slave, delKeys); err != nil {
+		logger.Error("清理性能数据失败: ", err)
+		return
+	}
+	logger.Info("清理性能数据 ", slave, " [", minTime, " ~ ", maxTime, "]: 删除 ", len(delKeys), " 条")
+}
+
 // Level1 一年前的数据 每天保留一条
 func Level1() {
 	data, _ := new(dao.DaoSlave).GetALL()
@@ -47,17 +94,9 @@ func Level1() {
 		max := 500
 		min := 365
 		for max > min {
-			section, _ := new(dao.DaoPerformance).GetPerformanceMinuteSection(slave.Slave,
+			cleanupPerformanceRange(slave.Slave,
 				utils.Unix2Date(utils.DayAgo(max)),
-				utils.Unix2Date(utils.DayAgo(max-1)))
-			n := 0
-			for k, _ := range section {
-				if n > 1 {
-					logger.Info("清理 ==>  ", k)
-					new(dao.DaoPerformance).Del(slave.Slave, k)
-				}
-				n++
-			}
+				utils.Unix2Date(utils.DayAgo(max-1)), 0)
 			max--
 		}
 	}
@@ -70,17 +109,9 @@ func Level2() {
 		max := 365 * 24
 		min := 180 * 24
 		for max > min {
-			section, _ := new(dao.DaoPerformance).GetPerformanceMinuteSection(slave.Slave,
+			cleanupPerformanceRange(slave.Slave,
 				utils.Unix2Date(utils.HourAgo(max)),
-				utils.Unix2Date(utils.HourAgo(max-3)))
-			n := 0
-			for k, _ := range section {
-				if n > 1 {
-					logger.Info("清理 ==>  ", k)
-					new(dao.DaoPerformance).Del(slave.Slave, k)
-				}
-				n++
-			}
+				utils.Unix2Date(utils.HourAgo(max-3)), 0)
 			max -= 3
 		}
 	}
@@ -93,17 +124,9 @@ func Level3() {
 		max := 180 * 24
 		min := 90 * 24
 		for max > min {
-			section, _ := new(dao.DaoPerformance).GetPerformanceMinuteSection(slave.Slave,
+			cleanupPerformanceRange(slave.Slave,
 				utils.Unix2Date(utils.HourAgo(max)),
-				utils.Unix2Date(utils.HourAgo(max-1)))
-			n := 0
-			for k, _ := range section {
-				if n > 1 {
-					logger.Info("清理 ==>  ", k)
-					new(dao.DaoPerformance).Del(slave.Slave, k)
-				}
-				n++
-			}
+				utils.Unix2Date(utils.HourAgo(max-1)), 0)
 			max--
 		}
 	}
@@ -113,49 +136,31 @@ func Level3() {
 func Level4() {
 	data, _ := new(dao.DaoSlave).GetALL()
 	for _, slave := range data {
-		max := 90 * 24 * 60
-		min := 30 * 24 * 60
+		max := 90 * 24
+		min := 30 * 24
+		// 按小时读取、按 10 分钟分组保留一条，减少写事务次数
 		for max > min {
-			section, _ := new(dao.DaoPerformance).GetPerformanceMinuteSection(slave.Slave,
-				utils.Unix2Date(utils.MinuteAgo(max)),
-				utils.Unix2Date(utils.MinuteAgo(max-10)))
-			n := 0
-			for k, _ := range section {
-				if n > 1 {
-					logger.Info("清理 ==>  ", k)
-					new(dao.DaoPerformance).Del(slave.Slave, k)
-				}
-				n++
-			}
-			max -= 10
+			cleanupPerformanceRange(slave.Slave,
+				utils.Unix2Date(utils.HourAgo(max)),
+				utils.Unix2Date(utils.HourAgo(max-1)), 15)
+			max--
 		}
 	}
 }
 
-// Level5 7天前到30天前 每分钟保留1条
+// Level5 30天前到1天前 每分钟保留1条
 func Level5() {
 	logger.Info("7天前到30天前 每分钟保留1条")
 	data, _ := new(dao.DaoSlave).GetALL()
 	for _, slave := range data {
 		max := 30 * 24 * 60
 		min := 1 * 24 * 60
+		// 按小时批量处理，每分钟保留最早的一条，避免每分钟一次写事务
 		for max > min {
-			maxDate := utils.Unix2Date(utils.MinuteAgo(max))
-			minDate := utils.Unix2Date(utils.MinuteAgo(max - 1))
-			section, _ := new(dao.DaoPerformance).GetPerformanceMinuteSection(slave.Slave,
-				minDate,
-				maxDate)
-			n := 0
-			for k, v := range section {
-				logger.Info(k, " --> ", v)
-				if n > 1 {
-					logger.Info("清理 ==>  ", k)
-					new(dao.DaoPerformance).Del(slave.Slave, k)
-				}
-				n++
-			}
-			max--
-			break
+			cleanupPerformanceRange(slave.Slave,
+				utils.Unix2Date(utils.MinuteAgo(max)),
+				utils.Unix2Date(utils.MinuteAgo(max-60)), 16)
+			max -= 60
 		}
 	}
 }

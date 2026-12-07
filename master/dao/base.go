@@ -6,10 +6,10 @@ import (
 	"sync"
 	"time"
 
+	"github.com/boltdb/bolt"
 	"github.com/mangenotwork/commander/common/conf"
 	"github.com/mangenotwork/commander/common/logger"
 	"github.com/mangenotwork/commander/common/utils"
-	"github.com/boltdb/bolt"
 )
 
 var TableAll = []string{TABLE_Slave, TABLE_Task, TABLE_Executable, TABLE_Project_Executable, TABLE_Project_Docker,
@@ -171,6 +171,32 @@ func PerformanceDelete(table, key string) error {
 			return fmt.Errorf("未获取到表 %s", table)
 		}
 		return b.Delete([]byte(key))
+	})
+}
+
+// PerformanceDeleteKeys 批量删除性能表中的一个或多个 key。
+// 使用单个写事务提交，避免清理大量历史数据时每条记录都 fsync 一次，
+// 导致磁盘 I/O 被打满、master 页面与接口请求变慢甚至卡死。
+func PerformanceDeleteKeys(table string, keys []string) error {
+	if len(keys) == 0 {
+		return nil
+	}
+	db := OpenPerformanceDB()
+	if db == nil {
+		logger.Error("OpenPerformanceDB is fail.")
+		return fmt.Errorf("OpenPerformanceDB is fail.")
+	}
+	return db.Update(func(tx *bolt.Tx) error {
+		b := tx.Bucket([]byte(table))
+		if b == nil {
+			return fmt.Errorf("未获取到表 %s", table)
+		}
+		for _, key := range keys {
+			if err := b.Delete([]byte(key)); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 }
 

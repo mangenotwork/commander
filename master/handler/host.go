@@ -3,6 +3,7 @@ package handler
 import (
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/mangenotwork/commander/common/entity"
 	"github.com/mangenotwork/commander/common/logger"
@@ -32,6 +33,9 @@ func UDPSend(slave string, cmd protocol.CommandCode, data []byte) (string, error
 	logger.Info(udpC.Conn, udpC.IP)
 	protocol.UDPSend(udpC.Conn, packate)
 	protocol.Set(requst)
+	// 很多异步指令的调用方不会等待回包，如果不清理，请求上下文会永久留在
+	// TXMap 中造成内存泄漏；这里统一在 30 秒后回收（等待方提前 Close 也只是幂等操作）。
+	time.AfterFunc(30*time.Second, func() { protocol.Close(requst) })
 	return requst, nil
 }
 
@@ -39,7 +43,7 @@ func UDPSendOutHttp(c *gin.Context, slave string, cmd protocol.CommandCode, data
 	logger.Infof("UDPSendOutHttp CommandCode = ", cmd)
 	udpC, ok := protocol.AllUdpClient.RetryGet(slave)
 	if udpC == nil || !ok {
-		c.JSON(200, slave+" 离线  udpC = nil ")
+		APIOutPut(c, 1, 0, "", slave+" 离线，无法下发指令")
 		return
 	}
 	requst := utils.IDMd5() // 6854823418404110336
@@ -48,23 +52,27 @@ func UDPSendOutHttp(c *gin.Context, slave string, cmd protocol.CommandCode, data
 	packate, err := protocol.Packet(cmd, requst, data)
 	if err != nil {
 		logger.Error(err)
+		APIOutPut(c, 1, 0, "", err.Error())
+		return
 	}
 	//logger.Infof("发送数据: ", packate)
 	logger.Info(udpC.Conn, udpC.IP)
 	protocol.UDPSend(udpC.Conn, packate)
 	protocol.Set(requst)
+	defer protocol.Close(requst)
 	tx, err := protocol.Get(requst)
 	if err != nil {
 		c.JSON(200, err)
+		return
 	}
-	defer protocol.Close(requst)
-	select {
-	case err = <-tx.Err:
-		c.JSON(200, err)
-	case rse := <-tx.Data:
-		//logger.Infof("protocol.Get(requst) data = ", rse)
-		APIOutPut(c, 0, 1, rse, "")
+	rse, err := WaitUDPResponse(tx, UDPResponseTimeout)
+	if err != nil {
+		logger.Error("等待 slave 响应失败: ", err)
+		APIOutPut(c, 1, 0, "", err.Error())
+		return
 	}
+	//logger.Infof("protocol.Get(requst) data = ", rse)
+	APIOutPut(c, 0, 1, rse, "")
 }
 
 func SlaveInfo(c *gin.Context) {
@@ -76,6 +84,7 @@ func SlaveInfo(c *gin.Context) {
 	//logger.Infof("udpC = ", udpC)
 	if udpC == nil {
 		logger.Infof(slave, "  离线  udpC = nil ")
+		APIOutPut(c, 1, 0, "", slave+" 离线")
 		return
 	}
 	requst := utils.IDMd5() // 6854823418404110336
@@ -89,19 +98,20 @@ func SlaveInfo(c *gin.Context) {
 	//logger.Info(udpC.Conn, udpC.IP)
 	protocol.UDPSend(udpC.Conn, packate)
 	protocol.Set(requst)
+	defer protocol.Close(requst)
 	tx, err := protocol.Get(requst)
 	if err != nil {
 		APIOutPut(c, 0, 1, "", err.Error())
 		return
 	}
-	defer protocol.Close(requst)
-	select {
-	case err = <-tx.Err:
-		APIOutPut(c, 0, 1, "", err.Error())
-	case data := <-tx.Data:
-		logger.Infof("protocol.Get(requst) data = ", data)
-		APIOutPut(c, 0, 1, data, "")
+	data, err := WaitUDPResponse(tx, UDPResponseTimeout)
+	if err != nil {
+		logger.Error("等待 slave 响应失败: ", err)
+		APIOutPut(c, 1, 0, "", err.Error())
+		return
 	}
+	logger.Infof("protocol.Get(requst) data = ", data)
+	APIOutPut(c, 0, 1, data, "")
 }
 
 // HaveDocker 是否存在docker

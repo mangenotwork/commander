@@ -54,22 +54,26 @@ func (dao *DaoPerformance) Del(slave string, key string) error {
 	return PerformanceDelete(bkName, key)
 }
 
+// DelKeys 批量删除性能数据（单事务提交，供历史数据清理使用）
+func (dao *DaoPerformance) DelKeys(slave string, keys []string) error {
+	if len(keys) == 0 {
+		return nil
+	}
+	bkName := fmt.Sprintf(PerformanceBucketName, slave)
+	return PerformanceDeleteKeys(bkName, keys)
+}
+
 // GetPerformanceMinute 指定时间段获取
 func (*DaoPerformance) GetPerformanceMinute(slave string) (map[string]*entity.SlavePerformance, error) {
 	data := make(map[string]*entity.SlavePerformance)
 	db := OpenPerformanceDB()
 	err := db.View(func(tx *bolt.Tx) error {
-		var err error
 		// Assume our events bucket exists and has RFC3339 encoded time keys.
 		bkName := fmt.Sprintf(PerformanceBucketName, slave)
 		b := tx.Bucket([]byte(bkName))
 		if b == nil {
-			logger.Errorf("b is null")
-			b, err = tx.CreateBucket([]byte(bkName))
-			if err != nil {
-				logger.Info("create the bucket [%s] failed! %v\n", bkName, err)
-				return err
-			}
+			// 只读事务中不能创建 bucket，没有数据直接返回空结果
+			return nil
 		}
 
 		if b != nil {
@@ -116,13 +120,8 @@ func (*DaoPerformance) GetPerformanceMinuteSection(slave, minTime, maxTime strin
 
 		b := tx.Bucket([]byte(bkName))
 		if b == nil {
-			var err error
-			logger.Errorf("b is null")
-			b, err = tx.CreateBucket([]byte(bkName))
-			if err != nil {
-				//logger.Infof("create the bucket [%s] failed! %v\n", bkName, err)
-				return err
-			}
+			// 只读事务中不能创建 bucket，没有数据直接返回空结果
+			return nil
 		}
 
 		if b != nil {
@@ -148,6 +147,28 @@ func (*DaoPerformance) GetPerformanceMinuteSection(slave, minTime, maxTime strin
 	return data, err
 }
 
+// GetPerformanceKeysSection 读取指定时间段内的 key 列表。
+// 清理历史数据时只关心 key，不需要反序列化 value，避免大量 JSON 解析拖慢清理任务。
+func (*DaoPerformance) GetPerformanceKeysSection(slave, minTime, maxTime string) ([]string, error) {
+	keys := make([]string, 0)
+	db := OpenPerformanceDB()
+	err := db.View(func(tx *bolt.Tx) error {
+		bkName := fmt.Sprintf(PerformanceBucketName, slave)
+		b := tx.Bucket([]byte(bkName))
+		if b == nil {
+			return nil
+		}
+		c := b.Cursor()
+		min := []byte(minTime)
+		max := []byte(maxTime)
+		for k, _ := c.Seek(min); k != nil && bytes.Compare(k, max) <= 0; k, _ = c.Next() {
+			keys = append(keys, string(k))
+		}
+		return nil
+	})
+	return keys, err
+}
+
 // GetNowPerformance 获取最近一条
 func (*DaoPerformance) GetNowPerformance(slave string) (*entity.SlavePerformance, error) {
 	data := &entity.SlavePerformance{}
@@ -159,11 +180,8 @@ func (*DaoPerformance) GetNowPerformance(slave string) (*entity.SlavePerformance
 		b := tx.Bucket([]byte(bkName))
 		//logger.Info("SetPerformance b = ", b)
 		if b == nil {
-			b, err = tx.CreateBucket([]byte(bkName))
-			if err != nil {
-				logger.Info("create the bucket [%s] failed! %v\n", bkName, err)
-				return err
-			}
+			// 只读事务中不能创建 bucket，没有数据直接返回空结果
+			return nil
 		}
 		c := b.Cursor()
 		// Our time range spans the 90's decade.

@@ -228,9 +228,9 @@ func ReportHostInfo(ctx *HandlerCtx) {
 	}
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err != nil && tx != nil {
-		tx.Err <- err
+		tx.SendErr(err)
 	} else if tx != nil {
-		tx.Data <- hostInfo
+		tx.SendData(hostInfo)
 	}
 	return
 }
@@ -238,7 +238,7 @@ func ReportHostInfo(ctx *HandlerCtx) {
 func HaveDocker(ctx *HandlerCtx) {
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err == nil {
-		tx.Data <- string(ctx.Stream.Data)
+		tx.SendData(string(ctx.Stream.Data))
 	}
 }
 
@@ -248,9 +248,9 @@ func SlaveProcessList(ctx *HandlerCtx) {
 	log.Println("SlaveProcessList = ", data)
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err != nil && tx != nil {
-		tx.Err <- err
+		tx.SendErr(err)
 	} else if tx != nil {
-		tx.Data <- data
+		tx.SendData(data)
 	}
 	return
 }
@@ -261,9 +261,9 @@ func SlaveENVList(ctx *HandlerCtx) {
 	log.Println("SlaveProcessList = ", data)
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err != nil && tx != nil {
-		tx.Err <- err
+		tx.SendErr(err)
 	} else if tx != nil {
-		tx.Data <- data
+		tx.SendData(data)
 	}
 	return
 }
@@ -274,9 +274,9 @@ func SlaveDiskInfo(ctx *HandlerCtx) {
 	log.Println("SlaveProcessList = ", data)
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err != nil && tx != nil {
-		tx.Err <- err
+		tx.SendErr(err)
 	} else if tx != nil {
-		tx.Data <- data
+		tx.SendData(data)
 	}
 	return
 }
@@ -287,9 +287,9 @@ func SlavePathInfo(ctx *HandlerCtx) {
 	log.Println("SlaveProcessList = ", data)
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err != nil && tx != nil {
-		tx.Err <- err
+		tx.SendErr(err)
 	} else if tx != nil {
-		tx.Data <- data
+		tx.SendData(data)
 	}
 	return
 }
@@ -366,9 +366,9 @@ func ProjectExecutableRun(ctx *HandlerCtx) {
 func GatewayRun(ctx *HandlerCtx) {
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err != nil && tx != nil {
-		tx.Err <- err
+		tx.SendErr(err)
 	} else if tx != nil {
-		tx.Data <- string(ctx.Stream.Data)
+		tx.SendData(string(ctx.Stream.Data))
 	}
 	return
 }
@@ -378,9 +378,9 @@ func SlavePortInfo(ctx *HandlerCtx) {
 	err := protocol.DataDecoder(ctx.Stream.Data, &data)
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err != nil && tx != nil {
-		tx.Err <- err
+		tx.SendErr(err)
 	} else if tx != nil {
-		tx.Data <- data
+		tx.SendData(data)
 	}
 	return
 }
@@ -389,13 +389,13 @@ func SlavePortInfo(ctx *HandlerCtx) {
 func ProcessKill(ctx *HandlerCtx) {
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err != nil && tx != nil {
-		tx.Err <- err
+		tx.SendErr(err)
 	} else if tx != nil {
 		str := string(ctx.Stream.Data)
 		if str == "" {
 			str = "關閉進程成功"
 		}
-		tx.Data <- str
+		tx.SendData(str)
 	}
 }
 
@@ -421,9 +421,9 @@ func ExecutableRunState(ctx *HandlerCtx) {
 	}
 	tx, err := protocol.Get(data.TaskId)
 	if err != nil && tx != nil {
-		tx.Err <- err
+		tx.SendErr(err)
 	} else if tx != nil {
-		tx.Data <- data
+		tx.SendData(data)
 	}
 	return
 }
@@ -437,10 +437,10 @@ func GetSlavePathInfo(ctx *HandlerCtx) {
 		logger.Error("获取指定路径的目录与文件 err = ", err)
 	}
 	if err != nil && tx != nil {
-		tx.Err <- err
+		tx.SendErr(err)
 	} else if tx != nil {
 		logger.Info("rse.FileStructure = ", rse.FileStructure)
-		tx.Data <- rse.FileStructure
+		tx.SendData(rse.FileStructure)
 	}
 	return
 }
@@ -454,9 +454,9 @@ func SlaveCatFile(ctx *HandlerCtx) {
 		logger.Error("获取指定路径的目录与文件 err = ", err)
 	}
 	if err != nil && tx != nil {
-		tx.Err <- err
+		tx.SendErr(err)
 	} else if tx != nil {
-		tx.Data <- rse.Data
+		tx.SendData(rse.Data)
 	}
 	return
 }
@@ -470,9 +470,9 @@ func SlaveMkdir(ctx *HandlerCtx) {
 		logger.Error("slave创建目录 err = ", err)
 	}
 	if err != nil && tx != nil {
-		tx.Err <- err
+		tx.SendErr(err)
 	} else if tx != nil {
-		tx.Data <- rse.Rse
+		tx.SendData(rse.Rse)
 	}
 	return
 }
@@ -486,9 +486,9 @@ func SlaveDecompress(ctx *HandlerCtx) {
 		logger.Error("解压slave文件 err = ", err)
 	}
 	if err != nil && tx != nil {
-		tx.Err <- err
+		tx.SendErr(err)
 	} else if tx != nil {
-		tx.Data <- rse.Rse
+		tx.SendData(rse.Rse)
 	}
 	return
 }
@@ -502,9 +502,9 @@ func NginxInfo(ctx *HandlerCtx) {
 		logger.Error("获取nginx信息 err = ", err)
 	}
 	if err != nil && tx != nil {
-		tx.Err <- err
+		tx.SendErr(err)
 	} else if tx != nil {
-		tx.Data <- rse.Rse
+		tx.SendData(rse.Rse)
 	}
 	return
 }

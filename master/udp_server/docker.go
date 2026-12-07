@@ -22,9 +22,9 @@ func DockerInfo(ctx *HandlerCtx) {
 	err := protocol.DataDecoder(ctx.Stream.Data, &info)
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err != nil && tx != nil {
-		tx.Err <- err
+		tx.SendErr(err)
 	} else if tx != nil {
-		tx.Data <- info
+		tx.SendData(info)
 	}
 	return
 }
@@ -37,7 +37,7 @@ func DockerPS(ctx *HandlerCtx) {
 	}
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err == nil {
-		tx.Data <- data
+		tx.SendData(data)
 	}
 	return
 }
@@ -47,9 +47,9 @@ func DockerImages(ctx *HandlerCtx) {
 	err := protocol.DataDecoder(ctx.Stream.Data, &data)
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err != nil && tx != nil {
-		tx.Err <- err
+		tx.SendErr(err)
 	} else if tx != nil {
-		tx.Data <- data
+		tx.SendData(data)
 	}
 	return
 }
@@ -192,6 +192,8 @@ func UDPSend(slave string, cmd protocol.CommandCode, data []byte) (string, error
 	logger.Info(udpC.Conn, udpC.IP)
 	protocol.UDPSend(udpC.Conn, packate)
 	protocol.Set(requst)
+	// 该指令一般不需要等待回包，定时清理请求上下文，避免 TXMap 无限增长。
+	time.AfterFunc(30*time.Second, func() { protocol.Close(requst) })
 	return requst, nil
 }
 
@@ -273,7 +275,7 @@ func DockerRm(ctx *HandlerCtx) {
 		data.ContainerId + "; " + data.Rse))
 	//tx, err := protocol.Get(ctx.Stream.CtxId)
 	//if err == nil {
-	//	tx.Data <- string(ctx.Stream.Data)
+	//	tx.SendData(string(ctx.Stream.Data))
 	//}
 	return
 }
@@ -297,7 +299,7 @@ func DockerRmi(ctx *HandlerCtx) {
 func ContainerLog(ctx *HandlerCtx) {
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err == nil {
-		tx.Data <- string(ctx.Stream.Data)
+		tx.SendData(string(ctx.Stream.Data))
 	}
 	return
 }
@@ -305,7 +307,7 @@ func ContainerLog(ctx *HandlerCtx) {
 func ExecutablePIDLog(ctx *HandlerCtx) {
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err == nil {
-		tx.Data <- string(ctx.Stream.Data)
+		tx.SendData(string(ctx.Stream.Data))
 	}
 	return
 }
@@ -330,9 +332,9 @@ func ExecutableKill(ctx *HandlerCtx) {
 	// 输出到http
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err != nil && tx != nil {
-		tx.Err <- err
+		tx.SendErr(err)
 	} else if tx != nil {
-		tx.Data <- data
+		tx.SendData(data)
 	}
 }
 
@@ -341,9 +343,9 @@ func ContainerTop(ctx *HandlerCtx) {
 	err := protocol.DataDecoder(ctx.Stream.Data, &data)
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err != nil && tx != nil {
-		tx.Err <- err
+		tx.SendErr(err)
 	} else if tx != nil {
-		tx.Data <- data
+		tx.SendData(data)
 	}
 	return
 }
@@ -353,9 +355,9 @@ func SlaveProcessInfo(ctx *HandlerCtx) {
 	err := protocol.DataDecoder(ctx.Stream.Data, &data)
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err != nil && tx != nil {
-		tx.Err <- err
+		tx.SendErr(err)
 	} else if tx != nil {
-		tx.Data <- data
+		tx.SendData(data)
 	}
 	return
 }
@@ -363,7 +365,7 @@ func SlaveProcessInfo(ctx *HandlerCtx) {
 func ContainerRename(ctx *HandlerCtx) {
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err == nil {
-		tx.Data <- string(ctx.Stream.Data)
+		tx.SendData(string(ctx.Stream.Data))
 	}
 	return
 }
@@ -380,7 +382,7 @@ func ContainerRestart(ctx *HandlerCtx) {
 	// 输出到http
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err == nil {
-		tx.Data <- data.Rse
+		tx.SendData(data.Rse)
 	}
 	return
 }
@@ -396,7 +398,7 @@ func ContainerPause(ctx *HandlerCtx) {
 	// 输出到http
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err == nil {
-		tx.Data <- data.Rse
+		tx.SendData(data.Rse)
 	}
 	return
 }
@@ -406,9 +408,9 @@ func DockerStateS(ctx *HandlerCtx) {
 	err := protocol.DataDecoder(ctx.Stream.Data, &data)
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err != nil && tx != nil {
-		tx.Err <- err
+		tx.SendErr(err)
 	} else if tx != nil {
-		tx.Data <- data
+		tx.SendData(data)
 	}
 	return
 }
@@ -423,7 +425,7 @@ func DockerImageRun(ctx *HandlerCtx) {
 	// 输出到http
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err == nil {
-		tx.Data <- data.Rse
+		tx.SendData(data.Rse)
 	}
 	return
 }
@@ -434,7 +436,7 @@ func SlaveHosts(ctx *HandlerCtx) {
 	// 输出到http
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err == nil {
-		tx.Data <- data.Data
+		tx.SendData(data.Data)
 	}
 	return
 }
@@ -445,7 +447,7 @@ func SlaveHostsUpdate(ctx *HandlerCtx) {
 	// 输出到http
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err == nil {
-		tx.Data <- data.Data
+		tx.SendData(data.Data)
 	}
 	return
 }
@@ -473,7 +475,7 @@ func EnvDeployedCheck(ctx *HandlerCtx) {
 	// 输出到http
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err == nil {
-		tx.Data <- data
+		tx.SendData(data)
 	}
 	return
 }
@@ -485,7 +487,7 @@ func InstallDocker(ctx *HandlerCtx) {
 	// 输出到http
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err == nil {
-		tx.Data <- data
+		tx.SendData(data)
 	}
 	return
 }
@@ -497,7 +499,7 @@ func RemoveDocker(ctx *HandlerCtx) {
 	// 输出到http
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err == nil {
-		tx.Data <- data
+		tx.SendData(data)
 	}
 	return
 }
@@ -509,7 +511,7 @@ func InstallNginx(ctx *HandlerCtx) {
 	// 输出到http
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err == nil {
-		tx.Data <- data
+		tx.SendData(data)
 	}
 	return
 }
@@ -521,7 +523,7 @@ func RemoveNginx(ctx *HandlerCtx) {
 	// 输出到http
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err == nil {
-		tx.Data <- data
+		tx.SendData(data)
 	}
 	return
 }

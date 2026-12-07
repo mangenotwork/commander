@@ -84,6 +84,7 @@ func (handler *HandlerCtx) Send(data []byte) (string, error) {
 	logger.Info(udpC.Conn, udpC.IP)
 	protocol.UDPSend(udpC.Conn, packate)
 	protocol.Set(requst)
+	time.AfterFunc(30*time.Second, func() { protocol.Close(requst) })
 	return requst, nil
 }
 

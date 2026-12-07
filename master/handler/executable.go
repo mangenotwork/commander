@@ -556,14 +556,16 @@ func ExecutableTaskLog(c *gin.Context) {
 	logger.Info("logData = ", logData)
 	tx, err := protocol.Get(logData)
 	if err != nil {
-		c.JSON(200, err)
+		APIOutPut(c, 1, 0, "", err.Error())
+		return
 	}
 	defer protocol.Close(logData)
-	select {
-	case err = <-tx.Err:
-		APIOutPut(c, 0, 0, "", err.Error())
-	case rse := <-tx.Data:
-		//logger.Infof("protocol.Get(requst) data = ", rse.(string))
-		APIOutPut(c, 0, 0, rse.(string), "")
+	rse, err := WaitUDPResponse(tx, UDPResponseTimeout)
+	if err != nil {
+		logger.Error("等待 slave 响应失败: ", err)
+		APIOutPut(c, 1, 0, "", err.Error())
+		return
 	}
+	//logger.Infof("protocol.Get(requst) data = ", rse.(string))
+	APIOutPut(c, 0, 0, utils.StringValue(rse), "")
 }
