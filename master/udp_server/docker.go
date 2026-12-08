@@ -304,40 +304,6 @@ func ContainerLog(ctx *HandlerCtx) {
 	return
 }
 
-func ExecutablePIDLog(ctx *HandlerCtx) {
-	tx, err := protocol.Get(ctx.Stream.CtxId)
-	if err == nil {
-		tx.SendData(string(ctx.Stream.Data))
-	}
-	return
-}
-
-func ExecutableKill(ctx *HandlerCtx) {
-	data := &entity.ExecutableKillRse{}
-	err := protocol.DataDecoder(ctx.Stream.Data, &data)
-	task, taskErr := new(dao.DaoSlaveExecutableTask).Get(data.TaskId)
-	if taskErr != nil {
-		logger.Error("task get err : ", taskErr)
-		return
-	}
-	task.State = enum.ExecutableStateDiscontinued
-	task.PID = 0
-	taskErr = new(dao.DaoSlaveExecutableTask).Set(data.TaskId, task)
-	if taskErr != nil {
-		logger.Error("task set err : ", taskErr)
-		return
-	}
-	// 记录任务
-	new(dao.DaoTask).SetCompleteRse(ctx.IP, data.TaskId, data.Rse)
-	// 输出到http
-	tx, err := protocol.Get(ctx.Stream.CtxId)
-	if err != nil && tx != nil {
-		tx.SendErr(err)
-	} else if tx != nil {
-		tx.SendData(data)
-	}
-}
-
 func ContainerTop(ctx *HandlerCtx) {
 	data := &entity.ContainerTopResult{}
 	err := protocol.DataDecoder(ctx.Stream.Data, &data)
@@ -461,11 +427,11 @@ func WarningNotice(ctx *HandlerCtx) {
 		ID:    id,
 		Slave: ctx.IP,
 		Date:  utils.NowTimeStr(),
-		Note:  fmt.Sprintf("可执行文件停止运行: ", notice),
+		Note:  fmt.Sprintf("slave 警告: %s", notice),
 		Lv:    "警报",
 	})
 	// 下发通知
-	handler.BroadcastNotice([]byte(utils.NowTimeStr() + " 可执行文件停止运行: " + notice))
+	handler.BroadcastNotice([]byte(utils.NowTimeStr() + " slave 警告: " + notice))
 }
 
 // EnvDeployedCheck 检查是否安装指定软件

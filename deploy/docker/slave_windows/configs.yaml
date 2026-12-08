@@ -12,15 +12,6 @@ master:
 # master HTTP 通讯地址
 masterHttp: "http://10.0.40.203:18888"
 
-# 可执行文件保存路径
-exeStoreHousePath: 'C:\data\exeStoreHousePath_Windows\'
-
-# 可执行文件日志保存路径
-exeStoreHouseLogs: 'C:\data\exeStoreHouseLogs\'
-
-# 项目的可执行文件保存路径
-projectExeStoreHousePath: 'C:\data\projectExeStoreHousePath_Windows\'
-
 # 数据持久化保存路径
 dbPath:
   data: 'C:\data\slave_windows_db\data.db'

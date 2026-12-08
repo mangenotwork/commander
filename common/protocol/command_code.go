@@ -29,15 +29,9 @@ const (
 	CMD_SlaveENVList         CommandCode = 0x37 // 获取slave环境变量
 	CMD_SlaveDiskInfo        CommandCode = 0x38 // 获取slave磁盘信息
 	CMD_SlavePathInfo        CommandCode = 0x39 // 获取slave目录与文件
-	CMD_ExecutableDeploy     CommandCode = 0x40 // 通知 slave下载可执行文件並且部署運行
 	CMD_SlavePortInfo        CommandCode = 0x41 // 查看salve端口使用情況
 	CMD_ProcessKill          CommandCode = 0x42 // 關閉指定進程
-	CMD_ExecutableRunState   CommandCode = 0x43 // 查看可执行文件的運行狀態
-	CMD_ExecutablePIDLog     CommandCode = 0x44 // 查看可执行文件日誌 - 实时查看
-	CMD_ExecutableKill       CommandCode = 0x45 // 结束可执行文件的进程
 	CMD_SlaveProcessInfo     CommandCode = 0x46 // TODO 查看进程信息
-	CMD_ExecutablePIDLogFile CommandCode = 0x47 // TODO 查看可执行文件日誌 的所有日志文件列表
-	CMD_ProjectExecutableRun CommandCode = 0x48 // TODO 部署并运行可执行文件项目
 	CMD_GatewayRun           CommandCode = 0x49 // 部署并运行网关服务
 	CMD_RegisterIpToGateway  CommandCode = 0x50 // 将容器地址注册到网关上
 	CMD_DelRegisterIPGateway CommandCode = 0x51 // 将指定容器地址删除注册到网关上的地址
@@ -103,15 +97,9 @@ var CommandCodeChineseMap map[CommandCode]string = map[CommandCode]string{
 	CMD_SlaveENVList:         "CMD_SlaveENVList: 获取slave环境变量",
 	CMD_SlaveDiskInfo:        "CMD_SlaveDiskInfo: 获取slave磁盘信息",
 	CMD_SlavePathInfo:        "CMD_SlavePathInfo: 获取slave目录与文件",
-	CMD_ExecutableDeploy:     "CMD_ExecutableDeploy: 通知 slave下载可执行文件並且部署運行",
 	CMD_SlavePortInfo:        "CMD_SlavePortInfo: 查看salve端口使用情況",
 	CMD_ProcessKill:          "CMD_ProcessKill: 關閉指定進程",
-	CMD_ExecutableRunState:   "CMD_ExecutableRunState: 查看可执行文件的運行狀態",
-	CMD_ExecutablePIDLog:     "CMD_ExecutablePIDLog: 查看可执行文件日誌 - 实时查看",
-	CMD_ExecutableKill:       "CMD_ExecutableKill: 结束可执行文件的进程",
 	CMD_SlaveProcessInfo:     "CMD_SlaveProcessInfo: 查看进程信息",
-	CMD_ExecutablePIDLogFile: "CMD_ExecutablePIDLogFile: 查看可执行文件日誌 的所有日志文件列表",
-	CMD_ProjectExecutableRun: "CMD_ProjectExecutableRun: 部署并运行可执行文件项目",
 	CMD_GatewayRun:           "CMD_GatewayRun: 部署并运行网关服务",
 	CMD_RegisterIpToGateway:  "CMD_RegisterIpToGateway: 将容器地址注册到网关上",
 	CMD_DelRegisterIPGateway: "CMD_DelRegisterIPGateway: 将指定容器地址删除注册到网关上的地址",

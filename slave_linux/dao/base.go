@@ -2,13 +2,13 @@ package dao
 
 import (
 	"encoding/json"
+	"github.com/boltdb/bolt"
 	"github.com/mangenotwork/commander/common/conf"
 	"github.com/mangenotwork/commander/common/logger"
 	"github.com/mangenotwork/commander/common/utils"
-	"github.com/boltdb/bolt"
 )
 
-var SlaveTableAll = []string{SlaveTABLE_ExecutableTask, TABLE_Gateway, SlaveTABLE_GatewayIps,
+var SlaveTableAll = []string{TABLE_Gateway, SlaveTABLE_GatewayIps,
 	TABLE_HttpsProxy, TABLE_Socket5Proxy, TABLE_TCPForward}
 
 // DBInit slave 的數據持久化

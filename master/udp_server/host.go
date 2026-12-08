@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/mangenotwork/commander/common/entity"
-	"github.com/mangenotwork/commander/common/enum"
 	"github.com/mangenotwork/commander/common/logger"
 	"github.com/mangenotwork/commander/common/protocol"
 	"github.com/mangenotwork/commander/common/utils"
@@ -294,75 +293,6 @@ func SlavePathInfo(ctx *HandlerCtx) {
 	return
 }
 
-func ExecutableDeploy(ctx *HandlerCtx) {
-	data := &entity.ExecutableDeployTask{}
-	err := protocol.DataDecoder(ctx.Stream.Data, &data)
-	log.Println("ExecutableDeploy = ", data.TaskId, data)
-	if err != nil {
-		log.Println("ExecutableDeploy err = ", err)
-		// 记录任务
-		new(dao.DaoTask).SetBreakOffRse(ctx.IP, data.TaskId, " 運行可執行文件 失敗，解析數據失敗;")
-		// 下发通知
-		handler.BroadcastNotice([]byte(utils.Int642Str(time.Now().Unix()) + " 運行可執行文件 失敗，解析數據失敗; " +
-			utils.StringValue(data)))
-		return
-	}
-	// 可執行文件執行數據 持久化
-	err = new(dao.DaoSlaveExecutableTask).Delete(data.TaskId)
-	if err != nil {
-		log.Println("删除旧数据失败 : ", data.TaskId)
-	}
-	err = new(dao.DaoSlaveExecutableTask).Set(data.TaskId, data)
-	if err != nil {
-		log.Println("持久化數據失敗!")
-		// 下发通知
-		handler.BroadcastNotice([]byte(utils.Int642Str(time.Now().Unix()) + " [task: " + data.TaskId + "]: 持久化數據失敗; " +
-			utils.StringValue(data)))
-		return
-	}
-	// 记录任务
-	new(dao.DaoTask).SetCompleteRse(ctx.IP, data.TaskId, "運行可執行文件  成功 pid = "+utils.StringValue(data.PID))
-	// 下发通知
-	handler.BroadcastNotice([]byte(utils.Int642Str(time.Now().Unix()) + " [task: " + data.TaskId + "]: 運行可執行文件  成功; " +
-		utils.StringValue(data)))
-	return
-}
-
-func ProjectExecutableRun(ctx *HandlerCtx) {
-	data := &entity.ProjectExecutableRunRse{}
-	err := protocol.DataDecoder(ctx.Stream.Data, &data)
-	log.Println("ExecutableDeploy = ", data.TaskId, data)
-	if err != nil {
-		// 记录任务
-		new(dao.DaoTask).SetBreakOffRse(ctx.IP, data.TaskId, "運行可執行文件 失敗，解析數據失敗; ")
-		// 下发通知
-		log.Println("ExecutableDeploy err = ", err)
-		handler.BroadcastNotice([]byte(utils.Int642Str(time.Now().Unix()) + " 運行可執行文件 失敗，解析數據失敗; " +
-			utils.StringValue(data)))
-		return
-	}
-	log.Println("ProjectExecutableRun... = ", data.ProjectName, data.TaskId)
-	// TODO 可執行文件项目執行數據 持久化
-	err = new(dao.DaoProjectExecutable).SetProjectExecutableProcess(data.ProjectName, data.TaskId,
-		&entity.ExecutableProcess{
-			Slave:   ctx.IP,
-			Project: data.ProjectName,
-			PID:     data.Pid,
-			TaskID:  data.TaskId,
-			Cmd:     data.Cmd,
-		})
-	if err != nil {
-		log.Println("保存项目的部署进程数据失败 err = ", err.Error())
-	}
-	// 记录任务
-	new(dao.DaoTask).SetCompleteRse(ctx.IP, data.TaskId,
-		"運行可執行文件  成功 pid = "+"運行可執行文件  成功; pid= "+utils.StringValue(data.Pid))
-	// 下发通知
-	handler.BroadcastNotice([]byte(utils.Int642Str(time.Now().Unix()) + " [task: " + data.TaskId + "]: 運行可執行文件  成功; " +
-		utils.StringValue(data)))
-	return
-}
-
 func GatewayRun(ctx *HandlerCtx) {
 	tx, err := protocol.Get(ctx.Stream.CtxId)
 	if err != nil && tx != nil {
@@ -397,35 +327,6 @@ func ProcessKill(ctx *HandlerCtx) {
 		}
 		tx.SendData(str)
 	}
-}
-
-// ExecutableRunState 查看進程狀態
-func ExecutableRunState(ctx *HandlerCtx) {
-	data := &entity.ExecutableRunStateRse{}
-	err := protocol.DataDecoder(ctx.Stream.Data, &data)
-	rseStr := utils.StringValue(data.Rse)
-	rseStr = strings.Replace(rseStr, "\"", "", -1)
-	task, taskErr := new(dao.DaoSlaveExecutableTask).Get(data.TaskId)
-	if taskErr != nil {
-		logger.Infof("task get err : ", taskErr)
-		return
-	}
-	task.State = rseStr
-	if rseStr == enum.ExecutableStateDiscontinued {
-		task.PID = 0
-	}
-	taskErr = new(dao.DaoSlaveExecutableTask).Set(data.TaskId, task)
-	if taskErr != nil {
-		logger.Infof("task set err : ", taskErr)
-		return
-	}
-	tx, err := protocol.Get(data.TaskId)
-	if err != nil && tx != nil {
-		tx.SendErr(err)
-	} else if tx != nil {
-		tx.SendData(data)
-	}
-	return
 }
 
 // GetSlavePathInfo 获取指定路径的目录与文件

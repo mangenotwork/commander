@@ -104,8 +104,7 @@ docker compose up -d --build
 - 配置默认打包在镜像里（`deploy/docker/*/configs.yaml`），修改配置后需要
   `docker compose up -d --build` 重建；也可以取消 compose 里 configs.yaml 挂载的
   注释，之后改文件 + `docker compose restart` 即可生效；
-- master 的数据持久化在命名数据卷 `commander_master-data`，slave 的数据库与
-  可执行文件仓库在 `commander_slave-linux-data`；
+- master 的数据持久化在命名数据卷 `commander_master-data`，slave 的数据库在 `commander_slave-linux-data`；
 - slave_linux 配置默认指向 `10.0.40.203`；如果 master 与 slave 在同一 compose 网络，也可以把 `deploy/docker/slave_linux/configs.yaml` 的 `master.host` 改回服务名 `master`；
 - slave_linux 默认挂载了宿主机的 `/var/run/docker.sock`，用于 Docker 管理功能；
   不需要时可以注释掉该项。
@@ -224,8 +223,8 @@ docker compose -f docker-compose.windows.yml up -d --build
 | --- | --- | --- |
 | `/app/configs.yaml` | master / slave_linux | 启动配置，可挂载覆盖 |
 | `C:\app\configs.yaml` | slave_windows | 镜像内置；Windows 容器不支持单文件挂载，覆盖配置请用目录挂载 + `-w`（见 2.4） |
-| `/data` | master | 数据库 `master_db/`、可执行文件仓库、项目目录 |
-| `/data` | slave_linux | 数据库、可执行文件仓库、项目文件、日志 |
+| `/data` | master | 数据库 `master_db/` |
+| `/data` | slave_linux | 数据库 |
 
 - master 的 `views/`、`static/` 已打进镜像，无需额外挂载；
 - Linux 容器默认 `TZ=Asia/Shanghai`；Windows 容器的时区取容器内系统设置，
@@ -320,7 +319,7 @@ build.bat slave_windows docker
 | slave_linux | `dist/slave_linux/commander-slave-linux` + `configs.yaml` |
 | slave_windows | `dist/slave_windows/commander-slave-windows.exe` + `configs.yaml` |
 
-可执行文件运行时要和 `configs.yaml` 在同一目录（程序从当前工作目录读取
+程序运行时要和 `configs.yaml` 在同一目录（程序从当前工作目录读取
 `configs.yaml`；master 还从当前目录读取 `views/`、`static/`，`build.sh`/`build.bat`
 已自动把这两个目录复制到 `dist/master/`，直接在 `dist/master/` 目录运行即可）。
 

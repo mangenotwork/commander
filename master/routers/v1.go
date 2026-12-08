@@ -9,44 +9,39 @@ func V1() {
 	v1 := Router.Group("", HttpMiddleware())
 
 	// ========================================================================================== pg (页面)
-	v1.GET("/", handler.PGLogin)                                                  // 登录页面
-	v1.GET("/docs", handler.PGDocs)                                               // 使用文档（未登录可访问）
-	v1.POST("/register", handler.Register)                                        // 注册（首次创建账号）
-	v1.POST("/login", handler.Login)                                              // 登录
-	v1.GET("/password", AuthPG(), handler.PGPassword)                              // 修改密码
-	v1.POST("/password", AuthPG(), handler.ChangePassword)                         // 修改密码
-	v1.GET("/home", AuthPG(), handler.PGIndex)                                    // 首页
-	v1.GET("/docker/:slave", AuthPG(), handler.PGDockerManage)                    // salve 的docker 管理页面
-	v1.GET("/slave/:slave", AuthPG(), handler.PGSlave)                            // salve 页面
-	v1.GET("/container/log", AuthPG(), handler.PGContainerLog)                    // docker 容器的日志页面
-	v1.GET("/container/monitor", AuthPG(), handler.PGContainerMonitor)            // docker 容器的实时监控性能页面 (需要引入图表)
-	v1.GET("/slave/process/:slave", AuthPG(), handler.PGSlaveProcess)             // salve process 页面
-	v1.GET("/slave/port/:slave", AuthPG(), handler.PGSlavePort)                   // salve port 页面
-	v1.GET("/executable", AuthPG(), handler.PGExecutableManage)                   // 進程管理 页面
-	v1.GET("/executable/log", AuthPG(), handler.PGExecutableLog)                  // 可執行文件的日志页面
-	v1.GET("/cache", AuthPG(), handler.PGCache)                                   //緩存管理頁面
-	v1.GET("/project", AuthPG(), handler.PGProjectManage)                         // 项目管理页面
-	v1.GET("/project/container/:project", AuthPG(), handler.PGProjectContainer)   // 项目管理 - 项目的docker 容器页面
-	v1.GET("/task", AuthPG(), handler.PGTaskPage)                                 // 任务页面
-	v1.GET("/project/executable/:project", AuthPG(), handler.PGProjectExecutable) // 项目管理 - 项目的可执行任务任务
-	v1.GET("/gateway", AuthPG(), handler.PGGateway)                               // 网关管理
-	v1.GET("/monitor", AuthPG(), handler.PGMonitor)                               // 监控管理
-	v1.GET("/monitor/:slave", AuthPG(), handler.MonitorSlave)                     // slave的实时监控页面
-	v1.GET("/slave/env/:slave", AuthPG(), handler.PGSlaveEnv)                     // slave的环境变量页面
-	v1.GET("/executable/dir", AuthPG(), handler.PGExecutableDir)                  // 查看可执行文件的目录结构
-	v1.GET("/forward", AuthPG(), handler.PGForward)                               // 网络转发管理
-	v1.GET("/nginx/:slave", AuthPG(), handler.PGNginx)                            // Nginx管理
-	v1.GET("/deployed/:slave", AuthPG(), handler.PGEnvDeployed)                   // 环境部署
-	v1.GET("/dir/:slave", AuthPG(), handler.PGDir)                                // TODO 目录&文件  功能: 文件上传 下载 删除 新建目录
-	v1.GET("/ssh", AuthPG(), handler.PGSSH)                                       // ssh
-	v1.GET("/clear", handler.ClearToken)                                          // 清除token
-	v1.GET("/settings", AuthPG(), handler.Settings)                                // 设置页面（账号安全、白名单）
+	v1.GET("/", handler.PGLogin)                                                // 登录页面
+	v1.GET("/docs", handler.PGDocs)                                             // 使用文档（未登录可访问）
+	v1.POST("/register", handler.Register)                                      // 注册（首次创建账号）
+	v1.POST("/login", handler.Login)                                            // 登录
+	v1.GET("/password", AuthPG(), handler.PGPassword)                           // 修改密码
+	v1.POST("/password", AuthPG(), handler.ChangePassword)                      // 修改密码
+	v1.GET("/home", AuthPG(), handler.PGIndex)                                  // 首页
+	v1.GET("/docker/:slave", AuthPG(), handler.PGDockerManage)                  // salve 的docker 管理页面
+	v1.GET("/slave/:slave", AuthPG(), handler.PGSlave)                          // salve 页面
+	v1.GET("/container/log", AuthPG(), handler.PGContainerLog)                  // docker 容器的日志页面
+	v1.GET("/container/monitor", AuthPG(), handler.PGContainerMonitor)          // docker 容器的实时监控性能页面 (需要引入图表)
+	v1.GET("/slave/process/:slave", AuthPG(), handler.PGSlaveProcess)           // salve process 页面
+	v1.GET("/slave/port/:slave", AuthPG(), handler.PGSlavePort)                 // salve port 页面
+	v1.GET("/cache", AuthPG(), handler.PGCache)                                 //緩存管理頁面
+	v1.GET("/project", AuthPG(), handler.PGProjectManage)                       // 项目管理页面
+	v1.GET("/project/container/:project", AuthPG(), handler.PGProjectContainer) // 项目管理 - 项目的docker 容器页面
+	v1.GET("/task", AuthPG(), handler.PGTaskPage)                               // 任务页面
+	v1.GET("/gateway", AuthPG(), handler.PGGateway)                             // 网关管理
+	v1.GET("/monitor", AuthPG(), handler.PGMonitor)                             // 监控管理
+	v1.GET("/monitor/:slave", AuthPG(), handler.MonitorSlave)                   // slave的实时监控页面
+	v1.GET("/slave/env/:slave", AuthPG(), handler.PGSlaveEnv)                   // slave的环境变量页面
+	v1.GET("/forward", AuthPG(), handler.PGForward)                             // 网络转发管理
+	v1.GET("/nginx/:slave", AuthPG(), handler.PGNginx)                          // Nginx管理
+	v1.GET("/deployed/:slave", AuthPG(), handler.PGEnvDeployed)                 // 环境部署
+	v1.GET("/dir/:slave", AuthPG(), handler.PGDir)                              // TODO 目录&文件  功能: 文件上传 下载 删除 新建目录
+	v1.GET("/ssh", AuthPG(), handler.PGSSH)                                     // ssh
+	v1.GET("/clear", handler.ClearToken)                                        // 清除token
+	v1.GET("/settings", AuthPG(), handler.Settings)                             // 设置页面（账号安全、白名单）
 
 	// ========================================================================================== WebSocket
-	Router.Any("/ws/notice", handler.WebSocketNotice)                // 通知
-	Router.Any("/ws/container/log", handler.WebSocketContainerLog)   // docker 容器的日志
-	Router.Any("/ws/executable/log", handler.WebSocketExecutableLog) // 可執行文件日誌
-	Router.Any("/ws/ssh", handler.WebSocketTerminal)                 // 可執行文件日誌
+	Router.Any("/ws/notice", handler.WebSocketNotice)              // 通知
+	Router.Any("/ws/container/log", handler.WebSocketContainerLog) // docker 容器的日志
+	Router.Any("/ws/ssh", handler.WebSocketTerminal)               // 在线 SSH 终端
 
 	// ========================================================================================== api
 	api := v1.Group("/api", AuthPG())
@@ -110,27 +105,6 @@ func V1() {
 		// TODO 容器网络列表，显示各个容器之间的网络配置。 [记录到操作]
 	}
 
-	// ========== executable   （可执行文件相关操作接口）
-	{
-		api.POST("/executable/upload", handler.ExecutableUpload)           //  上传可执行文件 [记录到操作]
-		api.Any("/executable/download", handler.ExecutableDownload)        // 下载可执行文件 [记录到操作]
-		Router.Any("/executable/download", handler.ExecutableDownload)     // 下载可执行文件 TODO slave 下载，需要安全
-		api.GET("/executable/list", handler.ExecutableList)                // 查看可执行文件
-		api.GET("/executable/delete", handler.ExecutableDelete)            // 删除可执行文件 [记录到操作]
-		api.POST("/executable/deploy", handler.ExecutableDeploy)           // 部署可执行文件		[记录到任务] [记录到操作]
-		api.GET("/executable/task", handler.ExecutableRunList)             // 已經執行的可執行文件
-		api.GET("/executable/run/state", handler.ExecutableRunState)       // 已經執行的可執行文件的狀態
-		api.GET("/executable/task/delete", handler.ExecutableTaskDelete)   // 刪除已經執行的可执行文件任務  如果正在執行無法刪除 [记录到操作]
-		api.GET("/executable/task/run", handler.ExecutableTaskRun)         // 启动可执行文件任务		[记录到任务] [记录到操作]
-		api.GET("/executable/task/kill", handler.ExecutableKill)           // 停止已經執行的可執行文件		[记录到任务] [记录到操作]
-		api.GET("/executable/task/restart", handler.ExecutableTaskRestart) // 重啓已經執行的可执行文件進程 [记录到操作]
-		api.GET("/executable/task/pid", handler.ExecutableTaskPIDInfo)     // 查看进程详情  没有执行则无法查看
-		api.GET("/executable/dir", handler.ExecutableDir)                  // 查看可执行文件的目录结构
-		api.GET("/executable/conf/file", handler.ExecutableConfFile)       //  查看可执行文件的目录结构并找出配置文件
-		api.POST("/executable/conf/update", handler.ExecutableConfUpdate)  // 修改配置文件
-		api.GET("/executable/task/log", handler.ExecutableTaskLog)         // TODO 查看可执行文件运行输出的终端打印日志
-	}
-
 	// ========== monitor （监控相关操作接口）
 	{
 		api.GET("/monitor/rule/list", handler.MonitorRuleList)      // 监控标准列表
@@ -144,12 +118,6 @@ func V1() {
 
 	// ========== project （项目相关操作接口）
 	{
-		// 项目管理 - executable项目
-		api.POST("/project/executable/create", handler.ProjectExecutableCreate)    // 新建 executable项目	 [记录到操作]
-		api.GET("/project/executable/run", handler.ProjectExecutableRun)           // TODO 部署executable项目	[记录到任务] [记录到操作]
-		api.GET("/project/executable/list", handler.ProjectExecutableList)         // executable项目列表
-		api.Any("/project/executable/download", handler.ProjectExecutableDownload) // 下载executable项目	[记录到操作]
-		api.GET("/project/executable/task", handler.ProjectExecutableTaskList)     // executable项目执行任务列表
 		// 项目管理 - docker容器部署项目
 		api.POST("/project/docker/create", handler.ProjectDockerCreate)                    // 新建docker容器项目		[记录到任务] [记录到操作]
 		api.POST("/project/docker/update", handler.ProjectDockerUpdate)                    // TODO 更新并重启容器项目	[记录到任务] [记录到操作]

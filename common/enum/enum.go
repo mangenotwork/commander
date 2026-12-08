@@ -24,9 +24,3 @@ var TaskStateMap = map[TaskState]string{
 	TaskStateComplete: "任务执行完成",
 	TaskStateBreakOff: "任务执行被中断",
 }
-
-// ExecutableStateExecuting 任务执行中标识
-const ExecutableStateExecuting = "executing"
-
-// ExecutableStateDiscontinued 任务执行停止标识
-const ExecutableStateDiscontinued = "discontinued"

@@ -275,60 +275,6 @@ function QueryParam(name, def) {
         ContainerMonitor(slave, container) {
             return "/container/monitor?slave="+slave+"&container="+container;
         }
-        ExecutableList() {
-            return "/api/executable/list";
-        }
-        ExecutableTask() {
-            return "/api/executable/task";
-        }
-        ExecutableDelete(name) {
-            return "/api/executable/delete?name="+name;
-        }
-        ExecutableUpload() {
-            return "/api/executable/upload";
-        }
-        ExecutableDownload(name) {
-            return "/api/executable/download?name="+name;
-        }
-        ExecutableDeploy() {
-            return "/api/executable/deploy";
-        }
-        ExecutableRunState(slave, pid, task_id) {
-            return "/api/executable/run/state?slave="+slave+"&pid="+pid+"&task_id="+task_id;
-        }
-        ExecutableTaskDelete(slave, pid, task_id) {
-            return "/api/executable/task/delete?slave="+slave+"&pid="+pid+"&task_id="+task_id;
-        }
-        ExecutableTaskRun(slave, pid, name, task_id) {
-            return "/api/executable/task/run?slave="+slave+"&pid="+pid+"&name="+name+"&task_id="+task_id;
-        }
-        ExecutableLogPG(slave, task_id) {
-            return "/executable/log?slave="+slave+"&task_id="+task_id;
-        }
-        ExecutableDir(name) {
-            return "/executable/dir?name="+name;
-        }
-        ExecutableGetDir(name) {
-            return "/api/executable/dir?name="+name;
-        }
-        ExecutableLog(slave, task_id) {
-            return "/api/executable/task/log?slave="+slave+"&task_id="+task_id;
-        }
-        ExecutableGetConfData(name, file) {
-            return "/api/executable/conf/file?name="+name+"&file="+file;
-        }
-        ExecutableGetConfUpdate() {
-            return "/api/executable/conf/update"
-        }
-        ExecutableTaskKill(slave, pid, value, task_id) {
-            return "/api/executable/task/kill?slave="+slave+"&pid="+pid+"&value="+value+"&task_id="+task_id;
-        }
-        ExecutableTaskRestart(slave, pid, value, task_id) {
-            return "/api/executable/task/restart?slave="+slave+"&pid="+pid+"&value="+value+"&task_id="+task_id;
-        }
-        ExecutableTaskPid(slave, pid) {
-            return "/api/executable/task/pid?slave="+slave+"&pid="+pid;
-        }
         GatewayList() {
             return "/api/gateway/list";
         }
@@ -353,9 +299,6 @@ function QueryParam(name, def) {
         SlaveProcessList(slave, pg) {
             return "/api/slave/process/list?slave="+slave+"&pg="+pg;
         }
-        ProjectExecutableCreate() {
-            return "/api/project/executable/create";
-        }
         ProjectDockerCreate() {
             return "/api/project/docker/create";
         }
@@ -371,20 +314,11 @@ function QueryParam(name, def) {
         ProjectDockerUpdate() {
             return "/api/project/docker/update";
         }
-        ProjectExecutableRun(project) {
-            return "/api/project/executable/run?project="+project;
-        }
-        ProjectExecutableList() {
-            return "/api/project/executable/list";
-        }
         ProjectDockerUpdateDuplicate() {
             return "/api/project/docker/update/duplicate";
         }
         ProjectDockerContainer(project) {
             return "/api/project/docker/container?project="+project;
-        }
-        ProjectExecutableTask(project) {
-            return "/api/project/executable/task?project="+project;
         }
         SlaveInfo(slave) {
             return "/api/slave/info?slave="+slave;

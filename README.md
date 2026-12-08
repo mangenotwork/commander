@@ -1,6 +1,6 @@
 # ManGe Commander（指挥官）
 
-> 轻量级、开箱即用的 DevOps / 服务器管理平台：一台 master + N 台 slave，用 Web 界面统一管理 Docker、可执行文件、主机监控、项目网关与网络转发。
+> 轻量级、开箱即用的 DevOps / 服务器管理平台：一台 master + N 台 slave，用 Web 界面统一管理 Docker、主机监控、项目网关与网络转发。
 >
 > 单文件二进制 + 内嵌数据库 + 本地化前端资源，**无需 MySQL / Redis / Node.js**，适合个人开发者、小团队和内网环境。
 
@@ -48,7 +48,7 @@ Commander 目前是 **0.x 开发阶段**的单体小型平台，代码量小、�
 | 痛点 | Commander 的做法 |
 | --- | --- |
 | 多台服务器、多个 Docker 项目来回 SSH，操作分散 | master 统一 Web 面板，按主机切换，slave 自动上报在线状态与主机信息 |
-| 每个项目一套部署脚本，重复劳动 | 项目化管理 Docker 项目（副本数、镜像更新、启停、日志）与可执行文件项目（上传、部署、启停、日志） |
+| 每个项目一套部署脚本，重复劳动 | 项目化管理 Docker 项目（副本数、镜像更新、启停、日志） |
 | 服务器性能、进程、端口、磁盘没有统一视图 | slave 采集 CPU/内存/磁盘/网络/连接数，master 汇总展示并提供实时监控页 |
 | 轻量反向代理/端口转发配置繁琐 | 项目网关（L4 TCP 转发 + 负载均衡）+ 网络转发（HTTP/S 代理、SOCKS5、TCP 转发） |
 | 运维工具依赖一堆第三方组件，部署成本高 | **单二进制 + 嵌入式 boltdb + 本地静态前端**，无需 MySQL/Redis/Node.js；同时提供 Docker 镜像 |
@@ -80,7 +80,6 @@ Commander 目前是 **0.x 开发阶段**的单体小型平台，代码量小、�
 ### 项目与部署
 
 - **Docker 项目**：项目化管理容器，支持更新镜像、修改副本数量、部署/重启；
-- **可执行文件项目**：上传单个可执行文件或压缩包，部署到指定 slave，启动/停止/重启，查看日志，在线查看/修改配置；
 - 支持任务与操作记录，部署操作可追溯。
 
 ### 网关与网络转发
@@ -271,9 +270,6 @@ udpServer:
 tcpServer:
   prod: 17777          # 预留
 
-exeStoreHousePath: "/data/exeStoreHouse"   # 可执行文件仓库
-projectPath: "/data/projectPath"           # 项目文件目录
-
 jwt:
   secret: "change-me"  # 生产必须修改
   expire: 86400
@@ -298,9 +294,6 @@ master:
   port: 16666
 masterHttp: "http://10.0.40.203:18888"   # master HTTP 地址
 
-exeStoreHousePath: "/data/exeStoreHousePath_Linux/"
-exeStoreHouseLogs: "/data/exeStoreHouseLogs/"
-projectExeStoreHousePath: "/data/projectExeStoreHousePath_Linux/"
 dbPath:
   data: "/data/slave_linux_db/data.db"
 fileServer:
@@ -346,7 +339,7 @@ commander/
 - **小团队 / 外包交付**：给客户内网部署一套轻量控制台，集中管理多台服务器与项目，不引入重体系；
 - **家庭实验室 / 内网运维**：HomeLab、NAS、树莓派等内网设备统一 Docker 与进程管理（先保证内网可达）；
 - **单机多 Docker 项目**：替代「一堆 docker run + systemd + 手写脚本 + Portainer」的组合；
-- **轻量 CI/CD 场景**：以「可执行文件项目 / Docker 镜像项目」为核心，完成从构建产物到服务器部署的闭环；
+- **轻量 CI/CD 场景**：以 Docker 镜像项目为核心，完成从构建产物到服务器部署的闭环；
 - **教学 / 学习 Go 全栈**：master/slave、UDP/TCP 协议、WebSocket、Docker SDK、嵌入式数据库、Vue2 页面，代码量适中便于阅读改造。
 
 **不适合**：大规模公有云集群、需要多租户/RBAC 的企业平台、强依赖 Kubernetes 的云原生场景、需要通过等保/国密审计的场景（见下节）。

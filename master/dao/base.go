@@ -12,8 +12,8 @@ import (
 	"github.com/mangenotwork/commander/common/utils"
 )
 
-var TableAll = []string{TABLE_Slave, TABLE_Task, TABLE_Executable, TABLE_Project_Executable, TABLE_Project_Docker,
-	TABLE_Gateway, TABLE_User, TABLE_MonitorRule, SlaveTABLE_ExecutableTask, TABLE_MonitorAlarm, TABLE_Operate,
+var TableAll = []string{TABLE_Slave, TABLE_Task, TABLE_Project_Docker,
+	TABLE_Gateway, TABLE_User, TABLE_MonitorRule, TABLE_MonitorAlarm, TABLE_Operate,
 	TABLE_HttpsProxy, TABLE_Socket5Proxy, TABLE_TCPForward, TABLE_Security}
 
 // ----------------------------------------------------------

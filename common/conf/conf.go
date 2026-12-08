@@ -16,25 +16,20 @@ var SlaveConf *slaveConfigs
 
 // masterConfigs master 配置
 type masterConfigs struct {
-	HttpServer        *HttpServer     `yaml:"httpServer"`
-	UdpServer         *UdpServer      `yaml:"udpServer"`
-	TcpServer         *TcpServer      `yaml:"tcpServer"`
-	ExeStoreHousePath string          `yaml:"exeStoreHousePath"`
-	ProjectPath       string          `yaml:"projectPath"`
-	Jwt               *Jwt            `yaml:"jwt"`
-	DBPath            *DBPath         `yaml:"dbPath"`
-	Security          *SecurityConfig `yaml:"security"`
+	HttpServer *HttpServer     `yaml:"httpServer"`
+	UdpServer  *UdpServer      `yaml:"udpServer"`
+	TcpServer  *TcpServer      `yaml:"tcpServer"`
+	Jwt        *Jwt            `yaml:"jwt"`
+	DBPath     *DBPath         `yaml:"dbPath"`
+	Security   *SecurityConfig `yaml:"security"`
 }
 
 // slaveConfigs slave 配置
 type slaveConfigs struct {
-	Master                   *MasterInfo      `yaml:"master"`
-	ExeStoreHousePath        string           `yaml:"exeStoreHousePath"`
-	MasterHttp               string           `yaml:"masterHttp"`
-	ExeStoreHouseLogs        string           `yaml:"exeStoreHouseLogs"`
-	ProjectExeStoreHousePath string           `yaml:"projectExeStoreHousePath"`
-	DBPath                   *DBPath          `yaml:"dbPath"`
-	FileServer               *SlaveFileServer `yaml:"fileServer"`
+	Master     *MasterInfo      `yaml:"master"`
+	MasterHttp string           `yaml:"masterHttp"`
+	DBPath     *DBPath          `yaml:"dbPath"`
+	FileServer *SlaveFileServer `yaml:"fileServer"`
 }
 
 // HttpServer http服务

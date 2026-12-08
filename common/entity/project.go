@@ -18,39 +18,6 @@ type ProjectDocker struct {
 	UpdateTime   string `json:"update_time"`
 }
 
-// ProjectExecutable 物理机可执行文件项目
-type ProjectExecutable struct {
-	Name        string `json:"executable_name"`      // 项目名称
-	Note        string `json:"executable_note"`      // 项目备注
-	Port        string `json:"executable_port"`      // 占用端口
-	Cmd         string `json:"executable_cmd"`       // 执行命令
-	Env         string `json:"executable_env"`       // 环境变量
-	Duplicate   string `json:"executable_duplicate"` // 副本数量
-	Sys         string `json:"executable_sys"`       // 运行平台
-	Path        string `json:"executable_dir"`       // 可执行文件项目的目录
-	ZipFilePath string `json:"executable_zip"`       // 可执行文件项目的压缩文件
-	CreateTime  string `json:"create_time"`
-}
-
-// ProjectExecutableRunArg 部署并运行物理机可执行文件项目参数
-type ProjectExecutableRunArg struct {
-	ProjectName string
-	Slave       string
-	Port        string
-	Env         string
-	TaskId      string
-	Cmd         string
-}
-
-// ProjectExecutableRunRse 部署并运行物理机可执行文件项目结果返回
-type ProjectExecutableRunRse struct {
-	ProjectName string
-	Slave       string
-	TaskId      string
-	Pid         string
-	Cmd         string
-}
-
 // RegisterIpToGatewayArg 注册地址到网关
 type RegisterIpToGatewayArg struct {
 	Key string

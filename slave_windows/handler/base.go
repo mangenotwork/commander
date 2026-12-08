@@ -39,13 +39,7 @@ func InitHandler() protocol.Handler {
 		protocol.CMD_SlaveENVList:     SlaveENVList,
 		protocol.CMD_SlaveDiskInfo:    SlaveDiskInfo,
 		//protocol.CMD_SlavePathInfo:    SlavePathInfo,
-		//protocol.CMD_ExecutableDeploy: ExecutableDeploy,
 		//protocol.CMD_SlavePortInfo:    SlavePortInfo,
-		//protocol.CMD_ProcessKill:      ProcessKill,
-		//protocol.CMD_ExecutableRunState: ExecutableRunState,
-		//protocol.CMD_ExecutablePIDLog: ExecutablePIDLog,
-		//protocol.CMD_ExecutableKill:   ExecutableKill,
-		//protocol.CMD_SlaveProcessInfo: SlaveProcessInfo,
 	}
 }
 

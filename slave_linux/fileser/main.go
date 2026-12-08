@@ -2,10 +2,10 @@ package fileser
 
 import (
 	"archive/zip"
+	"github.com/gin-gonic/gin"
 	"github.com/mangenotwork/commander/common/conf"
 	"github.com/mangenotwork/commander/common/logger"
 	"github.com/mangenotwork/commander/common/utils"
-	"github.com/gin-gonic/gin"
 	"io"
 	"os"
 	"path"
@@ -93,9 +93,10 @@ func ZipFile(ctx *gin.Context) {
 	dirPath := ctx.Query("path")
 	dirPathList := strings.Split(dirPath, "/")
 	lastDirPathName := dirPathList[len(dirPathList)-1]
-	// 创建 dir_zip 目录
-	_ = os.MkdirAll(conf.SlaveConf.ProjectExeStoreHousePath+"dir_zip/", 0777)
-	filePath := conf.SlaveConf.ProjectExeStoreHousePath + "dir_zip/" + lastDirPathName + "_" + utils.NowTimeStrT2() + ".zip"
+	// 创建临时 dir_zip 目录
+	zipDir := path.Join(os.TempDir(), "commander_dir_zip")
+	_ = os.MkdirAll(zipDir, 0777)
+	filePath := path.Join(zipDir, lastDirPathName+"_"+utils.NowTimeStrT2()+".zip")
 	err := ZipDir(dirPath, filePath)
 	if err != nil {
 		logger.Error("目录压缩失败!")

@@ -10,7 +10,7 @@ import (
 )
 
 // SlaveInitPath 检查配置地址数据持久文件
-func SlaveInitPath(){
+func SlaveInitPath() {
 	confDBPathDataOk, _ := utils.PathExists(conf.SlaveConf.DBPath.Data)
 	if !confDBPathDataOk {
 		DBPathDataList := strings.Split(conf.SlaveConf.DBPath.Data, "/")
@@ -26,42 +26,15 @@ func SlaveInitPath(){
 			logger.Error(err)
 		}
 	}
-
-	confProjectExeStoreHousePath, _ := utils.PathExists(conf.SlaveConf.ProjectExeStoreHousePath)
-	if !confProjectExeStoreHousePath {
-		err := os.MkdirAll(conf.SlaveConf.ProjectExeStoreHousePath, 0777)
-		err = os.Chmod(conf.SlaveConf.ProjectExeStoreHousePath, 0777)
-		if err != nil {
-			logger.Error(conf.SlaveConf.ProjectExeStoreHousePath, err)
-		}
-	}
-
-	confExeStoreHouseLogs, _ := utils.PathExists(conf.SlaveConf.ExeStoreHouseLogs)
-	if !confExeStoreHouseLogs {
-		err := os.MkdirAll(conf.SlaveConf.ExeStoreHouseLogs, 0777)
-		err = os.Chmod(conf.SlaveConf.ExeStoreHouseLogs, 0777)
-		if err != nil {
-			logger.Error(conf.SlaveConf.ExeStoreHouseLogs, err)
-		}
-	}
-
-	confExeStoreHousePath, _ := utils.PathExists(conf.SlaveConf.ExeStoreHousePath)
-	if !confExeStoreHousePath {
-		err := os.MkdirAll(conf.SlaveConf.ExeStoreHousePath, 0777)
-		err = os.Chmod(conf.SlaveConf.ExeStoreHousePath, 0777)
-		if err != nil {
-			logger.Error(conf.SlaveConf.ExeStoreHousePath, err)
-		}
-	}
 }
 
 // MasterInitPath master 初始化配置文件并创建路径
-func MasterInitPath(){
+func MasterInitPath() {
 	confDBPathData, _ := utils.PathExists(conf.MasterConf.DBPath.Data)
 	if !confDBPathData {
 		pathList := strings.Split(conf.MasterConf.DBPath.Data, "/")
 		dir := strings.Join(pathList[0:len(pathList)-1], "/")
- 		//logger.Error("conf.MasterConf.DBPath.Data = ", conf.MasterConf.DBPath.Data, dir)
+		//logger.Error("conf.MasterConf.DBPath.Data = ", conf.MasterConf.DBPath.Data, dir)
 		mkdirErr := os.MkdirAll(dir, 0777)
 		if mkdirErr != nil {
 			logger.Error("mkdir Err = ", mkdirErr)
@@ -81,17 +54,5 @@ func MasterInitPath(){
 		if err != nil {
 			logger.Error(err)
 		}
-	}
-
-	confExeStoreHousePath, _ := utils.PathExists(conf.MasterConf.ExeStoreHousePath)
-	if !confExeStoreHousePath {
-		os.Mkdir(conf.MasterConf.ExeStoreHousePath, 0777)
-		os.Chmod(conf.MasterConf.ExeStoreHousePath, 0777)
-	}
-
-	confProjectPath, _ := utils.PathExists(conf.MasterConf.ProjectPath)
-	if !confProjectPath {
-		os.Mkdir(conf.MasterConf.ProjectPath, 0777)
-		os.Chmod(conf.MasterConf.ProjectPath, 0777)
 	}
 }

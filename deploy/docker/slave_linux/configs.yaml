@@ -13,15 +13,6 @@ master:
 # master HTTP 通讯地址
 masterHttp: "http://10.0.40.203:18888"
 
-# 可执行文件保存路径
-exeStoreHousePath: "/data/exeStoreHousePath_Linux/"
-
-# 可执行文件日志保存路径
-exeStoreHouseLogs: "/data/exeStoreHouseLogs/"
-
-# 项目的可执行文件保存路径
-projectExeStoreHousePath: "/data/projectExeStoreHousePath_Linux/"
-
 # 数据持久化保存路径
 dbPath:
   data: "/data/slave_linux_db/data.db"

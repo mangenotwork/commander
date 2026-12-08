@@ -19,7 +19,6 @@
 
                 <div class="btn-group" role="group" aria-label="...">
                     <button type="button" class="btn btn-default" data-toggle="modal" @click="CreateProjectDocker()">新建Docker容器项目</button>
-                    <a type="button" class="btn btn-default" href="/executable" target="_blank">在物理机上部署可执行文件</a>
 
                 </div>
 
@@ -66,48 +65,6 @@
                 </div>
                 <hr>
 
-<!--                <h2>可执行文件项目</h2>-->
-<!--                <button type="button" class="btn btn-default" @click="RefreshExecutable()" >刷新数据</button>-->
-<!--                <div class="table-responsive">-->
-<!--                    <table class="table table-hover" style="word-break:break-all; word-wrap:break-all;">-->
-<!--                        <thead>-->
-<!--                        <tr>-->
-<!--                            <th style="width: 10%;">项目名称</th>-->
-<!--                            <th style="width: 10%;">项目备注</th>-->
-<!--                            <th style="width: 10%;">创建时间</th>-->
-<!--                            <th style="width: 10%;">项目占用端口</th>-->
-<!--                            <th style="width: 10%;">执行命令</th>-->
-<!--                            <th style="width: 10%;">环境变量</th>-->
-<!--                            <th style="width: 10%;">可执行文件项目的目录</th>-->
-<!--                            <th style="width: 10%;">可执行文件项目的压缩文件</th>-->
-<!--                            <th style="width: 10%;">部署平台</th>-->
-<!--                            <th style="width: 10%;">副本数量</th>-->
-<!--                            <th style="width: 10%;">狀態</th>-->
-<!--                            <th style="">操作</th>-->
-<!--                        </tr>-->
-<!--                        </thead>-->
-<!--                        <tbody>-->
-<!--                        <tr v-for="item in project_executable_list">-->
-<!--                            <td>{{item.executable_name}}</td>-->
-<!--                            <td>{{item.executable_note}}</td>-->
-<!--                            <td>{{item.create_time}}</td>-->
-<!--                            <td>{{item.executable_port}}</td>-->
-<!--                            <td>{{item.executable_cmd}}</td>-->
-<!--                            <td>{{item.executable_env}}</td>-->
-<!--                            <td>{{item.executable_dir}}</td>-->
-<!--                            <td>{{item.executable_zip}}</td>-->
-<!--                            <td>{{item.executable_sys}}</td>-->
-<!--                            <td>{{item.executable_duplicate}}</td>-->
-<!--                            <td>-</td>-->
-<!--                            <td>-->
-<!--                                <button type="button" class="btn btn-default btn-sm" @click="ProjectExecutableRun(item)">部署并运行</button>-->
-<!--                                <button type="button" class="btn btn-default btn-sm" @click="ExecutableTaskList(item)">查看任务列表</button>-->
-<!--                            </td>-->
-<!--                        </tr>-->
-<!--                        </tbody>-->
-<!--                    </table>-->
-<!--                </div>-->
-<!--                <hr>-->
             </div>
         </div>
     </div>
@@ -308,7 +265,6 @@
             url: new Url(),
             size: 0,
             project_docker_list: [],
-            project_executable_list: [],
             now_project: "",
         },
         methods: {
@@ -424,41 +380,10 @@
                 });
             },
 
-            ProjectExecutableRun: function (item) {
-                const t = this;
-                AjaxRequestText(t.url.ProjectExecutableRun(item.executable_name), {}, "GET", function(d){
-                    console.log(d);
-                    // var jsonObj = JSON.parse(d);
-                    // t.project_docker_list = jsonObj.body.data;
-                    // console.log(t.project_docker_list);
-                });
-            },
-
             ContainerList: function (item) {
                 const t = this;
                 var tempwindow=window.open('_blank');
                 tempwindow.location="/project/container/"+item.docker_name;
-            },
-
-            ExecutableTaskList: function (item) {
-                const t = this;
-                var tempwindow=window.open('_blank');
-                tempwindow.location="/project/executable/"+item.executable_name;
-            },
-
-            ProjectExecutableList: function () {
-                const t = this;
-                AjaxRequestText(t.url.ProjectExecutableList(), {}, "GET", function(d){
-                    //console.log(d);
-                    var jsonObj = JSON.parse(d);
-                    t.project_executable_list = jsonObj.body.data;
-                    console.log(t.project_executable_list);
-                });
-            },
-
-            RefreshExecutable: function () {
-                const t = this;
-                t.ProjectExecutableList();
             },
 
             RefreshDocker: function () {
@@ -497,7 +422,6 @@
         },
         created:function(){
             console.log("created");
-            //this.ProjectExecutableList();
             this.ProjectDockerList();
             WSConnectNotice();
         },

@@ -15,12 +15,6 @@ udpServer:
 tcpServer:
   prod: 17777
 
-# 可执行文件保存路径
-exeStoreHousePath: "/data/exeStoreHouse"
-
-# 项目的可执行文件保存路径
-projectPath: "/data/projectPath"
-
 # JWT secret & expire（生产环境请修改 secret）
 jwt:
   secret: "commander-docker-secret-change-me"

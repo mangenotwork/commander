@@ -23,22 +23,18 @@ func PGIndex(c *gin.Context) {
 	_, slaveKey := new(dao.DaoSlave).GetALL()
 	slaveOnline := protocol.AllUdpClient.GetAllKey()
 	// project数量
-	_, executableNum := new(dao.DaoProjectExecutable).GetALL()
 	_, dockerNum := new(dao.DaoProjectDocker).GetALL()
 	// 警报数量
 	_, alarm := new(dao.DaoMonitorRule).GetAlarmALL()
 	// 网关数量
 	_, gateway := new(dao.DaoGateway).GetALL()
-	// 可执行文件数量
-	_, executable := new(dao.DaoExecutable).GetALL()
 	c.HTML(http.StatusOK, "index.html", gin.H{
-		"pgid":       utils.IDMd5(),
-		"nav":        "home",
-		"slave":      fmt.Sprintf("%d/%d", len(slaveOnline), len(slaveKey)),
-		"project":    len(executableNum) + len(dockerNum),
-		"alarm":      len(alarm),
-		"gateway":    len(gateway),
-		"executable": len(executable),
+		"pgid":    utils.IDMd5(),
+		"nav":     "home",
+		"slave":   fmt.Sprintf("%d/%d", len(slaveOnline), len(slaveKey)),
+		"project": len(dockerNum),
+		"alarm":   len(alarm),
+		"gateway": len(gateway),
 	})
 }
 
@@ -290,19 +286,6 @@ func PGContainerLog(c *gin.Context) {
 	})
 }
 
-func PGExecutableLog(c *gin.Context) {
-	slave := c.Query("slave")
-	TaskId := c.Query("task_id")
-	logger.Infof("slave = ", slave)
-	logger.Infof("TaskId = ", TaskId)
-	c.HTML(http.StatusOK, "executable_log.html", gin.H{
-		"pgid":    PageId,
-		"slave":   slave,
-		"task_id": TaskId,
-		"nav":     "executable",
-	})
-}
-
 func PGCache(c *gin.Context) {
 	c.HTML(http.StatusOK, "cache.html", gin.H{
 		"pgid": PageId,
@@ -437,13 +420,6 @@ func PGSlavePort(c *gin.Context) {
 	})
 }
 
-func PGExecutableManage(c *gin.Context) {
-	c.HTML(http.StatusOK, "executable.html", gin.H{
-		"pgid": PageId,
-		"nav":  "executable",
-	})
-}
-
 func PGProjectManage(c *gin.Context) {
 	c.HTML(http.StatusOK, "project.html", gin.H{
 		"pgid": PageId,
@@ -455,16 +431,6 @@ func PGProjectContainer(c *gin.Context) {
 	project := c.Param("project")
 	logger.Infof("project = ", project)
 	c.HTML(http.StatusOK, "project_container.html", gin.H{
-		"pgid":    PageId,
-		"project": project,
-		"nav":     "project",
-	})
-}
-
-func PGProjectExecutable(c *gin.Context) {
-	project := c.Param("project")
-	logger.Infof("project = ", project)
-	c.HTML(http.StatusOK, "project_executable.html", gin.H{
 		"pgid":    PageId,
 		"project": project,
 		"nav":     "project",
@@ -498,19 +464,6 @@ func MonitorSlave(c *gin.Context) {
 		"pgid":  PageId,
 		"slave": slave,
 		"nav":   "slave",
-	})
-}
-
-// PGExecutableDir 查看可执行文件的目录结构
-func PGExecutableDir(c *gin.Context) {
-	name := c.Query("name")
-	executable, _ := new(dao.DaoExecutable).Get([]byte(name))
-	c.HTML(http.StatusOK, "executable_dir.html", gin.H{
-		"pgid":           PageId,
-		"executableName": name,
-		"nav":            "executable",
-		"cmd":            executable.Cmd,
-		"env":            strings.Join(executable.Env, ";"),
 	})
 }
 

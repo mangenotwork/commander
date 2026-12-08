@@ -5,10 +5,10 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/boltdb/bolt"
 	"github.com/mangenotwork/commander/common/entity"
 	"github.com/mangenotwork/commander/common/logger"
 	"github.com/mangenotwork/commander/common/utils"
-	"github.com/boltdb/bolt"
 )
 
 // TABLE_Operate 表名 operate：操作/安全审计记录，key 为“时间 + 随机串”
@@ -28,19 +28,8 @@ var OperateUrlMap map[string]string = map[string]string{
 	"/api/docker/restart":                  "容器重启  docker restart	操作",
 	"/api/docker/pause":                    "容器暂停  docker pause	操作",
 	"/api/docker/state":                    "实时监控容器性能 操作",
-	"/api/executable/upload":               "上传可执行文件 操作",
-	"/api/executable/download":             "下载可执行文件 操作",
-	"/api/executable/delete":               "删除可执行文件 操作",
-	"/api/executable/deploy":               "部署可执行文件操作",
-	"/api/executable/task/delete":          "刪除已經執行的可执行文件任務  如果正在執行無法刪除 操作",
-	"/api/executable/task/run":             "启动可执行文件任务操作",
-	"/api/executable/task/kill":            "停止已經執行的可執行文件	操作",
-	"/api/executable/task/restart":         "重啓已經執行的可执行文件進程 操作",
 	"/api/monitor/rule/create":             "新增监控标准 操作",
 	"/api/monitor/alarm/del":               "报警删除 操作",
-	"/api/project/executable/create":       "新建 executable项目操作",
-	"/api/project/executable/run":          " 部署executable项目操作",
-	"/api/project/executable/download":     "下载executable项目操作",
 	"/api/project/docker/create":           "新建docker容器项目	操作",
 	"/api/project/docker/update":           "更新并重启容器项目操作",
 	"/api/project/docker/update/image":     "更新项目的镜像，并重启操作",
