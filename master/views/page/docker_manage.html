@@ -30,12 +30,10 @@
                 <div class="row">
                     <div class="form-group">
                         <div class="col-sm-4">
-                            <select id="switch_slave" class="form-control" style="font-size: 18px;">
+                            <select id="switch_slave" v-model="switch_slave" class="form-control" style="font-size: 18px;" @change="Switch()">
                                 <option v-for="item in slave_list" :value="item.slave">{{item.online}}</option>
                             </select>
-                        </div>
-                        <div class="col-sm-4">
-                            <button type="button" class="btn btn-default" @click="Switch()">切换</button>
+                            <p class="help-block" style="margin-top: 6px;">选择主机后自动切换</p>
                         </div>
                     </div>
                 </div>
@@ -240,6 +238,7 @@
             url: new Url(),
             slave_list: {},
             slave_ip: "{[.Slave]}",
+            switch_slave: "{[.Slave]}",
             docker_info: {},
             images: {},
             container: {},
@@ -299,7 +298,10 @@
             },
 
             Switch:function (){
-                var newSlave = $('#switch_slave').val();
+                var newSlave = this.switch_slave;
+                if (!newSlave) {
+                    return;
+                }
                 console.log(newSlave);
                 window.location.href="/docker/"+newSlave;
             },
