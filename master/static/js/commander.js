@@ -353,6 +353,9 @@ function QueryParam(name, def) {
         MonitorRuleModify(){
             return "/api/monitor/rule/modify";
         }
+        MonitorRuleDelete(slave){
+            return "/api/monitor/rule/delete?slave="+encodeURIComponent(slave);
+        }
         MonitorAlarmList(pg){
             return "/api/monitor/alarm/list?pg="+pg;
         }
@@ -364,6 +367,9 @@ function QueryParam(name, def) {
         }
         InstallDocker(slave) {
             return "/api/deployed/install/docker?slave="+slave;
+        }
+        DeployedCheck(slave) {
+            return "/api/deployed/check?slave="+slave;
         }
         RemoveDocker(slave) {
             return "/api/deployed/remove/docker?slave="+slave;

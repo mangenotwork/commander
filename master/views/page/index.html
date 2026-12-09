@@ -101,6 +101,7 @@
                             <span class="label label-danger" v-else>{{item.online}}</span>
                          <span class="label label-default">{{item.sys_type}}</span>
                          <span class="label label-default">slave版本: {{item.slave_version}}</span>
+                         <span class="label label-warning" v-if="item.has_docker == 'false'">未安装 Docker</span>
 
                     <div class="row" style="margin-left: 2px;margin-top: 8px;margin-bottom: 8px;">
                         <div class="btn-group" role="group" aria-label="...">
@@ -129,7 +130,8 @@
                                aria-label="Left Align" data-toggle="tooltip" data-placement="top" title="软件部署">
                                 <span class="glyphicon glyphicon-save"></span></a>
 
-                            <a class="btn btn-default" :href="'/docker/'+item.ip" role="button" target="_blank">Docker</a>
+                            <a v-if="item.has_docker != 'false'" class="btn btn-default" :href="'/docker/'+item.ip" role="button" target="_blank">Docker</a>
+                            <span v-else class="btn btn-default disabled" title="当前服务器未安装 Docker">Docker</span>
 
                             <a class="btn btn-default" :href="'/nginx/'+item.ip" role="button" target="_blank">Nginx</a>
 

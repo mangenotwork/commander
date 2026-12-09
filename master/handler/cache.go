@@ -82,7 +82,7 @@ func OperateDelete(c *gin.Context) {
 			APIOutPut(c, 1, 0, "", err.Error())
 			return
 		}
-		auditEvent(ip, "", entity.AuditTypeSecurity, entity.AuditAuditDelete, entity.AuditResultSuccess, key)
+		auditEvent(ip, CurrentOperator(c), entity.AuditTypeSecurity, entity.AuditAuditDelete, entity.AuditResultSuccess, key)
 		APIOutPut(c, 0, 1, "", "ok")
 		return
 	}
@@ -95,7 +95,7 @@ func OperateDelete(c *gin.Context) {
 		APIOutPut(c, 1, 0, "", err.Error())
 		return
 	}
-	auditEvent(ip, "", entity.AuditTypeSecurity, entity.AuditAuditDelete, entity.AuditResultSuccess,
+	auditEvent(ip, CurrentOperator(c), entity.AuditTypeSecurity, entity.AuditAuditDelete, entity.AuditResultSuccess,
 		fmt.Sprintf("%s（%d 条）", date, n))
 	APIOutPut(c, 0, n, "", "ok")
 	return
@@ -107,14 +107,18 @@ func OperateExport(c *gin.Context) {
 	begin := strings.TrimSpace(c.Query("begin"))
 	end := strings.TrimSpace(c.Query("end"))
 	data := new(dao.DaoOperate).Export(typ, begin, end)
-	auditEvent(ClientIP(c), "", entity.AuditTypeSecurity, entity.AuditAuditExport,
+	auditEvent(ClientIP(c), CurrentOperator(c), entity.AuditTypeSecurity, entity.AuditAuditExport,
 		entity.AuditResultSuccess, fmt.Sprintf("%d 条", len(data)))
 
 	buf := &bytes.Buffer{}
 	w := csv.NewWriter(buf)
 	_ = w.Write([]string{"事件时间", "类型", "账号", "客户端IP", "结果", "描述", "补充信息"})
 	for _, v := range data {
-		_ = w.Write([]string{v.Date, v.Type, v.Account, v.ClientIp, v.Result, v.Note, v.Detail})
+		account := v.Account
+		if strings.TrimSpace(account) == "" {
+			account = "未记录"
+		}
+		_ = w.Write([]string{v.Date, v.Type, account, v.ClientIp, v.Result, v.Note, v.Detail})
 	}
 	w.Flush()
 

@@ -17,6 +17,16 @@
 
                 <h4><b>当前主机: {{slave_ip}} {{msg}}</b></h4>
 
+                {[if .DockerMissing]}
+                <div class="alert alert-warning">
+                    <h4><b>当前服务器未安装 Docker</b></h4>
+                    <p>该主机没有检测到正在运行的 Docker，无法进行镜像、容器等管理操作。</p>
+                    <p>请先在「软件部署」页面安装 Docker；如果已安装，请确认 Docker 服务已经启动。安装完成后刷新本页面。</p>
+                    <a class="btn btn-default" href="/deployed/{[.Slave]}">去安装 Docker</a>
+                </div>
+                {[end]}
+
+                {[if not .DockerMissing]}
                 <div class="btn-group" role="group" aria-label="...">
                     <button type="button" class="btn btn-default" data-toggle="modal" data-target="#DockerRunModal">部署容器</button>
                     <button type="button" class="btn btn-default" data-toggle="modal" data-target="#DockerPullModal">拉取镜像</button>
@@ -24,6 +34,7 @@
                     <a type="button" class="btn btn-default" href="#Docker_Container">容器列表</a>
                     <a type="button" class="btn btn-default" href="#Docker_Images">镜像列表</a>
                 </div>
+                {[end]}
 
                 <hr>
                 <h4><b>切换主机</b></h4>
@@ -40,6 +51,7 @@
                 <br>
                 <hr>
 
+                {[if not .DockerMissing]}
                 {[template "_docker_info.html"]}
                 <br>
                 <br>
@@ -49,6 +61,7 @@
                 {[template "_docker_images.html"]}
                 <br>
                 <br>
+                {[end]}
 
             </div>
         </div>
@@ -244,6 +257,7 @@
             container: {},
             container_ids:[],
             msg: "{[.Msg]}",
+            docker_missing: "{[.DockerMissing]}",
             now_container: {},
             now_image:{},
             container_top:{},
@@ -554,13 +568,20 @@
         },
         created:function(){
             console.log("created");
+            this.GetSlaveList();
+            WSConnectNotice();
+            // 未安装 Docker 时不再调用 Docker 相关接口，避免请求超时和无效刷新
+            if (this.docker_missing === "true") {
+                return;
+            }
             this.GetDockerInfo();
             this.GetImages();
             this.GetContainer();
-            this.GetSlaveList();
-            WSConnectNotice();
         },
         mounted:function(){
+            if (this.docker_missing === "true") {
+                return;
+            }
             this.timer = setInterval(() => {
                 console.log("update GetSlveInfo");
                 this.GetDockerStates();

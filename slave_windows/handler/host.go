@@ -54,6 +54,16 @@ func hostInfo() *entity.HostInfo {
 	info.Disk = diskInfo
 	info.DiskTotal = fmt.Sprintf("%dMB", diskTotal)
 	log.Println("磁盘信息, //磁盘总大小 MB = ", info.Disk, info.DiskTotal)
+	// Docker 是否安装并运行
+	dockerOK, dockerVersion := win.WindowsHaveDocker()
+	if dockerOK {
+		info.HasDocker = "true"
+		info.DockerVersion = dockerVersion
+	} else {
+		info.HasDocker = "false"
+		info.DockerVersion = ""
+	}
+	log.Println("Docker 状态 = ", info.HasDocker, info.DockerVersion)
 	return info
 }
 

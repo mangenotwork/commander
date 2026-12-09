@@ -153,6 +153,33 @@ func WindowsGetProcMemInfo() *entity.ProcMemInfo {
 	}
 }
 
+// WindowsHaveDocker 检查本机是否安装并运行 Docker。
+// 返回 true 时第二个返回值为 Docker Server 版本。
+func WindowsHaveDocker() (bool, string) {
+	dockerExe, err := exec.LookPath("docker")
+	if err != nil {
+		// 服务/计划任务环境可能没有继承用户 PATH，补充检查 Docker Desktop 常见安装位置
+		candidates := []string{
+			`C:\Program Files\Docker\Docker\resources\bin\docker.exe`,
+			`C:\Program Files\Docker\docker.exe`,
+		}
+		for _, p := range candidates {
+			if _, statErr := os.Stat(p); statErr == nil {
+				dockerExe = p
+				break
+			}
+		}
+	}
+	if dockerExe == "" {
+		return false, ""
+	}
+	out := strings.TrimSpace(cmd.WindowsSendCommand([]string{dockerExe, "version", "--format", "{{.Server.Version}}"}))
+	if out == "" || strings.Contains(out, "<no value>") || strings.Contains(strings.ToLower(out), "error") || strings.Contains(out, "{{") {
+		return false, ""
+	}
+	return true, out
+}
+
 // GetBaseBoardID 获取主板/整机序列号：
 // 优先 wmic；Windows 11 等已移除 wmic 的环境回退到注册表 BIOS 信息。
 func GetBaseBoardID() string {

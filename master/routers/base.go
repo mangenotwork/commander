@@ -41,11 +41,16 @@ func Routers() *gin.Engine {
 // HttpMiddleware http中间件
 func HttpMiddleware() gin.HandlerFunc {
 	return func(ctx *gin.Context) {
-		go func() {
-			// 获取客户端ip
+		// 等后续中间件（AuthPG）和业务处理完成后再记录，才能拿到当前操作员；
+		// 使用 defer 保证即使 handler panic 也能记录请求。
+		defer func() {
 			ip := GetIP(ctx.Request)
-			logger.Info("[HTTP]", ip, " | ", ctx.Request.URL.Path)
-			_ = new(dao.DaoOperate).Set(ip, ctx.Request.URL.Path)
+			path := ctx.Request.URL.Path
+			account := handler.CurrentOperator(ctx)
+			logger.Info("[HTTP]", ip, " | ", path)
+			go func(ip, path, account string) {
+				_ = new(dao.DaoOperate).SetWithAccount(ip, account, path)
+			}(ip, path, account)
 		}()
 		ctx.Next()
 	}
@@ -108,6 +113,8 @@ func AuthPG() gin.HandlerFunc {
 				password := j.GetString("password")
 				user, uErr := new(dao.DaoUser).Get()
 				if uErr == nil && user != nil && account == user.Account && password == user.Password {
+					// 保存当前操作员，供审计中间件写入操作记录
+					handler.SetOperator(c, user.Account)
 					path := c.Request.URL.Path
 					if path != "/password" && path != "/clear" && handler.PasswordExpired(user) {
 						c.Redirect(http.StatusFound, "/password")

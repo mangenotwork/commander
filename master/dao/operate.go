@@ -29,6 +29,8 @@ var OperateUrlMap map[string]string = map[string]string{
 	"/api/docker/pause":                    "容器暂停  docker pause	操作",
 	"/api/docker/state":                    "实时监控容器性能 操作",
 	"/api/monitor/rule/create":             "新增监控标准 操作",
+	"/api/monitor/rule/modify":             "修改监控标准 操作",
+	"/api/monitor/rule/delete":             "删除监控标准 操作",
 	"/api/monitor/alarm/del":               "报警删除 操作",
 	"/api/project/docker/create":           "新建docker容器项目	操作",
 	"/api/project/docker/update":           "更新并重启容器项目操作",
@@ -49,11 +51,21 @@ type DaoOperate struct{}
 
 // Set 兼容旧调用：按请求 URL 记录业务操作（只记录 OperateUrlMap 中登记过的接口）
 func (dao *DaoOperate) Set(clientIp, url string) error {
+	return dao.SetWithAccount(clientIp, "", url)
+}
+
+// SetWithAccount 记录业务操作，并写入操作员账号
+func (dao *DaoOperate) SetWithAccount(clientIp, account, url string) error {
 	note, ok := OperateUrlMap[url]
 	if !ok {
 		return nil
 	}
-	return dao.SetEvent(clientIp, "", entity.AuditTypeOperate, note, entity.AuditResultSuccess, "")
+	account = strings.TrimSpace(account)
+	if account == "" {
+		// 未登录/会话失效时也保留可读的操作员标识，避免记录里出现空白
+		account = "未登录"
+	}
+	return dao.SetEvent(clientIp, account, entity.AuditTypeOperate, note, entity.AuditResultSuccess, "")
 }
 
 // SetEvent 写入一条审计记录

@@ -17,7 +17,7 @@
 
                 <h4><b>监控管理</b></h4>
                 <div class="btn-group" role="group" aria-label="...">
-                    <button type="button" class="btn btn-default" data-toggle="modal" data-target="#MonitorRuleCreateModal">创建监控规则</button>
+                    <button type="button" class="btn btn-default" @click="OpenCreateRule()">创建监控规则</button>
                     <button type="button" class="btn btn-default" data-toggle="modal" data-target="">设置邮件通知(TODO)</button>
                     <button type="button" class="btn btn-default" data-toggle="modal" data-target="">设置钉钉通知(TODO)</button>
                 </div>
@@ -29,19 +29,24 @@
                     <table class="table table-hover" style="word-break:break-all; word-wrap:break-all;">
                         <thead>
                         <tr>
-                            <th style="width: 20%">主机</th>
-                            <th >CPU使用率报警线(0~100|默认:60)</th>
-                            <th >内存使用率报警线(0~100|默认:60)</th>
-                            <th >磁盘使用率报警线(0~100|默认:60)</th>
-                            <th >允许最大网络TX(1*1024kb|默认:100)</th>
-                            <th >允许最大网络RX(1*1024kb|默认:100)</th>
-                            <th >允许最大网络连接数(默认:100)</th>
-                            <th >操作</th>
+                            <th style="width: 16%">主机</th>
+                            <th >CPU报警线(默认30)</th>
+                            <th >内存报警线(默认60)</th>
+                            <th >磁盘报警线(默认60)</th>
+                            <th >网络TX(×1024kb，默认10)</th>
+                            <th >网络RX(×1024kb，默认10)</th>
+                            <th >连接数(默认100)</th>
+                            <th >状态</th>
+                            <th style="width: 15%">操作</th>
                         </tr>
                         </thead>
                         <tbody>
-                        <tr v-for="item in monitor_list">
-                            <td>{{item.Slave}}</td>
+                        <tr v-for="item in rule_rows">
+                            <td>
+                                {{item.Slave}}
+                                <span v-if="item.Online == '在线'" class="label label-success" style="margin-left: 6px;">{{item.Online}}</span>
+                                <span v-else-if="item.Online" class="label label-danger" style="margin-left: 6px;">{{item.Online}}</span>
+                            </td>
                             <td>{{item.MaxCPU}}</td>
                             <td>{{item.MaxMem}}</td>
                             <td>{{item.MaxDisk}}</td>
@@ -49,7 +54,12 @@
                             <td>{{item.MaxRx}}</td>
                             <td>{{item.MaxConnectNum}}</td>
                             <td>
-                                <button type="button" class="btn btn-default btn-sm" @click="UpdateMonitorRule(item)">修改</button>
+                                <span v-if="item.Configured" class="label label-success">已设置</span>
+                                <span v-else class="label label-default">默认</span>
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-default btn-sm" @click="OpenEditRule(item)">编辑</button>
+                                <button v-if="item.Configured" type="button" class="btn btn-default btn-sm" @click="ResetRule(item)">恢复默认</button>
                             </td>
                         </tr>
                         </tbody>
@@ -101,51 +111,53 @@
                 <div class="modal-content" style="width: 900px;">
                     <div class="modal-header">
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                        <h4 class="modal-title" id="myModalLabel">创建监控规则</h4>
+                        <h4 class="modal-title" id="myModalLabel">{{ editing ? '编辑监控规则' : '创建监控规则' }}</h4>
                     </div>
                     <div class="modal-body">
-                        <form id="monitor_rule_create">
+                        <form id="monitor_rule_form">
                         <div class="input-group">
                             <span class="input-group-addon">指定主机</span>
-                            <select id="slave" name="slave" class="form-control" style="font-size: 18px;">
+                            <select v-if="!editing" id="rule_slave" v-model="form.slave" name="slave" class="form-control" style="font-size: 18px;">
                                 <option v-for="item in slave_list" :value="item.slave">{{item.online}}</option>
                             </select>
+                            <input v-else type="hidden" name="slave" :value="form.slave">
+                        </div>
+                        <p v-if="editing" class="help-block" style="margin-top: 8px;">当前主机：<b>{{form.slave}}</b></p>
+                        <br>
+                        <div class="input-group">
+                            <span class="input-group-addon">CPU使用率报警线(1~100)</span>
+                            <input type="number" min="1" max="100" id="max_cpu" name="max_cpu" v-model="form.max_cpu" class="form-control" placeholder="超过该值则报警，默认 30">
                         </div>
                         <br>
                         <div class="input-group">
-                            <span class="input-group-addon">CPU使用率报警线(0~100)</span>
-                            <input type="text" id="max_cpu" name="max_cpu" class="form-control" placeholder="" aria-describedby="basic-addon1">
+                            <span class="input-group-addon">内存使用率报警线(1~100)</span>
+                            <input type="number" min="1" max="100" id="max_mem" name="max_mem" v-model="form.max_mem" class="form-control" placeholder="超过该值则报警，默认 60">
                         </div>
                         <br>
                         <div class="input-group">
-                            <span class="input-group-addon">内存使用率报警线(0~100)</span>
-                            <input type="text" id="max_mem" name="max_mem" class="form-control" placeholder="" aria-describedby="basic-addon1">
+                            <span class="input-group-addon">磁盘使用率报警线(1~100)</span>
+                            <input type="number" min="1" max="100" id="max_disk" name="max_disk" v-model="form.max_disk" class="form-control" placeholder="超过该值则报警，默认 60">
                         </div>
                         <br>
                         <div class="input-group">
-                            <span class="input-group-addon">磁盘使用率报警线(0~100)</span>
-                            <input type="text" id="max_disk" name="max_disk" class="form-control" placeholder="" aria-describedby="basic-addon1">
+                            <span class="input-group-addon">允许最大网络TX(×1024kb)</span>
+                            <input type="number" min="1" id="max_tx" name="max_tx" v-model="form.max_tx" class="form-control" placeholder="超过该值则报警，默认 10">
                         </div>
                         <br>
                         <div class="input-group">
-                            <span class="input-group-addon">允许最大网络TX，超过则报警(1*1024kb)</span>
-                            <input type="text" id="max_tx" name="max_tx" class="form-control" placeholder="" aria-describedby="basic-addon1">
+                            <span class="input-group-addon">允许最大网络RX(×1024kb)</span>
+                            <input type="number" min="1" id="max_rx" name="max_rx" v-model="form.max_rx" class="form-control" placeholder="超过该值则报警，默认 10">
                         </div>
                         <br>
                         <div class="input-group">
-                            <span class="input-group-addon">允许最大网络RX，超过则报警(1*1024kb)</span>
-                            <input type="text" id="max_rx" name="max_rx" class="form-control" placeholder="" aria-describedby="basic-addon1">
-                        </div>
-                        <br>
-                        <div class="input-group">
-                            <span class="input-group-addon">允许最大网络连接数，超过则报警</span>
-                            <input type="text" id="max_connect_num" name="max_connect_num" class="form-control" placeholder="" aria-describedby="basic-addon1">
+                            <span class="input-group-addon">允许最大网络连接数</span>
+                            <input type="number" min="1" id="max_connect_num" name="max_connect_num" v-model="form.max_connect_num" class="form-control" placeholder="超过该值则报警，默认 100">
                         </div>
                         <br>
                         </form>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-default" @click="MonitorRuleCreate()">提交</button>
+                        <button type="button" class="btn btn-default" @click="SubmitRule()" :disabled="saving">{{ saving ? '保存中...' : '保存' }}</button>
                         <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
                     </div>
                 </div>
@@ -164,64 +176,164 @@
         data: {
             url: new Url(),
             pg: 0,
-            monitor_list:[],
-            slave_list: {},
-            alarm_list:[],
+            monitor_list: [],
+            slave_list: [],
+            alarm_list: [],
+            editing: false,
+            saving: false,
+            form: {
+                slave: "",
+                max_cpu: 30,
+                max_mem: 60,
+                max_disk: 60,
+                max_tx: 10,
+                max_rx: 10,
+                max_connect_num: 100,
+            },
         },
         methods: {
             GetList: function () {
                 const t = this;
                 AjaxRequestText(t.url.MonitorRuleList(), {}, "GET", function(d){
-                    //console.log(d);
                     var jsonObj = JSON.parse(d);
-                    t.monitor_list = jsonObj.body.data;
-                    console.log(t.gateway_list);
+                    t.monitor_list = jsonObj.body.data || [];
                 });
             },
             GetSlaveList:function (){
                 const t = this;
                 const data = {};
                 AjaxRequestText(t.url.SlaveSelect(), data, "GET", function(d){
-                    //console.log(d);
                     var jsonObj = JSON.parse(d);
-                    t.slave_list = jsonObj.body.data;
+                    t.slave_list = jsonObj.body.data || [];
                 });
             },
-            MonitorRuleCreate:function () {
+            makeRow: function (slave, online, rule) {
+                return {
+                    Slave: slave,
+                    Online: online || "",
+                    Configured: !!rule,
+                    MaxCPU: rule ? rule.MaxCPU : 30,
+                    MaxMem: rule ? rule.MaxMem : 60,
+                    MaxDisk: rule ? rule.MaxDisk : 60,
+                    MaxTx: rule ? rule.MaxTx : 10,
+                    MaxRx: rule ? rule.MaxRx : 10,
+                    MaxConnectNum: rule ? rule.MaxConnectNum : 100,
+                };
+            },
+            emptyForm: function (slave) {
+                return {
+                    slave: slave || "",
+                    max_cpu: 30,
+                    max_mem: 60,
+                    max_disk: 60,
+                    max_tx: 10,
+                    max_rx: 10,
+                    max_connect_num: 100,
+                };
+            },
+            OpenCreateRule: function () {
                 const t = this;
-                var fromData = new FormData($("#monitor_rule_create")[0]);
-                console.log(fromData);
+                t.editing = false;
+                t.saving = false;
+                var firstSlave = (t.slave_list && t.slave_list.length > 0) ? t.slave_list[0].slave : "";
+                t.form = t.emptyForm(firstSlave);
+                $("#MonitorRuleCreateModal").modal('show');
+            },
+            OpenEditRule: function (item) {
+                const t = this;
+                t.editing = true;
+                t.saving = false;
+                t.form = {
+                    slave: item.Slave,
+                    max_cpu: item.MaxCPU,
+                    max_mem: item.MaxMem,
+                    max_disk: item.MaxDisk,
+                    max_tx: item.MaxTx,
+                    max_rx: item.MaxRx,
+                    max_connect_num: item.MaxConnectNum,
+                };
+                $("#MonitorRuleCreateModal").modal('show');
+            },
+            SubmitRule: function () {
+                const t = this;
+                var f = t.form;
+                var isInt = function (v, min, max) {
+                    var n = Number(v);
+                    return v !== "" && isFinite(n) && Math.floor(n) === n && n >= min && (max === null || n <= max);
+                };
+                if (!f.slave) {
+                    Alert("请选择主机", "warning");
+                    return;
+                }
+                if (!isInt(f.max_cpu, 1, 100)) {
+                    Alert("CPU 报警线需为 1~100 的整数", "warning");
+                    return;
+                }
+                if (!isInt(f.max_mem, 1, 100)) {
+                    Alert("内存报警线需为 1~100 的整数", "warning");
+                    return;
+                }
+                if (!isInt(f.max_disk, 1, 100)) {
+                    Alert("磁盘报警线需为 1~100 的整数", "warning");
+                    return;
+                }
+                if (!isInt(f.max_tx, 1, null)) {
+                    Alert("网络 TX 报警线需为正整数", "warning");
+                    return;
+                }
+                if (!isInt(f.max_rx, 1, null)) {
+                    Alert("网络 RX 报警线需为正整数", "warning");
+                    return;
+                }
+                if (!isInt(f.max_connect_num, 1, null)) {
+                    Alert("连接数报警线需为正整数", "warning");
+                    return;
+                }
+                var formEl = document.getElementById("monitor_rule_form");
+                var formData = new FormData(formEl);
+                t.saving = true;
                 $.ajax({
-                    type:'post',
-                    async: false,
-                    url: t.url.MonitorRuleCreate(),
-                    data:fromData,
-                    processData:false,
-                    contentType:false,
-                    success:function(data){
-                        console.log(data);
-                        $('#MonitorRuleCreateModal').modal('hide');
+                    type: "post",
+                    url: t.editing ? t.url.MonitorRuleModify() : t.url.MonitorRuleCreate(),
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function (data) {
+                        t.saving = false;
+                        var jsonObj = null;
+                        try { jsonObj = JSON.parse(data); } catch (e) {}
+                        if (jsonObj && jsonObj.code !== 0) {
+                            Alert(jsonObj.msg || "保存失败", "danger");
+                            return;
+                        }
+                        $("#MonitorRuleCreateModal").modal('hide');
                         t.GetList();
+                        Alert(t.editing ? "监控规则已更新" : "监控规则已创建", "success");
                     },
-                    error:function(){
-                        console.log("注册失败");
+                    error: function () {
+                        t.saving = false;
+                        Alert("保存失败，请稍后重试", "danger");
                     }
+                });
+            },
+            ResetRule: function (item) {
+                const t = this;
+                if (!confirm("确定恢复主机 " + item.Slave + " 的默认报警阈值吗？")) {
+                    return;
+                }
+                AjaxRequestText(t.url.MonitorRuleDelete(item.Slave), {}, "GET", function (d) {
+                    var jsonObj = JSON.parse(d);
+                    if (jsonObj.code !== 0) {
+                        Alert(jsonObj.msg || "恢复失败", "danger");
+                        return;
+                    }
+                    t.GetList();
+                    Alert("已恢复默认监控阈值", "success");
                 });
             },
             RefreshMonitorList() {
                 const t = this;
                 t.GetList();
-            },
-            UpdateMonitorRule(item) {
-                const t = this;
-                $("#slave").val(item.Slave);
-                $("#max_cpu").val(item.MaxCPU);
-                $("#max_mem").val(item.MaxMem);
-                $("#max_disk").val(item.MaxDisk);
-                $("#max_tx").val(item.MaxTx);
-                $("#max_rx").val(item.MaxRx);
-                $("#max_connect_num").val(item.MaxConnectNum);
-                $("#MonitorRuleCreateModal").modal('show');
             },
             GetAlarmList() {
                 const t = this;
@@ -252,6 +364,29 @@
                 const t = this;
                 t.pg = t.pg+1;
                 t.GetAlarmList();
+            },
+        },
+        computed: {
+            rule_rows: function () {
+                var rules = {};
+                var list = this.monitor_list || [];
+                for (var i = 0; i < list.length; i++) {
+                    rules[list[i].Slave] = list[i];
+                }
+                var rows = [];
+                var seen = {};
+                var slaves = this.slave_list || [];
+                for (var j = 0; j < slaves.length; j++) {
+                    var s = slaves[j];
+                    seen[s.slave] = true;
+                    rows.push(this.makeRow(s.slave, s.online_value, rules[s.slave]));
+                }
+                for (var k in rules) {
+                    if (!seen[k]) {
+                        rows.push(this.makeRow(k, "", rules[k]));
+                    }
+                }
+                return rows;
             },
         },
         created:function(){

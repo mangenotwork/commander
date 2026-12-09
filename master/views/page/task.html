@@ -91,7 +91,7 @@
                         <tr v-for="item in operate_list">
                             <td>{{ item.Date }}</td>
                             <td><span class="label" :class="item.Type === 'security' ? 'label-warning' : 'label-soft'">{{ TypeName(item.Type) }}</span></td>
-                            <td>{{ item.Account }}</td>
+                            <td>{{ item.Account || '未记录' }}</td>
                             <td>{{ item.ClientIp }}</td>
                             <td>
                                 <span class="label" :class="item.Result === 'fail' ? 'label-danger' : 'label-success'">

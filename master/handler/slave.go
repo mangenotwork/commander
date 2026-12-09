@@ -42,7 +42,7 @@ func SlaveList(c *gin.Context) {
 				v.NowCPURate = utils.StringValue(int(p.CPU.UseRate))
 			}
 			performanceMEM := 0
-			if p.MEM != nil {
+			if p.MEM != nil && p.MEM.MemTotal > 0 {
 				performanceMEM = int(float64(p.MEM.MemUsed) / float64(p.MEM.MemTotal) * 100)
 			}
 			v.NowMEMRate = utils.StringValue(performanceMEM)

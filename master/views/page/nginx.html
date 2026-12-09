@@ -17,7 +17,15 @@
 
                 <h4><b>当前主机: {{slave_ip}} {{msg}}</b></h4>
 
-                <div class="btn-group" role="group" aria-label="...">
+                <div class="alert alert-warning" v-if="nginx_missing">
+                    <h4><b>未能获取 Nginx 信息</b></h4>
+                    <p>当前服务器可能未安装 Nginx、Nginx 服务未运行，或 slave 已经离线。</p>
+                    <p>请先在「软件部署」页面安装 Nginx 并确认服务已启动；如果已安装，可点击“重试”。</p>
+                    <a class="btn btn-default" :href="'/deployed/'+slave_ip">去安装 Nginx</a>
+                    <button type="button" class="btn btn-default" @click="RefreshNginxInfo()">重试</button>
+                </div>
+
+                <div class="btn-group" role="group" aria-label="..." v-if="!nginx_missing">
                     <button type="button" class="btn btn-default" @click="NginxStart()">启动</button>
                     <button type="button" class="btn btn-default"  @click="NginxReload()">重启</button>
                     <button type="button" class="btn btn-default"  @click="NginxQuit()">暂停</button>
@@ -41,6 +49,7 @@
                 <br>
                 <hr>
 
+                <div v-if="!nginx_missing">
                 <h4><b>Nginx Info</b></h4>
                 <button type="button" class="btn btn-default" @click="RefreshNginxInfo()" >刷新数据</button>
                 <br>
@@ -92,6 +101,7 @@
                                 type="button" class="btn btn-default btn-xs" @click="DecompressFile(item)">解压</button>
                     </div>
                 </div>
+                </div>
 
             </div>
         </div>
@@ -132,6 +142,7 @@
             msg: "{[.msg]}",
             slave_list: {},
             nginx_info: {},
+            nginx_missing: false,
             dir: {},
             now_path: "",
         },
@@ -140,9 +151,9 @@
             GetSlaveList:function (){
                 const t = this;
                 AjaxRequestText(t.url.SlaveSelect(), {}, "GET", function(d){
-                    //console.log(d);
-                    var jsonObj = JSON.parse(d);
-                    t.slave_list = jsonObj.body.data;
+                    var jsonObj = null;
+                    try { jsonObj = JSON.parse(d); } catch (e) {}
+                    t.slave_list = (jsonObj && jsonObj.body && jsonObj.body.data) ? jsonObj.body.data : [];
                 });
             },
 
@@ -155,81 +166,137 @@
                 window.location.href="/nginx/"+newSlave;
             },
 
-            GetNginxInfo: function () {
+            GetNginxInfo: function (callback) {
                 const t = this;
-                AjaxRequestTextNotAsync(t.url.GetNginxInfo(t.slave_ip), {}, "GET", function(d){
-                    //console.log(d);
-                    var jsonObj = JSON.parse(d);
-                    t.nginx_info = jsonObj.body.data;
+                AjaxRequestText(t.url.GetNginxInfo(t.slave_ip), {}, "GET", function(d){
+                    var info = null;
+                    try {
+                        var jsonObj = JSON.parse(d);
+                        if (jsonObj.code === 0 && jsonObj.body && jsonObj.body.data &&
+                            typeof jsonObj.body.data === "object") {
+                            info = jsonObj.body.data;
+                        }
+                    } catch (e) {}
+                    if (!info || !info.ConfPath) {
+                        t.nginx_info = {};
+                        t.dir = [];
+                        t.nginx_missing = true;
+                        $("#nginx_conf").text(info ? "未检测到 Nginx 配置（可能未安装或服务未启动）" : "未能获取 Nginx 信息");
+                        if (callback) {
+                            callback(false);
+                        }
+                        return;
+                    }
+                    t.nginx_info = info;
+                    t.nginx_missing = false;
+                    if (callback) {
+                        callback(true);
+                    }
                 });
             },
 
             RefreshNginxInfo: function () {
                 const t = this;
-                t.GetNginxInfo();
+                t.GetNginxInfo(function (ok) {
+                    if (ok) {
+                        t.GetNginxDir();
+                        t.CatNginxConf();
+                    }
+                });
             },
 
             GetNginxDir: function () {
                 const t = this;
-                var path = t.nginx_info.ConfPath;
-                var lst = path.split("/")
-                var newPath = lst.slice(0,-1).join("/")
-                console.log(newPath);
+                if (t.nginx_missing) {
+                    return;
+                }
+                var path = t.nginx_info.ConfPath || "";
+                if (!path) {
+                    t.dir = [];
+                    return;
+                }
+                var lst = path.split("/");
+                var newPath = lst.slice(0,-1).join("/");
                 t.now_path = newPath;
-                AjaxRequestTextNotAsync(t.url.GetSlavePath(t.slave_ip, newPath), {}, "GET", function(d){
-                    var jsonObj = JSON.parse(d);
-                    t.dir = jsonObj.body.data;
-                    console.log(t.dir);
+                if (!newPath) {
+                    t.dir = [];
+                    return;
+                }
+                AjaxRequestText(t.url.GetSlavePath(t.slave_ip, newPath), {}, "GET", function(d){
+                    var jsonObj = null;
+                    try { jsonObj = JSON.parse(d); } catch (e) {}
+                    if (!jsonObj || jsonObj.code !== 0 || !jsonObj.body) {
+                        t.dir = [];
+                        return;
+                    }
+                    var data = jsonObj.body.data;
+                    if (typeof data === "string") {
+                        try { data = JSON.parse(data); } catch (e) { data = []; }
+                    }
+                    t.dir = data || [];
                 });
             },
 
             CatNginxConf: function () {
                 const t = this;
+                if (t.nginx_missing || !t.nginx_info.ConfPath) {
+                    $("#nginx_conf").text("未检测到 Nginx 配置");
+                    return;
+                }
                 AjaxRequestText(t.url.CatSlaveFile(t.slave_ip, t.nginx_info.ConfPath), {}, "GET", function(d){
-                    var jsonObj = JSON.parse(d);
-                    console.log(jsonObj);
-                    var note = jsonObj.body.data;
-                    console.log(note);
-                    $("#nginx_conf").text(note);
+                    var jsonObj = null;
+                    try { jsonObj = JSON.parse(d); } catch (e) {}
+                    if (!jsonObj || jsonObj.code !== 0) {
+                        $("#nginx_conf").text(jsonObj ? (jsonObj.msg || "读取配置失败") : "读取配置失败");
+                        return;
+                    }
+                    var note = jsonObj.body ? jsonObj.body.data : "";
+                    $("#nginx_conf").text(note || "");
                 });
             },
 
             OpenNginxConf: function () {
                 const t = this;
+                if (t.nginx_missing || !t.nginx_info.ConfPath) {
+                    Alert("未检测到 Nginx 配置文件路径，无法编辑", "warning");
+                    return;
+                }
                 AjaxRequestText(t.url.CatSlaveFile(t.slave_ip, t.nginx_info.ConfPath), {}, "GET", function(d){
-                    var jsonObj = JSON.parse(d);
-                    console.log(jsonObj);
-                    var note = jsonObj.body.data;
-                    console.log(note);
+                    var jsonObj = null;
+                    try { jsonObj = JSON.parse(d); } catch (e) {}
+                    if (!jsonObj || jsonObj.code !== 0) {
+                        Alert(jsonObj ? (jsonObj.msg || "读取配置失败") : "读取配置失败", "danger");
+                        return;
+                    }
+                    var note = jsonObj.body ? jsonObj.body.data : "";
                     $("#file_path").text(t.nginx_info.ConfPath);
-                    $("#file_code").val(note);
+                    $("#file_code").val(note || "");
+                    $("#OpenFileModal").modal('show');
                 });
-
-                //console.log(path);
-                $("#OpenFileModal").modal('show');
             },
 
             OpenFileModal: function (item) {
                 const t = this;
                 var path = t.now_path + "/" + item.FileName;
                 AjaxRequestText(t.url.CatSlaveFile(t.slave_ip, path), {}, "GET", function(d){
-                    var jsonObj = JSON.parse(d);
-                    console.log(jsonObj);
-                    var note = jsonObj.body.data;
-                    console.log(note);
+                    var jsonObj = null;
+                    try { jsonObj = JSON.parse(d); } catch (e) {}
+                    if (!jsonObj || jsonObj.code !== 0) {
+                        Alert(jsonObj ? (jsonObj.msg || "读取文件失败") : "读取文件失败", "danger");
+                        return;
+                    }
+                    var note = jsonObj.body ? jsonObj.body.data : "";
                     $("#file_path").text(path);
-                    $("#file_code").val(note);
+                    $("#file_code").val(note || "");
+                    $("#OpenFileModal").modal('show');
                 });
-
-                //console.log(path);
-                $("#OpenFileModal").modal('show');
             },
 
             DownloadFile: function (item) {
                 const t = this;
                 var path = t.now_path + "/" + item.FileName;
                 var tempwindow=window.open('_blank');
-                tempwindow.location="/api/slave/download?path="+path+"&slave="+t.slave;
+                tempwindow.location="/api/slave/download?path="+path+"&slave="+t.slave_ip;
             },
 
             GoToDirBut: function (item) {
@@ -242,71 +309,82 @@
                 const t = this;
                 t.now_path = path;
                 AjaxRequestText(t.url.GetSlavePath(t.slave_ip, path), {}, "GET", function(d){
-                    var jsonObj = JSON.parse(d);
-                    t.dir = jsonObj.body.data;
-                    console.log(t.dir);
+                    var jsonObj = null;
+                    try { jsonObj = JSON.parse(d); } catch (e) {}
+                    if (!jsonObj || jsonObj.code !== 0 || !jsonObj.body) {
+                        t.dir = [];
+                        return;
+                    }
+                    var data = jsonObj.body.data;
+                    if (typeof data === "string") {
+                        try { data = JSON.parse(data); } catch (e) { data = []; }
+                    }
+                    t.dir = data || [];
                 });
             },
 
             RefreshNginxConfDir: function () {
                 const t = this;
+                if (t.nginx_missing) {
+                    return;
+                }
                 t.GetNginxDir();
             },
 
             DecompressFile: function (item) {
                 const t = this;
                 var path = t.now_path + "/" + item.FileName;
-                AjaxRequestText(t.url.SlaveDecompressFile(t.slave, path), {}, "GET", function(d){
-                    var jsonObj = JSON.parse(d);
-                    console.log(jsonObj);
+                AjaxRequestText(t.url.SlaveDecompressFile(t.slave_ip, path), {}, "GET", function(d){
+                    var jsonObj = null;
+                    try { jsonObj = JSON.parse(d); } catch (e) {}
+                    if (jsonObj && jsonObj.code !== 0) {
+                        Alert(jsonObj.msg || "解压失败", "danger");
+                        return;
+                    }
                     t.GetSlavePath(t.now_path);
                 });
                 $("#MkdirModal").modal('hide');
             },
 
-            NginxStart: function () {
+            DoNginxAction: function (url, successMsg) {
                 const t = this;
-                AjaxRequestTextNotAsync(t.url.NginxStart(t.slave_ip), {}, "GET", function(d){
-                    //console.log(d);
-                    var jsonObj = JSON.parse(d);
-                    t.nginx_info = jsonObj.body.data;
+                AjaxRequestText(url, {}, "GET", function(d){
+                    var jsonObj = null;
+                    try { jsonObj = JSON.parse(d); } catch (e) {}
+                    if (jsonObj && jsonObj.code !== 0) {
+                        Alert(jsonObj.msg || "操作失败", "danger");
+                        return;
+                    }
+                    Alert(successMsg, "success");
+                    setTimeout(function () {
+                        t.GetNginxInfo(function (ok) {
+                            if (ok) {
+                                t.GetNginxDir();
+                                t.CatNginxConf();
+                            }
+                        });
+                    }, 1500);
                 });
+            },
+
+            NginxStart: function () {
+                this.DoNginxAction(this.url.NginxStart(this.slave_ip), "已下发启动 Nginx 指令");
             },
 
             NginxReload: function () {
-                const t = this;
-                AjaxRequestTextNotAsync(t.url.NginxReload(t.slave_ip), {}, "GET", function(d){
-                    //console.log(d);
-                    var jsonObj = JSON.parse(d);
-                    t.nginx_info = jsonObj.body.data;
-                });
+                this.DoNginxAction(this.url.NginxReload(this.slave_ip), "已下发重启 Nginx 指令");
             },
 
             NginxQuit: function () {
-                const t = this;
-                AjaxRequestTextNotAsync(t.url.NginxQuit(t.slave_ip), {}, "GET", function(d){
-                    //console.log(d);
-                    var jsonObj = JSON.parse(d);
-                    t.nginx_info = jsonObj.body.data;
-                });
+                this.DoNginxAction(this.url.NginxQuit(this.slave_ip), "已下发暂停 Nginx 指令");
             },
 
             NginxStop: function () {
-                const t = this;
-                AjaxRequestTextNotAsync(t.url.NginxStop(t.slave_ip), {}, "GET", function(d){
-                    //console.log(d);
-                    var jsonObj = JSON.parse(d);
-                    t.nginx_info = jsonObj.body.data;
-                });
+                this.DoNginxAction(this.url.NginxStop(this.slave_ip), "已下发强制停止 Nginx 指令");
             },
 
             NginxCheckConf: function () {
-                const t = this;
-                AjaxRequestTextNotAsync(t.url.NginxCheckConf(t.slave_ip), {}, "GET", function(d){
-                    //console.log(d);
-                    var jsonObj = JSON.parse(d);
-                    t.nginx_info = jsonObj.body.data;
-                });
+                this.DoNginxAction(this.url.NginxCheckConf(this.slave_ip), "已下发检查 Nginx 配置指令");
             },
 
             ConfUpdate: function () {
@@ -323,14 +401,19 @@
                     dataJson,
                     "POST",
                     function(d){
-                        console.log(d);
-                        $("#confModal").modal('hide');
+                        var jsonObj = null;
+                        try { jsonObj = JSON.parse(d); } catch (e) {}
+                        if (jsonObj && jsonObj.code !== 0) {
+                            Alert(jsonObj.msg || "保存配置失败", "danger");
+                            return;
+                        }
+                        $("#OpenFileModal").modal('hide');
+                        Alert("Nginx 配置已下发保存", "success");
+                        if ($("#file_path").text() === t.nginx_info.ConfPath) {
+                            t.CatNginxConf();
+                        }
                     }
                 );
-
-                if ($("#file_path").text() === t.nginx_info.ConfPath) {
-                    t.CatNginxConf();
-                }
 
             },
 
@@ -338,11 +421,15 @@
 
         created:function(){
             console.log("created");
+            const t = this;
             WSConnectNotice();
             this.GetSlaveList();
-            this.GetNginxInfo();
-            this.GetNginxDir();
-            this.CatNginxConf();
+            this.GetNginxInfo(function (ok) {
+                if (ok) {
+                    t.GetNginxDir();
+                    t.CatNginxConf();
+                }
+            });
         },
 
         mounted:function(){

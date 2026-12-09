@@ -31,75 +31,44 @@
                 <hr>
 
                 <div class="row">
-                    {[range .EnvCheck.SoftwareCheck]}
-
-                        {[if eq .Software "docker"]}
-                            <div class="col-sm-4 col-md-3">
-                                <div class="thumbnail">
-                                    <img src="/static/docker.webp" alt="..." style="width: 100%;height: 210px;">
-                                    <div class="caption">
-                                        <h3>Docker EC</h3>
-                                        {[if eq .IsHave false]}
-                                            <span style="font-size: 9px;">只支持yum和apt的包管理工具安装</span>
-                                        {[else]}
-                                            <span style="font-size: 9px;">{[.Info]}</span>
-                                        {[end]}
-                                        <p>
-                                            {[if eq .IsHave false]}
-                                                <a href="#" class="btn btn-default" role="button" @click="InstallDocker()">开始安装</a>
-                                            {[else]}
-                                                <a href="#" class="btn btn-default" role="button" disabled="disabled">已安装</a>
-                                                <a href="#" class="btn btn-default" role="button" @click="RemoveDocker()">卸载</a>
-                                            {[end]}
-                                        </p>
-                                    </div>
-                                </div>
+                    <div class="col-sm-12" v-if="checking">
+                        <div class="alert alert-info">正在检测主机软件安装情况...</div>
+                    </div>
+                    <div class="col-sm-12" v-else-if="check_error">
+                        <div class="alert alert-warning">
+                            <b>无法检测软件安装状态：</b>{{check_error}}
+                            <button type="button" class="btn btn-default btn-sm" style="margin-left: 10px;" @click="GetEnvCheck()">重新检测</button>
+                        </div>
+                    </div>
+                    <template v-if="!checking && !check_error">
+                    <div class="col-sm-4 col-md-3" v-for="item in software_check" :key="item.Software">
+                        <div class="thumbnail">
+                            <img :src="softwareIcon(item.Software)" :alt="item.Software" style="width: 100%;height: 210px;">
+                            <div class="caption">
+                                <h3>{{softwareTitle(item.Software)}}</h3>
+                                <span class="label" :class="item.IsHave ? 'label-success' : 'label-default'">{{item.IsHave ? '已安装' : '未安装'}}</span>
+                                <br>
+                                <span style="font-size: 9px; word-break: break-all;">
+                                    {{item.Info || (item.IsHave ? '' : '只支持 yum 和 apt 的包管理工具安装')}}
+                                </span>
+                                <p>
+                                    <a v-if="!item.IsHave" href="#" class="btn btn-default" role="button" @click="Install(item)">开始安装</a>
+                                    <a v-if="item.IsHave" href="#" class="btn btn-default disabled" role="button">已安装</a>
+                                    <a v-if="item.IsHave" href="#" class="btn btn-default" role="button" @click="Remove(item)">卸载</a>
+                                </p>
                             </div>
-                        {[end]}
+                        </div>
+                    </div>
+                    <div class="col-sm-12" v-if="software_check.length === 0">
+                        <div class="alert alert-warning">未获取到软件检测结果，请点击“重新检测”。</div>
+                    </div>
+                    </template>
+                </div>
 
-                        {[if eq .Software "nginx"]}
-                            <div class="col-sm-4 col-md-3">
-                                <div class="thumbnail">
-                                    <img src="/static/nginx.webp" alt="..." style="width: 100%;height: 210px;">
-                                    <div class="caption">
-                                        <h3>Nginx</h3>
-                                        {[if eq .IsHave false]}
-                                            <span style="font-size: 9px;">只支持yum和apt的包管理工具安装</span>
-                                        {[else]}
-                                            <span style="font-size: 9px;">{[.Info]}</span>
-                                        {[end]}
-                                        <p>
-                                            {[if eq .IsHave false]}
-                                                <a href="#" class="btn btn-default" role="button" @click="InstallNginx()">开始安装</a>
-                                            {[else]}
-                                                <a href="#" class="btn btn-default" role="button" disabled="disabled">已安装</a>
-                                                <a href="#" class="btn btn-default" role="button" @click="RemoveNginx()">卸载</a>
-                                            {[end]}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        {[end]}
-
-
-                    {[end]}
-
-
-<!--                    <div class="col-sm-4 col-md-3">-->
-<!--                        <div class="thumbnail">-->
-<!--                            <img src="/static/def.svg" alt="..." style="width: 100%;height: 210px;">-->
-<!--                            <div class="caption">-->
-<!--                                <h3>Golang</h3>-->
-<!--                                <span style="font-size: 9px;">TODO...</span>-->
-<!--                                <p>-->
-<!--                                    <a href="#" class="btn btn-default" role="button" disabled="disabled">已安装</a>-->
-<!--                                    <a href="#" class="btn btn-default" role="button">卸载</a>-->
-<!--                                    <a href="#" class="btn btn-default" role="button">重新安装</a>-->
-<!--                                </p>-->
-<!--                            </div>-->
-<!--                        </div>-->
-<!--                    </div>-->
-
+                <div class="row">
+                    <div class="col-sm-12">
+                        <button type="button" class="btn btn-default" @click="GetEnvCheck()" :disabled="checking">{{ checking ? '检测中...' : '重新检测' }}</button>
+                    </div>
                 </div>
 
 
@@ -116,19 +85,22 @@
         el: '#app',
         data: {
             url: new Url(),
-            slave_list: {},
+            slave_list: [],
             slave_ip: "{[.Slave]}",
             switch_slave: "{[.Slave]}",
             msg: "{[.Msg]}",
+            software_check: [],
+            checking: true,
+            check_error: "",
         },
 
         methods: {
             GetSlaveList:function (){
                 const t = this;
                 AjaxRequestText(t.url.SlaveSelect(), {}, "GET", function(d){
-                    //console.log(d);
-                    var jsonObj = JSON.parse(d);
-                    t.slave_list = jsonObj.body.data;
+                    var jsonObj = null;
+                    try { jsonObj = JSON.parse(d); } catch (e) {}
+                    t.slave_list = (jsonObj && jsonObj.body && jsonObj.body.data) ? jsonObj.body.data : [];
                 });
             },
 
@@ -140,36 +112,82 @@
                 window.location.href="/deployed/"+newSlave;
             },
 
-            InstallDocker:function (){
+            softwareIcon: function (name) {
+                if (name === "docker") {
+                    return "/static/docker.webp";
+                }
+                if (name === "nginx") {
+                    return "/static/nginx.webp";
+                }
+                return "/static/def.svg";
+            },
+
+            softwareTitle: function (name) {
+                if (name === "docker") {
+                    return "Docker EC";
+                }
+                if (name === "nginx") {
+                    return "Nginx";
+                }
+                return name;
+            },
+
+            GetEnvCheck: function () {
                 const t = this;
-                AjaxRequestText(t.url.InstallDocker(t.slave_ip), {}, "GET", function(d){
-                    console.log(d);
-                    location.reload();
+                t.checking = true;
+                t.check_error = "";
+                AjaxRequestText(t.url.DeployedCheck(t.slave_ip), {}, "GET", function (d) {
+                    t.checking = false;
+                    var jsonObj = null;
+                    try { jsonObj = JSON.parse(d); } catch (e) {}
+                    if (!jsonObj || jsonObj.code !== 0) {
+                        t.software_check = [];
+                        t.check_error = jsonObj ? (jsonObj.msg || "检测失败") : "检测失败";
+                        return;
+                    }
+                    var data = (jsonObj.body && jsonObj.body.data) ? jsonObj.body.data : null;
+                    if (typeof data === "string") {
+                        try { data = JSON.parse(data); } catch (e) {}
+                    }
+                    if (!data || !data.SoftwareCheck) {
+                        t.software_check = [];
+                        t.check_error = "未获取到软件检测结果";
+                        return;
+                    }
+                    t.software_check = data.SoftwareCheck || [];
                 });
             },
 
-            RemoveDocker:function (){
+            DoDeployAction: function (url, actionName) {
                 const t = this;
-                AjaxRequestText(t.url.RemoveDocker(t.slave_ip), {}, "GET", function(d){
-                    console.log(d);
-                    location.reload();
+                AjaxRequestText(url, {}, "GET", function (d) {
+                    var jsonObj = null;
+                    try { jsonObj = JSON.parse(d); } catch (e) {}
+                    if (jsonObj && jsonObj.code !== 0) {
+                        Alert(jsonObj.msg || actionName + "失败", "danger");
+                        return;
+                    }
+                    Alert(jsonObj && jsonObj.msg ? jsonObj.msg : (actionName + "指令已下发"), "success");
                 });
             },
 
-            InstallNginx:function (){
-                const t = this;
-                AjaxRequestText(t.url.InstallNginx(t.slave_ip), {}, "GET", function(d){
-                    console.log(d);
-                    location.reload();
-                });
+            Install: function (item) {
+                if (item.Software === "docker") {
+                    this.DoDeployAction(this.url.InstallDocker(this.slave_ip), "安装 Docker");
+                } else if (item.Software === "nginx") {
+                    this.DoDeployAction(this.url.InstallNginx(this.slave_ip), "安装 Nginx");
+                }
             },
 
-            RemoveNginx:function (){
-                const t = this;
-                AjaxRequestText(t.url.RemoveNginx(t.slave_ip), {}, "GET", function(d){
-                    console.log(d);
-                    location.reload();
-                });
+            Remove: function (item) {
+                if (!confirm("确定卸载 " + this.softwareTitle(item.Software) + " 吗？")) {
+                    return;
+                }
+                if (item.Software === "docker") {
+                    this.DoDeployAction(this.url.RemoveDocker(this.slave_ip), "卸载 Docker");
+                } else if (item.Software === "nginx") {
+                    this.DoDeployAction(this.url.RemoveNginx(this.slave_ip), "卸载 Nginx");
+                }
             },
 
         },
@@ -177,6 +195,7 @@
         created:function(){
             console.log("created");
             this.GetSlaveList();
+            this.GetEnvCheck();
             WSConnectNotice();
         },
 

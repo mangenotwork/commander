@@ -2,9 +2,9 @@ package dao
 
 import (
 	"encoding/json"
+	"github.com/boltdb/bolt"
 	"github.com/mangenotwork/commander/common/entity"
 	"github.com/mangenotwork/commander/common/logger"
-	"github.com/boltdb/bolt"
 	"sort"
 )
 
@@ -24,6 +24,11 @@ func (dao *DaoMonitorRule) Get(key string) (*entity.MonitorRule, error) {
 		return nil, err
 	}
 	return data, nil
+}
+
+// Delete 删除指定主机的监控规则（恢复默认阈值）
+func (dao *DaoMonitorRule) Delete(key string) error {
+	return Delete(TABLE_MonitorRule, key)
 }
 
 func (dao *DaoMonitorRule) GetALL() ([]*entity.MonitorRule, []string) {

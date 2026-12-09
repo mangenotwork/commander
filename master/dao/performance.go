@@ -169,39 +169,63 @@ func (*DaoPerformance) GetPerformanceKeysSection(slave, minTime, maxTime string)
 	return keys, err
 }
 
-// GetNowPerformance 获取最近一条
+// GetNowPerformance 获取最近一条有效的性能数据。
+//
+// 注意：不能从 min 开始正向查找到第一条就返回，那是 24 小时内“最旧”的一条，
+// 页面会一直显示旧数据（历史脏数据 CPU/MEM 为空时就会一直显示 0）。
+// 这里改为从最新记录向前回溯，跳过没有 CPU/内存字段的脏记录。
 func (*DaoPerformance) GetNowPerformance(slave string) (*entity.SlavePerformance, error) {
 	data := &entity.SlavePerformance{}
 	db := OpenPerformanceDB()
+	nowTime := time.Now()
+	min := []byte(nowTime.AddDate(0, 0, -1).Format("2006-01-02 15:04:05"))
+	max := []byte(nowTime.Format("2006-01-02 15:04:05"))
 	var err error
 	err = db.View(func(tx *bolt.Tx) error {
-		// Assume our events bucket exists and has RFC3339 encoded time keys.
 		bkName := fmt.Sprintf(PerformanceBucketName, slave)
 		b := tx.Bucket([]byte(bkName))
-		//logger.Info("SetPerformance b = ", b)
 		if b == nil {
 			// 只读事务中不能创建 bucket，没有数据直接返回空结果
 			return nil
 		}
 		c := b.Cursor()
-		// Our time range spans the 90's decade.
-		nowTime := time.Now()
-		getTime := nowTime.AddDate(0, 0, -1)             //年，月，日   获取一个月前的时间
-		minTime := getTime.Format("2006-01-02 15:04:05") //获取的时间的格式
-		maxTime := nowTime.Format("2006-01-02 15:04:05") //获取的时间的格式
-		min := []byte(minTime)
-		max := []byte(maxTime)
-		for k, v := c.Seek(min); k != nil && bytes.Compare(k, max) <= 0; k, v = c.Next() {
-			pref := &entity.SlavePerformance{}
-			err := json.Unmarshal(v, &pref)
-			if err != nil {
-				logger.Error(err)
-				continue
+
+		// 定位到 <= max 的最后一条记录
+		k, v := c.Seek(max)
+		if k == nil {
+			k, v = c.Last()
+		} else if bytes.Compare(k, max) > 0 {
+			k, v = c.Prev()
+		}
+
+		// 从最新向前回溯最近的有效记录；限制扫描条数，避免全是脏数据时
+		// 每次页面请求都扫描完整个 24 小时的数据。
+		const maxScan = 1000
+		for i := 0; k != nil && i < maxScan; i++ {
+			if bytes.Compare(k, min) < 0 {
+				break
 			}
-			data = pref
-			return nil
+			pref := &entity.SlavePerformance{}
+			if err := json.Unmarshal(v, pref); err != nil {
+				logger.Error(err)
+			} else if performanceHasUsefulData(pref) {
+				data = pref
+				return nil
+			}
+			k, v = c.Prev()
 		}
 		return nil
 	})
 	return data, err
+}
+
+// performanceHasUsefulData 判断一条性能记录是否包含可用于页面展示的数据
+func performanceHasUsefulData(p *entity.SlavePerformance) bool {
+	if p == nil {
+		return false
+	}
+	if p.CPU != nil {
+		return true
+	}
+	return p.MEM != nil && p.MEM.MemTotal > 0
 }

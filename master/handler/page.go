@@ -74,6 +74,7 @@ func Register(c *gin.Context) {
 	password := c.Request.PostFormValue("password")
 	confirm := c.Request.PostFormValue("confirm_password")
 	ip := ClientIP(c)
+	SetOperator(c, account)
 
 	if account == "" || password == "" || len([]rune(password)) < 8 {
 		c.HTML(http.StatusOK, "err.html", gin.H{
@@ -117,6 +118,7 @@ func Login(c *gin.Context) {
 	account := strings.TrimSpace(c.Request.PostFormValue("account"))
 	password := c.Request.PostFormValue("password")
 	ip := ClientIP(c)
+	SetOperator(c, account)
 	s := securitySettings()
 
 	if account == "" || password == "" {
@@ -237,11 +239,16 @@ func PGDockerManage(c *gin.Context) {
 		msg = " 已经离线。"
 		//slave = online[0]
 	}
+	dockerMissing := false
+	if hostInfo, err := new(dao.DaoSlave).Get(slave); err == nil && hostInfo != nil && hostInfo.HasDocker == "false" {
+		dockerMissing = true
+	}
 	c.HTML(http.StatusOK, "docker_manage.html", gin.H{
-		"pgid":  PageId,
-		"Slave": slave,
-		"Msg":   msg,
-		"nav":   "docker_manage",
+		"pgid":          PageId,
+		"Slave":         slave,
+		"Msg":           msg,
+		"nav":           "docker_manage",
+		"DockerMissing": dockerMissing,
 	})
 }
 
@@ -330,7 +337,7 @@ func PGSlave(c *gin.Context) {
 		if p.CPU != nil {
 			cpuRate = utils.StringValue(int(p.CPU.UseRate))
 		}
-		if p.MEM != nil {
+		if p.MEM != nil && p.MEM.MemTotal > 0 {
 			performanceMEM := int(float64(p.MEM.MemUsed) / float64(p.MEM.MemTotal) * 100)
 			memRate = utils.StringValue(performanceMEM)
 		}
@@ -488,7 +495,9 @@ func PGNginx(c *gin.Context) {
 		}
 	}
 	_, ok := onlineMap[slave]
-	if !ok && len(online) > 0 {
+	if slave == "0" || slave == "" {
+		msg = " 暂无在线服务器，请先启动 slave。"
+	} else if !ok && len(online) > 0 {
 		msg = " 已经离线。"
 		//slave = online[0]
 	}
@@ -514,76 +523,18 @@ func PGEnvDeployed(c *gin.Context) {
 		}
 	}
 	_, ok := onlineMap[slave]
-	if !ok && len(online) > 0 {
+	if slave == "0" || slave == "" {
+		msg = " 暂无在线服务器，请先部署并启动 slave。"
+	} else if !ok && len(online) > 0 {
 		msg = " 已经离线。"
 		//slave = online[0]
 	}
-	envCheckRes := &entity.EnvDeployedCheckRse{}
-	envCheck := entity.EnvDeployedCheckArg{
-		Software: []string{"docker", "nginx"},
-	}
-	// 没有在线 slave 时直接渲染空页面，避免等待 UDP 响应或空指针
-	if len(online) == 0 || slave == "" || slave == "0" {
-		msg = " 暂无在线服务器，请先部署并启动 slave。"
-		c.HTML(http.StatusOK, "env_deployed.html", gin.H{
-			"pgid":     PageId,
-			"nav":      "env_deployed",
-			"Slave":    slave,
-			"Msg":      msg,
-			"EnvCheck": envCheckRes,
-		})
-		return
-	}
-
-	// 获取 是否安装  docker  nginx
-	buf, err := protocol.DataEncoder(envCheck)
-	if err != nil {
-		logger.Error("获取 是否安装 失败 err = ", err.Error())
-		return
-	}
-	rse, err := UDPSend(slave, protocol.CMD_EnvDeployedCheck, buf)
-	if err != nil {
-		logger.Error(err)
-		msg = " 下发任务失败：" + err.Error()
-		c.HTML(http.StatusOK, "env_deployed.html", gin.H{
-			"pgid":     PageId,
-			"nav":      "env_deployed",
-			"Slave":    slave,
-			"Msg":      msg,
-			"EnvCheck": envCheckRes,
-		})
-		return
-	}
-	tx, err := protocol.Get(rse)
-	if err != nil || tx == nil {
-		logger.Error("等待 slave 响应失败: ", err)
-		msg = " 等待 slave 响应超时或失败。"
-		c.HTML(http.StatusOK, "env_deployed.html", gin.H{
-			"pgid":     PageId,
-			"nav":      "env_deployed",
-			"Slave":    slave,
-			"Msg":      msg,
-			"EnvCheck": envCheckRes,
-		})
-		return
-	}
-	defer protocol.Close(rse)
-	data, err := WaitUDPResponse(tx, UDPResponseTimeout)
-	if err != nil {
-		logger.Error("查询 slave 环境失败: ", err)
-		msg = " 查询失败：" + err.Error()
-	} else if data != nil {
-		if checkRse, ok := data.(*entity.EnvDeployedCheckRse); ok {
-			logger.Info("rse = ", checkRse)
-			envCheckRes = checkRse
-		}
-	}
+	// 软件安装状态由前端异步调用 /api/deployed/check 获取，避免页面渲染时阻塞等待 UDP 回包
 	c.HTML(http.StatusOK, "env_deployed.html", gin.H{
-		"pgid":     PageId,
-		"nav":      "env_deployed",
-		"Slave":    slave,
-		"Msg":      msg,
-		"EnvCheck": envCheckRes,
+		"pgid":  PageId,
+		"nav":   "env_deployed",
+		"Slave": slave,
+		"Msg":   msg,
 	})
 }
 

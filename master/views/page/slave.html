@@ -17,6 +17,12 @@
 
                 <h4><b>当前主机: {{slave}} {{msg}} </b></h4>
 
+                <div class="alert alert-warning" v-if="slave_info.has_docker == 'false'">
+                    <h4><b>当前服务器未安装 Docker</b></h4>
+                    <p>该主机没有检测到正在运行的 Docker。请先在「软件部署」页面安装 Docker；如果已安装，请确认 Docker 服务已经启动。</p>
+                    <a class="btn btn-default" :href="'/deployed/'+slave">去安装 Docker</a>
+                </div>
+
                 <div class="btn-group" role="group" aria-label="...">
 
                     <button type="button" class="btn btn-default" aria-label="Left Align" data-toggle="tooltip"
@@ -39,7 +45,8 @@
                     <button type="button" class="btn btn-default" @click="GoToProcess()">进程列表</button>
                     <button type="button" class="btn btn-default" @click="GoToPort()">端口使用列表</button>
                     <button type="button" class="btn btn-default" @click="GoToEnv()">环境变量</button>
-                    <button type="button" class="btn btn-default" @click="GoToDocker()">Docker管理</button>
+                    <button v-if="slave_info.has_docker != 'false'" type="button" class="btn btn-default" @click="GoToDocker()">Docker管理</button>
+                    <button v-else type="button" class="btn btn-default" disabled title="当前服务器未安装 Docker">Docker管理</button>
                     <button type="button" class="btn btn-default" @click="OpenHostsModal()">Hosts管理</button>
                     <a type="button" class="btn btn-default" href="/nginx/{[.slave]}" target="_blank">Nginx管理</a>
 

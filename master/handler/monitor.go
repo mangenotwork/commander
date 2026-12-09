@@ -1,7 +1,10 @@
 package handler
 
 import (
+	"fmt"
 	"sort"
+	"strconv"
+	"strings"
 
 	"github.com/mangenotwork/commander/common/entity"
 	"github.com/mangenotwork/commander/common/utils"
@@ -16,29 +19,105 @@ func MonitorRuleList(c *gin.Context) {
 	APIOutPut(c, 0, 0, data, "")
 }
 
-// MonitorRuleCreate 新增监控标准
-func MonitorRuleCreate(c *gin.Context) {
-	slave := c.Request.PostFormValue("slave")
-	maxCPU := c.Request.PostFormValue("max_cpu")
-	maxMem := c.Request.PostFormValue("max_mem")
-	maxDisk := c.Request.PostFormValue("max_disk")
-	maxTx := c.Request.PostFormValue("max_tx")
-	maxRx := c.Request.PostFormValue("max_rx")
-	maxConnectNum := c.Request.PostFormValue("max_connect_num")
-	err := new(dao.DaoMonitorRule).Set(slave, &entity.MonitorRule{
+// parseMonitorRule 解析并校验监控规则参数
+func parseMonitorRule(c *gin.Context) (*entity.MonitorRule, error) {
+	slave := strings.TrimSpace(c.Request.PostFormValue("slave"))
+	if slave == "" {
+		return nil, fmt.Errorf("主机不能为空")
+	}
+	parse := func(name, label string) (int, error) {
+		raw := strings.TrimSpace(c.Request.PostFormValue(name))
+		if raw == "" {
+			return 0, fmt.Errorf("%s不能为空", label)
+		}
+		v, err := strconv.Atoi(raw)
+		if err != nil {
+			return 0, fmt.Errorf("%s必须是整数", label)
+		}
+		if v < 1 {
+			return 0, fmt.Errorf("%s必须大于 0", label)
+		}
+		return v, nil
+	}
+	maxCPU, err := parse("max_cpu", "CPU报警线")
+	if err != nil {
+		return nil, err
+	}
+	maxMem, err := parse("max_mem", "内存报警线")
+	if err != nil {
+		return nil, err
+	}
+	maxDisk, err := parse("max_disk", "磁盘报警线")
+	if err != nil {
+		return nil, err
+	}
+	maxTx, err := parse("max_tx", "网络TX报警线")
+	if err != nil {
+		return nil, err
+	}
+	maxRx, err := parse("max_rx", "网络RX报警线")
+	if err != nil {
+		return nil, err
+	}
+	maxConnectNum, err := parse("max_connect_num", "连接数报警线")
+	if err != nil {
+		return nil, err
+	}
+	for label, v := range map[string]int{"CPU报警线": maxCPU, "内存报警线": maxMem, "磁盘报警线": maxDisk} {
+		if v > 100 {
+			return nil, fmt.Errorf("%s不能超过 100", label)
+		}
+	}
+	return &entity.MonitorRule{
 		Slave:         slave,
-		MaxCPU:        utils.Num2Int(maxCPU),
-		MaxMem:        utils.Num2Int(maxMem),
-		MaxDisk:       utils.Num2Int(maxDisk),
-		MaxTx:         utils.Num2Int(maxTx),
-		MaxRx:         utils.Num2Int(maxRx),
-		MaxConnectNum: utils.Num2Int(maxConnectNum),
-	})
+		MaxCPU:        maxCPU,
+		MaxMem:        maxMem,
+		MaxDisk:       maxDisk,
+		MaxTx:         maxTx,
+		MaxRx:         maxRx,
+		MaxConnectNum: maxConnectNum,
+	}, nil
+}
+
+// saveMonitorRule 保存监控规则（新增与修改共用，key 为主机 IP）
+func saveMonitorRule(c *gin.Context) {
+	rule, err := parseMonitorRule(c)
 	if err != nil {
 		APIOutPut(c, 1, 0, "", err.Error())
 		return
 	}
-	APIOutPut(c, 0, 0, "", "成功")
+	if err := new(dao.DaoMonitorRule).Set(rule.Slave, rule); err != nil {
+		APIOutPut(c, 1, 0, "", err.Error())
+		return
+	}
+	APIOutPut(c, 0, 1, rule, "保存成功")
+}
+
+// MonitorRuleCreate 新增监控标准
+func MonitorRuleCreate(c *gin.Context) {
+	saveMonitorRule(c)
+}
+
+// MonitorRuleModify 修改监控标准
+func MonitorRuleModify(c *gin.Context) {
+	saveMonitorRule(c)
+}
+
+// MonitorRuleDelete 删除指定主机的监控标准，恢复系统默认阈值
+func MonitorRuleDelete(c *gin.Context) {
+	slave := strings.TrimSpace(c.Query("slave"))
+	if slave == "" {
+		slave = strings.TrimSpace(c.Request.PostFormValue("slave"))
+	}
+	if slave == "" {
+		APIOutPut(c, 1, 0, "", "主机不能为空")
+		return
+	}
+	if err := new(dao.DaoMonitorRule).Delete(slave); err != nil {
+		APIOutPut(c, 1, 0, "", err.Error())
+		return
+	}
+	APIOutPut(c, 0, 1, "", "已恢复默认监控阈值")
 }
 
 func MonitorAlarmList(c *gin.Context) {

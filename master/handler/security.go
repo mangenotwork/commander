@@ -167,6 +167,27 @@ func issueToken(c *gin.Context, user *entity.User) {
 	c.SetCookie("authenticate", token, 60*60*24*7, "/", "", false, true)
 }
 
+// SetOperator 把当前操作员账号写入 gin.Context，供审计中间件记录操作记录时使用
+func SetOperator(c *gin.Context, account string) {
+	if c == nil {
+		return
+	}
+	c.Set("operator", strings.TrimSpace(account))
+}
+
+// CurrentOperator 获取当前请求的操作员账号
+func CurrentOperator(c *gin.Context) string {
+	if c == nil {
+		return ""
+	}
+	v, ok := c.Get("operator")
+	if !ok {
+		return ""
+	}
+	account, _ := v.(string)
+	return strings.TrimSpace(account)
+}
+
 // auditEvent 写入一条审计记录
 func auditEvent(ip, account, typ, note, result, detail string) {
 	if err := new(dao.DaoOperate).SetEvent(ip, account, typ, note, result, detail); err != nil {
@@ -288,7 +309,7 @@ func SecurityWhitelistAdd(c *gin.Context) {
 		APIOutPut(c, 1, 0, "", "保存白名单失败: "+err.Error())
 		return
 	}
-	auditEvent(ClientIP(c), "", entity.AuditTypeSecurity, entity.AuditWhitelistAdd,
+	auditEvent(ClientIP(c), CurrentOperator(c), entity.AuditTypeSecurity, entity.AuditWhitelistAdd,
 		entity.AuditResultSuccess, item)
 	APIOutPut(c, 0, 1, list, "已添加白名单")
 }
@@ -318,7 +339,7 @@ func SecurityWhitelistRemove(c *gin.Context) {
 		APIOutPut(c, 1, 0, "", "保存白名单失败: "+err.Error())
 		return
 	}
-	auditEvent(ClientIP(c), "", entity.AuditTypeSecurity, entity.AuditWhitelistRemove,
+	auditEvent(ClientIP(c), CurrentOperator(c), entity.AuditTypeSecurity, entity.AuditWhitelistRemove,
 		entity.AuditResultSuccess, item)
 	APIOutPut(c, 0, 1, next, "已删除白名单")
 }

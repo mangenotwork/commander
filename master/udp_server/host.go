@@ -17,11 +17,17 @@ import (
 // Hello 接收slave上报的心跳数据
 func Hello(ctx *HandlerCtx) {
 	performance := &entity.SlavePerformance{}
-	err := protocol.DataDecoder(ctx.Stream.Data, &performance)
-	if err != nil {
-		log.Println(err)
+	if err := protocol.DataDecoder(ctx.Stream.Data, &performance); err != nil {
+		// 解析失败绝对不能落库：否则会写入 CPU/MEM 为空的脏数据，
+		// 页面查询“当前性能”时读到这些记录就会一直显示 0。
+		logger.Error("解析性能数据失败，丢弃本次心跳: ", err)
+		return
 	}
-	err = new(dao.DaoPerformance).SetPerformance(ctx.IP, performance)
+	if performance.CPU == nil && (performance.MEM == nil || performance.MEM.MemTotal <= 0) {
+		logger.Error("性能数据缺少 CPU/内存字段，丢弃本次心跳")
+		return
+	}
+	err := new(dao.DaoPerformance).SetPerformance(ctx.IP, performance)
 	if err != nil {
 		logger.Error("保存采集性能失败  err = ", err)
 		return
@@ -203,13 +209,15 @@ func ReportHostInfo(ctx *HandlerCtx) {
 	}
 	hostInfo.Slave = ctx.IP
 	logger.Info(" docker 相关信息 :  ", hostInfo.HasDocker, hostInfo.DockerVersion)
+	// 先读取上一次状态，用于判断 Docker 是否从“已安装”变成“未安装”
+	oldHostInfo, _ := new(dao.DaoSlave).Get(ctx.IP)
 	// 数据持久化
 	err = new(dao.DaoSlave).Set(ctx.IP, hostInfo)
 	if err != nil {
 		log.Println("数据持久化 失败 = ", err)
 	}
-	// 如果slave没有安装docker 环境则进行报警处理
-	if hostInfo.HasDocker == "false" {
+	// 如果slave没有安装docker 环境则进行报警处理（只在状态变化时报警一次，避免每30秒重复告警）
+	if hostInfo.HasDocker == "false" && (oldHostInfo == nil || oldHostInfo.HasDocker != "false") {
 		id := utils.IDStr()
 		_ = new(dao.DaoMonitorRule).SetAlarm(id, &entity.Alarm{
 			ID:    id,

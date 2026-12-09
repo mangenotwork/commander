@@ -81,6 +81,9 @@ func gatherPerformance() *entity.SlavePerformance {
 	}
 	// 内存
 	performance.MEM = win.WindowsGetProcMemInfo()
+	if performance.MEM == nil || performance.MEM.MemTotal <= 0 {
+		log.Println("警告: Windows 内存采集结果为空，master 将无法显示内存使用率")
+	}
 	// 磁盘
 	performance.Disk = win.WindowsGetDiskInfo()
 	// 网络 IO

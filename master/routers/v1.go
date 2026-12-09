@@ -109,6 +109,8 @@ func V1() {
 	{
 		api.GET("/monitor/rule/list", handler.MonitorRuleList)      // 监控标准列表
 		api.POST("/monitor/rule/create", handler.MonitorRuleCreate) // 新增监控标准 [记录到操作]
+		api.POST("/monitor/rule/modify", handler.MonitorRuleModify) // 修改监控标准
+		api.GET("/monitor/rule/delete", handler.MonitorRuleDelete)  // 删除监控标准（恢复默认）
 		api.GET("/monitor/alarm/list", handler.MonitorAlarmList)    // 查看报警列表
 		api.GET("/monitor/alarm/del", handler.MonitorAlarmDel)      // 报警删除 [记录到操作]
 		api.GET("/monitor/data", handler.MonitorData)               // 获取指定时间段性能数据
@@ -162,6 +164,7 @@ func V1() {
 
 	// ========== deployed 部署软件相关
 	{
+		api.GET("/deployed/check", handler.DeployedCheck)                  // 检测软件是否已安装
 		api.GET("/deployed/install/docker", handler.DeployedInstallDocker) // 安装docker
 		api.GET("/deployed/remove/docker", handler.DeployedRemoveDocker)   // 卸载docker
 		api.GET("/deployed/install/nginx", handler.DeployedInstallNginx)   // 安装nginx
