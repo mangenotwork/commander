@@ -83,6 +83,12 @@
                     </a>
                 </div>
                 <div class="col-md-2 col-sm-4 col-xs-6">
+                    <a class="func-btn" href="/snapshot" title="快照数据">
+                        <span class="glyphicon glyphicon-time" aria-hidden="true"></span>
+                        快照数据
+                    </a>
+                </div>
+                <div class="col-md-2 col-sm-4 col-xs-6">
                     <a class="func-btn" href="/settings" title="设置">
                         <span class="glyphicon glyphicon-cog" aria-hidden="true"></span>
                         设置
@@ -134,6 +140,9 @@
                             <span v-else class="btn btn-default disabled" title="当前服务器未安装 Docker">Docker</span>
 
                             <a class="btn btn-default" :href="'/nginx/'+item.ip" role="button" target="_blank">Nginx</a>
+
+                            <button v-if="item.online == '离线'" type="button" class="btn btn-danger" @click="DeleteSlave(item)" title="删除离线服务器，数据会保存到快照">删除服务器</button>
+                            <button v-else type="button" class="btn btn-danger" disabled title="服务器在线，无法删除">删除服务器</button>
 
                         </div>
                     </div>
@@ -271,6 +280,23 @@
                 const t = this;
                 t.now_slave = item;
                 $("#SlaveInfoModal").modal('show');
+            },
+
+            DeleteSlave: function (item) {
+                const t = this;
+                if (!confirm("确定删除服务器 " + item.ip + " 吗？\n服务器数据会保存到「快照数据」，线上记录将被移除。")) {
+                    return;
+                }
+                AjaxRequestText(t.url.SlaveDelete(item.ip), {}, "GET", function (d) {
+                    var jsonObj = null;
+                    try { jsonObj = JSON.parse(d); } catch (e) {}
+                    if (jsonObj && jsonObj.code !== 0) {
+                        Alert(jsonObj.msg || "删除服务器失败", "danger");
+                        return;
+                    }
+                    Alert("服务器已删除，数据已保存到快照", "success");
+                    t.GetSlveInfo();
+                });
             },
 
             OpenSSH: function (item) {

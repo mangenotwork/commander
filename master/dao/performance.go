@@ -63,6 +63,18 @@ func (dao *DaoPerformance) DelKeys(slave string, keys []string) error {
 	return PerformanceDeleteKeys(bkName, keys)
 }
 
+// DeleteAll 删除某个 slave 的整个性能数据 bucket（删除服务器时清理）
+func (dao *DaoPerformance) DeleteAll(slave string) error {
+	db := OpenPerformanceDB()
+	bkName := fmt.Sprintf(PerformanceBucketName, slave)
+	return db.Update(func(tx *bolt.Tx) error {
+		if tx.Bucket([]byte(bkName)) == nil {
+			return nil
+		}
+		return tx.DeleteBucket([]byte(bkName))
+	})
+}
+
 // GetPerformanceMinute 指定时间段获取
 func (*DaoPerformance) GetPerformanceMinute(slave string) (map[string]*entity.SlavePerformance, error) {
 	data := make(map[string]*entity.SlavePerformance)

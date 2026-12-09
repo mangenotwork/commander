@@ -14,7 +14,7 @@ import (
 
 var TableAll = []string{TABLE_Slave, TABLE_Task, TABLE_Project_Docker,
 	TABLE_Gateway, TABLE_User, TABLE_MonitorRule, TABLE_MonitorAlarm, TABLE_Operate,
-	TABLE_HttpsProxy, TABLE_Socket5Proxy, TABLE_TCPForward, TABLE_Security}
+	TABLE_HttpsProxy, TABLE_Socket5Proxy, TABLE_TCPForward, TABLE_Security, TABLE_SlaveSnapshot}
 
 // ----------------------------------------------------------
 // 嵌入式数据库句柄管理

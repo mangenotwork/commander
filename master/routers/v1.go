@@ -26,6 +26,7 @@ func V1() {
 	v1.GET("/project", AuthPG(), handler.PGProjectManage)                       // 项目管理页面
 	v1.GET("/project/container/:project", AuthPG(), handler.PGProjectContainer) // 项目管理 - 项目的docker 容器页面
 	v1.GET("/task", AuthPG(), handler.PGTaskPage)                               // 任务页面
+	v1.GET("/snapshot", AuthPG(), handler.PGSnapshot)                           // 快照数据页面
 	v1.GET("/gateway", AuthPG(), handler.PGGateway)                             // 网关管理
 	v1.GET("/monitor", AuthPG(), handler.PGMonitor)                             // 监控管理
 	v1.GET("/monitor/:slave", AuthPG(), handler.MonitorSlave)                   // slave的实时监控页面
@@ -57,6 +58,7 @@ func V1() {
 		api.GET("/slave/process/kill", handler.SlaveProcessKill)  // 结束一个进程	 [记录到操作]
 		api.GET("/slave/port/info", handler.SlavePortInfo)        // 查看salve端口使用情況
 		api.GET("/slave/process/info", handler.SlaveProcessInfo)  // 查看单个进程的详情
+		api.GET("/slave/delete", handler.SlaveDelete)             // 删除离线服务器（数据保存为快照）
 		api.GET("/slave/select", handler.PGSlaveSelect)           // salve 下拉框筛选条件
 		api.GET("/slave/hosts", handler.SlaveHosts)               // 读取 hosts 文件
 		api.POST("/slave/hosts/update", handler.SlaveHostsUpdate) // 修改 hosts 文件
@@ -155,6 +157,10 @@ func V1() {
 		api.GET("/operate/list", handler.OperateList)
 		api.GET("/operate/delete", handler.OperateDelete)
 		api.GET("/operate/export", handler.OperateExport)
+
+		// 快照数据
+		api.GET("/snapshot/list", handler.SnapshotList)
+		api.GET("/snapshot/delete", handler.SnapshotDelete)
 
 		api.GET("/security/status", handler.SecurityStatus)
 		api.GET("/security/whitelist", handler.SecurityWhitelistList)

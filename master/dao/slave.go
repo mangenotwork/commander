@@ -3,9 +3,9 @@ package dao
 import (
 	"encoding/json"
 
+	"github.com/boltdb/bolt"
 	"github.com/mangenotwork/commander/common/entity"
 	"github.com/mangenotwork/commander/common/logger"
-	"github.com/boltdb/bolt"
 )
 
 // TABLE_Slave 表   slave  salve数据的持久化   key:slave的ip  value:slave的基础信息
@@ -15,6 +15,11 @@ type DaoSlave struct{}
 
 func (dao *DaoSlave) Set(key string, data *entity.HostInfo) error {
 	return Set(TABLE_Slave, key, data)
+}
+
+// Delete 删除一个 slave 的主机信息
+func (dao *DaoSlave) Delete(key string) error {
+	return Delete(TABLE_Slave, key)
 }
 
 func (dao *DaoSlave) Get(key string) (*entity.HostInfo, error) {

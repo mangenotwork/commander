@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+{[template "__head.html"]}
+
+<body>
+<div id="app">
+
+    {[template "__navbar.html"]}
+
+    <div class="container-fluid">
+        <div class="row">
+
+            {[template "__sidebar.html" .]}
+
+            <div class="col-sm-9 col-sm-offset-3 col-md-10 col-md-offset-2 main">
+                <h4><b>快照数据</b></h4>
+                <p class="text-muted">删除离线服务器时，master 会自动保留该服务器的最后数据快照；快照不会再连接服务器，可在此查看或删除。</p>
+                <button type="button" class="btn btn-default" @click="GetList()">刷新数据</button>
+                <br>
+                <br>
+
+                <div class="table-responsive">
+                    <table class="table table-hover" style="word-break:break-all; word-wrap:break-all;">
+                        <thead>
+                        <tr>
+                            <th>删除时间</th>
+                            <th>服务器 IP</th>
+                            <th>主机名</th>
+                            <th>系统平台</th>
+                            <th>最后 CPU</th>
+                            <th>最后内存</th>
+                            <th>说明</th>
+                            <th style="width: 18%">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr v-for="item in snapshot_list">
+                            <td>{{item.delete_time}}</td>
+                            <td>{{item.slave}}</td>
+                            <td>{{item.host_info ? item.host_info.host_name : '-'}}</td>
+                            <td>{{item.host_info ? item.host_info.sys_type : '-'}}</td>
+                            <td>{{lastCpu(item)}}</td>
+                            <td>{{lastMem(item)}}</td>
+                            <td>{{item.note}}</td>
+                            <td>
+                                <button type="button" class="btn btn-default btn-sm" @click="OpenDetail(item)">查看详情</button>
+                                <button type="button" class="btn btn-danger btn-sm" @click="DeleteSnapshot(item)">删除快照</button>
+                            </td>
+                        </tr>
+                        <tr v-if="snapshot_list.length === 0">
+                            <td colspan="8" class="text-center text-muted">暂无快照数据</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 快照详情 -->
+    <div class="modal fade" id="SnapshotDetailModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content" style="width: 900px;">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">服务器快照：{{now_snapshot.slave}}</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <h5><b>基础信息</b></h5>
+                            <dl class="dl-horizontal">
+                                <dt>快照 ID</dt><dd>{{now_snapshot.id}}</dd>
+                                <dt>删除时间</dt><dd>{{now_snapshot.delete_time}}</dd>
+                                <dt>IP</dt><dd>{{now_snapshot.slave}}</dd>
+                                <dt>HostName</dt><dd>{{hostField('host_name')}}</dd>
+                                <dt>系统类型</dt><dd>{{hostField('sys_type')}}</dd>
+                                <dt>系统版本</dt><dd>{{hostField('os_name')}}</dd>
+                                <dt>架构</dt><dd>{{hostField('sys_architecture')}}</dd>
+                                <dt>CPU</dt><dd>{{hostField('cpu_name')}}</dd>
+                                <dt>CPU 核心数</dt><dd>{{hostField('cpu_core_number')}}</dd>
+                                <dt>CPU ID</dt><dd>{{hostField('cpu_id')}}</dd>
+                                <dt>主板 ID</dt><dd>{{hostField('board_id')}}</dd>
+                                <dt>内存总量</dt><dd>{{hostField('mem_totle')}}</dd>
+                                <dt>磁盘总量</dt><dd>{{hostField('disk_totle')}}</dd>
+                                <dt>Docker</dt><dd>{{hostField('has_docker')}} {{hostField('docker_version')}}</dd>
+                                <dt>slave 版本</dt><dd>{{hostField('slave_version')}}</dd>
+                                <dt>运行时长</dt><dd>{{hostField('run_time')}} 秒</dd>
+                            </dl>
+                        </div>
+                        <div class="col-sm-6">
+                            <h5><b>最后性能数据</b></h5>
+                            <dl class="dl-horizontal">
+                                <dt>CPU 使用率</dt><dd>{{lastCpu(now_snapshot)}}</dd>
+                                <dt>内存使用率</dt><dd>{{lastMem(now_snapshot)}}</dd>
+                                <dt>磁盘使用率</dt><dd>{{lastDisk(now_snapshot)}}</dd>
+                                <dt>连接数</dt><dd>{{lastConnect(now_snapshot)}}</dd>
+                                <dt>采集时间</dt><dd>{{lastTimestamp(now_snapshot)}}</dd>
+                            </dl>
+
+                            <h5 v-if="now_snapshot.monitor_rule"><b>监控阈值快照</b></h5>
+                            <table v-if="now_snapshot.monitor_rule" class="table table-condensed">
+                                <tr><td>CPU 报警线</td><td>{{now_snapshot.monitor_rule.MaxCPU}}</td></tr>
+                                <tr><td>内存报警线</td><td>{{now_snapshot.monitor_rule.MaxMem}}</td></tr>
+                                <tr><td>磁盘报警线</td><td>{{now_snapshot.monitor_rule.MaxDisk}}</td></tr>
+                                <tr><td>网络 TX</td><td>{{now_snapshot.monitor_rule.MaxTx}}</td></tr>
+                                <tr><td>网络 RX</td><td>{{now_snapshot.monitor_rule.MaxRx}}</td></tr>
+                                <tr><td>连接数</td><td>{{now_snapshot.monitor_rule.MaxConnectNum}}</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{[template "__js.html"]}
+{[template "__init_js.html"]}
+
+<script type="text/javascript">
+    var app = new Vue({
+        el: '#app',
+        data: {
+            url: new Url(),
+            snapshot_list: [],
+            now_snapshot: {},
+        },
+        methods: {
+            GetList: function () {
+                const t = this;
+                AjaxRequestText(t.url.SnapshotList(), {}, "GET", function (d) {
+                    var jsonObj = null;
+                    try { jsonObj = JSON.parse(d); } catch (e) {}
+                    if (!jsonObj || jsonObj.code !== 0) {
+                        Alert(jsonObj ? (jsonObj.msg || "读取快照失败") : "读取快照失败", "danger");
+                        t.snapshot_list = [];
+                        return;
+                    }
+                    t.snapshot_list = (jsonObj.body && jsonObj.body.data) ? jsonObj.body.data : [];
+                });
+            },
+
+            OpenDetail: function (item) {
+                this.now_snapshot = item;
+                $("#SnapshotDetailModal").modal('show');
+            },
+
+            DeleteSnapshot: function (item) {
+                const t = this;
+                if (!confirm("确定删除 " + item.slave + " 的快照数据吗？删除后不可恢复。")) {
+                    return;
+                }
+                AjaxRequestText(t.url.SnapshotDelete(item.id), {}, "GET", function (d) {
+                    var jsonObj = null;
+                    try { jsonObj = JSON.parse(d); } catch (e) {}
+                    if (jsonObj && jsonObj.code !== 0) {
+                        Alert(jsonObj.msg || "删除快照失败", "danger");
+                        return;
+                    }
+                    Alert("快照已删除", "success");
+                    t.GetList();
+                });
+            },
+
+            hostField: function (name) {
+                if (!this.now_snapshot || !this.now_snapshot.host_info) {
+                    return "-";
+                }
+                var v = this.now_snapshot.host_info[name];
+                return (v === undefined || v === null || v === "") ? "-" : v;
+            },
+
+            lastPerf: function (item) {
+                if (!item || !item.last_performance) {
+                    return null;
+                }
+                return item.last_performance;
+            },
+
+            lastCpu: function (item) {
+                var p = this.lastPerf(item);
+                if (!p || !p.CPU) {
+                    return "-";
+                }
+                return Math.round(p.CPU.UseRate) + "%";
+            },
+
+            lastMem: function (item) {
+                var p = this.lastPerf(item);
+                if (!p || !p.MEM || !p.MEM.mem_total || p.MEM.mem_total <= 0) {
+                    return "-";
+                }
+                return Math.round(p.MEM.mem_used / p.MEM.mem_total * 100) + "%";
+            },
+
+            lastDisk: function (item) {
+                var p = this.lastPerf(item);
+                if (!p || !p.Disk || p.Disk.length === 0) {
+                    return "-";
+                }
+                var total = 0;
+                var n = 0;
+                for (var i = 0; i < p.Disk.length; i++) {
+                    if (p.Disk[i].DistUse && p.Disk[i].DistUse.Rate !== undefined) {
+                        total += p.Disk[i].DistUse.Rate;
+                        n++;
+                    }
+                }
+                return n > 0 ? Math.round(total / n) + "%" : "-";
+            },
+
+            lastConnect: function (item) {
+                var p = this.lastPerf(item);
+                return (p && p.ConnectNum !== undefined) ? p.ConnectNum : "-";
+            },
+
+            lastTimestamp: function (item) {
+                var p = this.lastPerf(item);
+                return (p && p.TimeStamp) ? p.TimeStamp : "-";
+            },
+        },
+        created: function () {
+            this.GetList();
+            WSConnectNotice();
+        },
+    })
+</script>
+
+</body>
+</html>

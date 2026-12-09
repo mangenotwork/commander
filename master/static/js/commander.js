@@ -290,6 +290,15 @@ function QueryParam(name, def) {
         SlaveList() {
             return "/api/slave/list";
         }
+        SlaveDelete(slave) {
+            return "/api/slave/delete?slave="+encodeURIComponent(slave);
+        }
+        SnapshotList() {
+            return "/api/snapshot/list";
+        }
+        SnapshotDelete(id) {
+            return "/api/snapshot/delete?id="+encodeURIComponent(id);
+        }
         SlavePortInfo(slave) {
             return "/api/slave/port/info?slave="+slave;
         }
