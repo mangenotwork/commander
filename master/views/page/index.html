@@ -15,162 +15,202 @@
 
         <div class="col-sm-9 col-sm-offset-3 col-md-10 col-md-offset-2 main">
 
-            <h4><b>面板</b></h4>
-            <div class="row">
-                <div class="col-md-2" style="padding: 12px;">
-                    <a type="button" class="btn btn-default btn-lg" aria-label="Left Align" data-toggle="tooltip"
-                       data-placement="top" title="Slave(服务器)数量" href="/slave/0">
-                        <span class="glyphicon glyphicon-hdd" aria-hidden="true"></span> 服务器数量 {[.slave]}
-                    </a>
+            <div class="page-head">
+                <div>
+                    <h4 class="page-title">面板<small>集群概览 · 60 秒自动刷新</small></h4>
                 </div>
-                <div class="col-md-2" style="padding: 12px;">
-                    <a type="button" class="btn btn-default btn-lg" aria-label="Left Align" data-toggle="tooltip"
-                       data-placement="top" title="项目数量" href="/project">
-                        <span class="glyphicon glyphicon-tasks" aria-hidden="true"></span> 项目数量 {[.project]}
-                    </a>
-                </div>
-                <div class="col-md-2" style="padding: 12px;">
-                    <a type="button" class="btn btn-default btn-lg" aria-label="Left Align" data-toggle="tooltip"
-                       data-placement="top" title="报警数量" href="/monitor"
-                       {[if ne .alarm 0]}
-                        style="color:red;"
-                       {[end]}
-                    >
-                        <span class="glyphicon glyphicon-exclamation-sign" aria-hidden="true"></span> 报警数量 {[.alarm]}
-                    </a>
-                </div>
-<!--                <div class="col-md-2" style="padding: 12px;">-->
-<!--                    <a type="button" class="btn btn-default btn-lg" aria-label="Left Align" data-toggle="tooltip"-->
-<!--                       data-placement="top" title="网关数量" href="/gateway">-->
-<!--                        <span class="glyphicon glyphicon-indent-left" aria-hidden="true"> {[.gateway]}</span>-->
-<!--                    </a>-->
-<!--                </div>-->
-            </div>
-
-            <hr>
-
-            <h4><b>功能</b></h4>
-
-            <div class="row">
-                <div class="col-md-2 col-sm-4 col-xs-6">
-                    <a class="func-btn" href="/docker/0" title="Docker 管理">
-                        <span class="glyphicon glyphicon-th" aria-hidden="true"></span>
-                        Docker 管理
-                    </a>
-                </div>
-                <div class="col-md-2 col-sm-4 col-xs-6">
-                    <a class="func-btn" href="/forward" title="网络代理">
-                        <span class="glyphicon glyphicon-globe" aria-hidden="true"></span>
-                        网络代理
-                    </a>
-                </div>
-                <div class="col-md-2 col-sm-4 col-xs-6">
-                    <a class="func-btn" href="/gateway" title="项目网关">
-                        <span class="glyphicon glyphicon-indent-left" aria-hidden="true"></span>
-                        项目网关
-                    </a>
-                </div>
-                <div class="col-md-2 col-sm-4 col-xs-6">
-                    <a class="func-btn" href="/deployed/0" title="软件部署">
-                        <span class="glyphicon glyphicon-save" aria-hidden="true"></span>
-                        软件部署
-                    </a>
-                </div>
-                <div class="col-md-2 col-sm-4 col-xs-6">
-                    <a class="func-btn" href="/docs" title="使用文档">
-                        <span class="glyphicon glyphicon-book" aria-hidden="true"></span>
-                        使用文档
-                    </a>
-                </div>
-                <div class="col-md-2 col-sm-4 col-xs-6">
-                    <a class="func-btn" href="/snapshot" title="快照数据">
-                        <span class="glyphicon glyphicon-time" aria-hidden="true"></span>
-                        快照数据
-                    </a>
-                </div>
-                <div class="col-md-2 col-sm-4 col-xs-6">
-                    <a class="func-btn" href="/settings" title="设置">
-                        <span class="glyphicon glyphicon-cog" aria-hidden="true"></span>
-                        设置
-                    </a>
+                <div class="page-actions">
+                    <a class="btn btn-default" href="/slave/0">全部服务器</a>
+                    <button class="btn btn-default" type="button" @click="GetSlveInfo()">刷新</button>
                 </div>
             </div>
-            <hr>
 
-            <h4><b>服务器列表  {[.slave]} </b></h4>
-            <div class="row">
+            <div class="dash-kpis">
+                <a class="dash-kpi" href="/slave/0">
+                    <div class="kpi-row">
+                        <div class="kpi-ic" style="background: #eef0ff; color: #4f46e5;">
+                            <span class="glyphicon glyphicon-hdd" aria-hidden="true"></span>
+                        </div>
+                        <span class="kpi-chip ok">{[.slave_online]} 在线</span>
+                    </div>
+                    <div class="kpi-lab">服务器</div>
+                    <div class="kpi-val">{[.slave_total]}<small>台</small></div>
+                </a>
 
-                <div v-for="item in slve_info" class="jumbotron">
-                    <span style="font-size: 16px;">
-                        <a :href="'/slave/'+item.ip" style="font-size: 18px;color: #333333;" target="_blank">[ {{item.host_name}} ]  {{item.ip}}</a>
-                            <span class="label label-success" v-if="item.online == '在线'">{{item.online}}</span>
-                            <span class="label label-danger" v-else>{{item.online}}</span>
-                         <span class="label label-default">{{item.sys_type}}</span>
-                         <span class="label label-default">slave版本: {{item.slave_version}}</span>
-                         <span class="label label-warning" v-if="item.has_docker == 'false'">未安装 Docker</span>
-
-                    <div class="row" style="margin-left: 2px;margin-top: 8px;margin-bottom: 8px;">
-                        <div class="btn-group" role="group" aria-label="...">
-
-                            <a class="btn btn-default" role="button" @click="SlaveInfo(item)"
-                               aria-label="Left Align" data-toggle="tooltip" data-placement="top" title="查看配置">
-                                <span class="glyphicon glyphicon-option-vertical"></span></a>
-
-                            <a class="btn btn-default" :href="'/slave/'+item.ip" role="button" target="_blank"
-                               aria-label="Left Align" data-toggle="tooltip" data-placement="top" title="控制面板">
-                                <span class="glyphicon glyphicon-home"></span> </a>
-
-                            <button class="btn btn-default" @click="OpenSSH(item)" aria-label="Left Align"
-                                    data-toggle="tooltip" data-placement="top" title="在线终端">
-                                <span class="glyphicon glyphicon-blackboard"></span></button>
-
-                            <a class="btn btn-default" :href="'/monitor/'+item.ip" role="button" target="_blank"
-                               aria-label="Left Align" data-toggle="tooltip" data-placement="top" title="在线监控">
-                                <span class="glyphicon glyphicon-scale"></span> </a>
-
-                            <a type="button" class="btn btn-default" :href="'/dir/'+item.ip" target="_blank"
-                               aria-label="Left Align" data-toggle="tooltip" data-placement="top" title="目录&文件">
-                                <span class="glyphicon glyphicon-folder-close"></span></a>
-
-                            <a type="button" class="btn btn-default" :href="'/deployed/'+item.ip" target="_blank"
-                               aria-label="Left Align" data-toggle="tooltip" data-placement="top" title="软件部署">
-                                <span class="glyphicon glyphicon-save"></span></a>
-
-                            <a v-if="item.has_docker != 'false'" class="btn btn-default" :href="'/docker/'+item.ip" role="button" target="_blank">Docker</a>
-                            <span v-else class="btn btn-default disabled" title="当前服务器未安装 Docker">Docker</span>
-
-                            <a class="btn btn-default" :href="'/nginx/'+item.ip" role="button" target="_blank">Nginx</a>
-
-                            <button v-if="item.online == '离线'" type="button" class="btn btn-danger" @click="DeleteSlave(item)" title="删除离线服务器，数据会保存到快照">删除服务器</button>
-                            <button v-else type="button" class="btn btn-danger" disabled title="服务器在线，无法删除">删除服务器</button>
-
+                <a class="dash-kpi" href="/project">
+                    <div class="kpi-row">
+                        <div class="kpi-ic" style="background: #e8f8f2; color: #12b57a;">
+                            <span class="glyphicon glyphicon-tasks" aria-hidden="true"></span>
                         </div>
                     </div>
+                    <div class="kpi-lab">项目</div>
+                    <div class="kpi-val">{[.project]}<small>个</small></div>
+                </a>
 
-                    <div class="row">
-                        <div class="col-md-10">
-                            <div class="progress" style="margin-bottom: 2px;">
-                                <span style="font-size: 9px;"> CPU: {{item.now_cpu_rate}}/100</span>
-                                <div class="progress-bar progress-bar-info" role="progressbar" :aria-valuenow="item.now_cpu_rate"
-                                     aria-valuemin="0" aria-valuemax="100" :style="{width: item.now_cpu_rate+`%`}">
-                                </div>
+                <a class="dash-kpi{[if ne .alarm 0]} is-alarm{[end]}" href="/monitor">
+                    <div class="kpi-row">
+                        <div class="kpi-ic" style="background: #fdecef; color: #e0455b;">
+                            <span class="glyphicon glyphicon-exclamation-sign" aria-hidden="true"></span>
+                        </div>
+                        {[if ne .alarm 0]}
+                        <span class="kpi-chip bad">待处理</span>
+                        {[else]}
+                        <span class="kpi-chip ok">正常</span>
+                        {[end]}
+                    </div>
+                    <div class="kpi-lab">报警</div>
+                    <div class="kpi-val">{[.alarm]}<small>条</small></div>
+                </a>
+
+                <a class="dash-kpi" href="/gateway">
+                    <div class="kpi-row">
+                        <div class="kpi-ic" style="background: #f4edff; color: #8b5cf6;">
+                            <span class="glyphicon glyphicon-indent-left" aria-hidden="true"></span>
+                        </div>
+                    </div>
+                    <div class="kpi-lab">网关</div>
+                    <div class="kpi-val">{[.gateway]}<small>个</small></div>
+                </a>
+            </div>
+
+            {[if ne .alarm 0]}
+            <div class="dash-alarm">
+                <span class="glyphicon glyphicon-exclamation-sign" aria-hidden="true"></span>
+                <span>当前有 <b>{[.alarm]}</b> 条报警待处理，请及时查看监控详情。</span>
+                <a href="/monitor">查看监控 →</a>
+            </div>
+            {[end]}
+
+            <div class="dash-section">
+                <h2>快捷入口</h2>
+                <a href="/docs">使用文档 →</a>
+            </div>
+
+            <div class="dash-tiles">
+                <a class="dash-tile" href="/docker/0">
+                    <span class="tile-ic" style="background: #eef0ff; color: #4f46e5;"><span class="glyphicon glyphicon-th" aria-hidden="true"></span></span>
+                    Docker 管理
+                    <span class="tile-arrow">›</span>
+                </a>
+                <a class="dash-tile" href="/forward">
+                    <span class="tile-ic" style="background: #e8f8f2; color: #12b57a;"><span class="glyphicon glyphicon-globe" aria-hidden="true"></span></span>
+                    网络代理
+                    <span class="tile-arrow">›</span>
+                </a>
+                <a class="dash-tile" href="/gateway">
+                    <span class="tile-ic" style="background: #f4edff; color: #8b5cf6;"><span class="glyphicon glyphicon-indent-left" aria-hidden="true"></span></span>
+                    项目网关
+                    <span class="tile-arrow">›</span>
+                </a>
+                <a class="dash-tile" href="/nginx/0">
+                    <span class="tile-ic" style="background: #fdf3e3; color: #d98216;"><span class="glyphicon glyphicon-list-alt" aria-hidden="true"></span></span>
+                    Nginx 管理
+                    <span class="tile-arrow">›</span>
+                </a>
+                <a class="dash-tile" href="/deployed/0">
+                    <span class="tile-ic" style="background: #fdf3e3; color: #d98216;"><span class="glyphicon glyphicon-save" aria-hidden="true"></span></span>
+                    软件部署
+                    <span class="tile-arrow">›</span>
+                </a>
+                <a class="dash-tile" href="/snapshot">
+                    <span class="tile-ic" style="background: #eef0ff; color: #4f46e5;"><span class="glyphicon glyphicon-time" aria-hidden="true"></span></span>
+                    快照数据
+                    <span class="tile-arrow">›</span>
+                </a>
+                <a class="dash-tile" href="/docs">
+                    <span class="tile-ic" style="background: #e8f8f2; color: #12b57a;"><span class="glyphicon glyphicon-book" aria-hidden="true"></span></span>
+                    使用文档
+                    <span class="tile-arrow">›</span>
+                </a>
+                <a class="dash-tile" href="/settings">
+                    <span class="tile-ic" style="background: #f1f3f8; color: #7a8597;"><span class="glyphicon glyphicon-cog" aria-hidden="true"></span></span>
+                    设置
+                    <span class="tile-arrow">›</span>
+                </a>
+            </div>
+
+            <div class="dash-section">
+                <h2>服务器 <em>{{slve_info.length}} 台</em></h2>
+                <a href="/slave/0">全部服务器 →</a>
+            </div>
+
+            <div class="dash-srvs">
+
+                <div class="dash-srv" :class="{'is-off': item.online != '在线'}" v-for="item in slve_info" :key="item.ip">
+                    <div class="dash-srv-head">
+                        <span class="dash-dot"></span>
+                        <a class="dash-srv-name" :href="'/slave/'+item.ip">{{item.host_name || item.ip}}</a>
+                        <span class="dash-srv-ip mono">{{item.ip}}</span>
+                        <span class="sp"></span>
+                        <span class="dash-pill on" v-if="item.online == '在线'">在线</span>
+                        <span class="dash-pill off" v-else>离线</span>
+                    </div>
+
+                    <div class="dash-meta">
+                        <span class="dash-tag" v-if="item.sys_type">{{item.sys_type}}</span>
+                        <span class="dash-tag">slave {{item.slave_version}}</span>
+                        <span class="dash-tag" v-if="item.has_docker == 'true'">Docker {{item.docker_version}}</span>
+                        <span class="dash-tag warn" v-else>未安装 Docker</span>
+                    </div>
+
+                    <div class="dash-rings">
+                        <div class="dash-ring-wrap">
+                            <div class="dash-ring" :style="'--p:' + (item.online == '在线' ? (item.now_cpu_rate || 0) : 0) + ';--c:#4f46e5'">
+                                <span class="ring-v" v-if="item.online == '在线'">{{item.now_cpu_rate}}<small>%</small></span>
+                                <span class="ring-v" v-else>—</span>
                             </div>
+                            <span>CPU</span>
                         </div>
-
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-10">
-                            <div class="progress" style="margin-bottom: 14px;">
-                                <span style="font-size: 9px;"> MEM: {{item.now_mem_rate}}/100</span>
-                                <div class="progress-bar progress-bar-info" role="progressbar" :aria-valuenow="item.now_mem_rate"
-                                     aria-valuemin="0" aria-valuemax="100" :style="{width: item.now_mem_rate+`%`}">
-                                </div>
+                        <div class="dash-ring-wrap">
+                            <div class="dash-ring" :style="'--p:' + (item.online == '在线' ? (item.now_mem_rate || 0) : 0) + ';--c:#12b57a'">
+                                <span class="ring-v" v-if="item.online == '在线'">{{item.now_mem_rate}}<small>%</small></span>
+                                <span class="ring-v" v-else>—</span>
                             </div>
+                            <span>内存</span>
+                        </div>
+                        <div class="dash-facts">
+                            <div><span>CPU 核心</span><b>{{item.cpu_core_number || '—'}}</b></div>
+                            <div><span>内存总量</span><b>{{item.mem_totle || '—'}} MB</b></div>
+                            <div><span>磁盘总量</span><b>{{item.disk_totle || '—'}} MB</b></div>
                         </div>
                     </div>
 
+                    <div class="dash-srv-foot">
+                        <button class="dash-act" type="button" @click="SlaveInfo(item)" title="查看配置">
+                            <span class="glyphicon glyphicon-cog" aria-hidden="true"></span>
+                        </button>
+                        <a class="dash-act" :href="'/slave/'+item.ip" target="_blank" title="控制面板">
+                            <span class="glyphicon glyphicon-home" aria-hidden="true"></span>
+                        </a>
+                        <button class="dash-act" type="button" @click="OpenSSH(item)" title="在线终端">
+                            <span class="glyphicon glyphicon-blackboard" aria-hidden="true"></span>
+                        </button>
+                        <a class="dash-act" :href="'/monitor/'+item.ip" target="_blank" title="在线监控">
+                            <span class="glyphicon glyphicon-scale" aria-hidden="true"></span>
+                        </a>
+                        <a class="dash-act" :href="'/dir/'+item.ip" target="_blank" title="目录 & 文件">
+                            <span class="glyphicon glyphicon-folder-close" aria-hidden="true"></span>
+                        </a>
+                        <a class="dash-act" :href="'/deployed/'+item.ip" target="_blank" title="软件部署">
+                            <span class="glyphicon glyphicon-save" aria-hidden="true"></span>
+                        </a>
+                        <a class="dash-act" v-if="item.has_docker == 'true'" :href="'/docker/'+item.ip" target="_blank" title="Docker">Docker</a>
+                        <span class="dash-act is-disabled" v-else title="当前服务器未安装 Docker">Docker</span>
+                        <a class="dash-act" :href="'/nginx/'+item.ip" target="_blank" title="Nginx">Nginx</a>
+                        <span class="sp"></span>
+                        <button class="dash-act danger" type="button" v-if="item.online != '在线'" @click="DeleteSlave(item)" title="删除离线服务器，数据会保存到快照">
+                            <span class="glyphicon glyphicon-trash" aria-hidden="true"></span>
+                        </button>
+                        <span class="dash-act is-disabled" v-else title="服务器在线，无法删除">
+                            <span class="glyphicon glyphicon-trash" aria-hidden="true"></span>
+                        </span>
+                    </div>
                 </div>
+
+                <div class="dash-empty" v-if="!slve_info.length">
+                    暂无服务器数据，请先在 slave 端启动并连接到 master。
+                </div>
+
             </div>
 
         </div>
@@ -178,36 +218,33 @@
 
 
         <!-- 服务器 详情弹出层 -->
-        <div class="modal fade" id="SlaveInfoModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-target=".bs-example-modal-lg">
+        <div class="modal fade" id="SlaveInfoModal" tabindex="-1" role="dialog" aria-labelledby="slaveInfoTitle">
             <div class="modal-dialog" role="document">
-                <div class="modal-content" style="width: 900px;">
+                <div class="modal-content" style="max-width: 900px;">
                     <div class="modal-header">
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                        <h4 class="modal-title" id="myModalLabel">Slave Info</h4>
+                        <h4 class="modal-title" id="slaveInfoTitle">服务器信息</h4>
                     </div>
                     <div class="modal-body">
                         <dl class="dl-horizontal">
-                            <dt>ip</dt><dd>{{now_slave.ip}}</dd>
-                            <dt>online</dt><dd>{{now_slave.online}}</dd>
-                            <dt>host_name</dt><dd>{{now_slave.host_name}}</dd>
-                            <dt>sys_type</dt><dd>{{now_slave.sys_type}}</dd>
-                            <dt>os_name</dt><dd>{{now_slave.os_name}}</dd>
-                            <dt>os_num</dt><dd>{{now_slave.os_num}}</dd>
-                            <dt>sys_architecture</dt><dd>{{now_slave.sys_architecture}}</dd>
-                            <dt>cpu_core_number</dt><dd>{{now_slave.cpu_core_number}}</dd>
-                            <dt>cpu_name</dt><dd>{{now_slave.cpu_name}}</dd>
-                            <dt>cpu_id</dt><dd>{{now_slave.cpu_id}}</dd>
-                            <dt>board_id</dt><dd>{{now_slave.board_id}}</dd>
-                            <dt>mem_totle</dt><dd>{{now_slave.mem_totle}}</dd>
-<!--                            <dt>disk</dt><dd>{{now_slave.disk}}</dd>-->
-                            <dt>disk_totle</dt><dd>{{now_slave.disk_totle}}</dd>
-                            <dt>now_cpu_rate</dt><dd>{{now_slave.now_cpu_rate}}</dd>
-                            <dt>now_mem_rate</dt><dd>{{now_slave.now_mem_rate}}</dd>
-                            <dt>has_docker</dt><dd>{{now_slave.has_docker}}</dd>
-                            <dt>docker_version</dt><dd>{{now_slave.docker_version}}</dd>
-                            <dt>commander_slave</dt><dd>{{now_slave.slave_version}}</dd>
-                            <dt>run_time</dt><dd>{{now_slave.run_time}} 秒</dd>
-                            <dt>ldle_time</dt><dd>{{now_slave.ldle_time}} 秒</dd>
+                            <dt>IP</dt><dd class="mono">{{now_slave.ip}}</dd>
+                            <dt>状态</dt><dd>{{now_slave.online}}</dd>
+                            <dt>主机名</dt><dd>{{now_slave.host_name}}</dd>
+                            <dt>系统类型</dt><dd>{{now_slave.sys_type}}</dd>
+                            <dt>系统版本</dt><dd>{{now_slave.os_name}} {{now_slave.os_num}}</dd>
+                            <dt>系统架构</dt><dd>{{now_slave.sys_architecture}}</dd>
+                            <dt>CPU 核心数</dt><dd>{{now_slave.cpu_core_number}}</dd>
+                            <dt>CPU 型号</dt><dd>{{now_slave.cpu_name}}</dd>
+                            <dt>CPU ID</dt><dd class="mono">{{now_slave.cpu_id}}</dd>
+                            <dt>主板 ID</dt><dd class="mono">{{now_slave.board_id}}</dd>
+                            <dt>内存总量</dt><dd>{{now_slave.mem_totle}} MB</dd>
+                            <dt>磁盘总量</dt><dd>{{now_slave.disk_totle}} MB</dd>
+                            <dt>CPU 使用率</dt><dd>{{now_slave.now_cpu_rate}}%</dd>
+                            <dt>内存使用率</dt><dd>{{now_slave.now_mem_rate}}%</dd>
+                            <dt>Docker</dt><dd>{{now_slave.has_docker}}（{{now_slave.docker_version}}）</dd>
+                            <dt>slave 版本</dt><dd>{{now_slave.slave_version}}</dd>
+                            <dt>运行时间</dt><dd>{{now_slave.run_time}} 秒</dd>
+                            <dt>空闲时间</dt><dd>{{now_slave.ldle_time}} 秒</dd>
                         </dl>
                     </div>
                     <div class="modal-footer">
@@ -219,12 +256,12 @@
 
 
         <!-- ssh 账号密码 -->
-        <div class="modal fade" id="SSHModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-target=".bs-example-modal-lg">
+        <div class="modal fade" id="SSHModal" tabindex="-1" role="dialog" aria-labelledby="sshTitle">
             <div class="modal-dialog" role="document">
-                <div class="modal-content" style="width: 900px;">
+                <div class="modal-content" style="max-width: 900px;">
                     <div class="modal-header">
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                        <h4 class="modal-title" id="myModalLabel">连接ssh</h4>
+                        <h4 class="modal-title" id="sshTitle">连接 SSH</h4>
                     </div>
                     <div class="modal-body">
                         <div class="input-group">
@@ -241,14 +278,15 @@
                             <span class="input-group-addon">User</span>
                             <input type="text" name="ssh_user" id="ssh_user" class="form-control" placeholder="" aria-describedby="basic-addon1">
                         </div>
+                        <br>
                         <div class="input-group">
                             <span class="input-group-addon">Password</span>
                             <input type="password" name="ssh_password" id="ssh_password" class="form-control" placeholder="" aria-describedby="basic-addon1">
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-default" @click="OpenWs2SSH()">登录</button>
                         <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+                        <button type="button" class="btn btn-primary" @click="OpenWs2SSH()">登录</button>
                     </div>
                 </div>
             </div>
@@ -264,7 +302,7 @@
         el: '#app',
         data: {
             url: new Url(),
-            slve_info: {},
+            slve_info: [],
             socket: {},
             now_slave: {},
         },
@@ -273,7 +311,7 @@
                 const t = this;
                 AjaxRequest(t.url.SlaveList(), {}, "GET", function(d){
                     console.log(d);
-                    t.slve_info = d.body.data;
+                    t.slve_info = d.body.data || [];
                 });
             },
             SlaveInfo: function (item){
@@ -321,11 +359,6 @@
             console.log("created");
             this.GetSlveInfo();
             WSConnectNotice();
-        },
-        computed: {
-            Width: function(val) {
-                return val + '%';
-            }
         },
         mounted:function(){
             this.timer = setInterval(() => {

@@ -1,28 +1,102 @@
 <div class="col-sm-3 col-md-2 sidebar">
     <ul class="nav nav-sidebar">
-        <li {[if eq .nav "home"]}class="active"{[end]}><a href="/home">首页</a></li>
-        <li {[if eq .nav "slave"]}class="active"{[end]}><a href="/slave/0">服务器控制</a></li>
-        <li {[if eq .nav "project"]}class="active"{[end]}><a href="/project">项目</a></li>
+        <li class="nav-group-title">导航</li>
+        <li {[if eq .nav "home"]}class="active"{[end]}>
+            <a href="/home">
+                <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+                面板
+            </a>
+        </li>
+        <li {[if eq .nav "slave"]}class="active"{[end]}>
+            <a href="/slave/0">
+                <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg>
+                服务器控制
+            </a>
+        </li>
+        <li {[if eq .nav "project"]}class="active"{[end]}>
+            <a href="/project">
+                <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="M3 13l9 5 9-5"/></svg>
+                项目
+            </a>
+        </li>
     </ul>
 
     <ul class="nav nav-sidebar">
         <li class="nav-group-title">运维</li>
-        <li {[if eq .nav "docker_manage"]}class="active"{[end]}><a class="nav-sub" href="/docker/0">Docker 管理</a></li>
-        <li {[if eq .nav "forward"]}class="active"{[end]}><a class="nav-sub" href="/forward">网络代理</a></li>
-        <li {[if eq .nav "gateway"]}class="active"{[end]}><a class="nav-sub" href="/gateway">项目网关</a></li>
-        <li {[if eq .nav "nginx_manage"]}class="active"{[end]}><a class="nav-sub" href="/nginx/0">Nginx 管理</a></li>
-        <li {[if eq .nav "env_deployed"]}class="active"{[end]}><a class="nav-sub" href="/deployed/0">软件部署</a></li>
-        <li {[if eq .nav "cache"]}class="active"{[end]}><a class="nav-sub" href="/cache">缓存</a></li>
-        <li {[if eq .nav "monitor"]}class="active"{[end]}><a class="nav-sub" href="/monitor">监控</a></li>
-        <li {[if eq .nav "task"]}class="active"{[end]}><a class="nav-sub" href="/task">记录</a></li>
-        <li {[if eq .nav "snapshot"]}class="active"{[end]}><a class="nav-sub" href="/snapshot">快照数据</a></li>
+        <li {[if eq .nav "docker_manage"]}class="active"{[end]}>
+            <a class="nav-sub" href="/docker/0">
+                <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9h16M4 15h16"/></svg>
+                Docker 管理
+            </a>
+        </li>
+        <li {[if eq .nav "forward"]}class="active"{[end]}>
+            <a class="nav-sub" href="/forward">
+                <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 13.5 0 18"/></svg>
+                网络代理
+            </a>
+        </li>
+        <li {[if eq .nav "gateway"]}class="active"{[end]}>
+            <a class="nav-sub" href="/gateway">
+                <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h11l-3-3"/><path d="M20 16H9l3 3"/></svg>
+                项目网关
+            </a>
+        </li>
+        <li {[if eq .nav "nginx_manage"]}class="active"{[end]}>
+            <a class="nav-sub" href="/nginx/0">
+                <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19V7h14v12M9 7V4h6v3"/></svg>
+                Nginx 管理
+            </a>
+        </li>
+        <li {[if eq .nav "env_deployed"]}class="active"{[end]}>
+            <a class="nav-sub" href="/deployed/0">
+                <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v10m0 0 4-4m-4 4-4-4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                软件部署
+            </a>
+        </li>
+        <li {[if eq .nav "cache"]}class="active"{[end]}>
+            <a class="nav-sub" href="/cache">
+                <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/></svg>
+                缓存
+            </a>
+        </li>
+        <li {[if eq .nav "monitor"]}class="active"{[end]}>
+            <a class="nav-sub" href="/monitor">
+                <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-6 4 3 4-7 5 4"/></svg>
+                监控
+            </a>
+        </li>
+        <li {[if eq .nav "task"]}class="active"{[end]}>
+            <a class="nav-sub" href="/task">
+                <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v5l3 2"/></svg>
+                记录
+            </a>
+        </li>
+        <li {[if eq .nav "snapshot"]}class="active"{[end]}>
+            <a class="nav-sub" href="/snapshot">
+                <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3"/></svg>
+                快照数据
+            </a>
+        </li>
     </ul>
 
     <ul class="nav nav-sidebar">
         <li class="nav-group-title">帮助</li>
-        <li><a class="nav-sub" href="/docs">使用文档</a></li>
-        <li><a class="nav-sub" href="/settings">设置</a></li>
+        <li>
+            <a class="nav-sub" href="/docs">
+                <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5h12a2 2 0 0 1 2 2v12H7a2 2 0 0 1-2-2V5Z"/><path d="M9 9h6"/></svg>
+                使用文档
+            </a>
+        </li>
+        <li>
+            <a class="nav-sub" href="/settings">
+                <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2"/></svg>
+                设置
+            </a>
+        </li>
     </ul>
 
-    <div class="sidebar-footer">Commander · 轻量 DevOps 平台</div>
+    <div class="sidebar-footer">
+        <b>轻量 DevOps 平台</b>
+        Commander · 简洁、开箱即用
+    </div>
 </div>

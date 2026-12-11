@@ -29,12 +29,14 @@ func PGIndex(c *gin.Context) {
 	// 网关数量
 	_, gateway := new(dao.DaoGateway).GetALL()
 	c.HTML(http.StatusOK, "index.html", gin.H{
-		"pgid":    utils.IDMd5(),
-		"nav":     "home",
-		"slave":   fmt.Sprintf("%d/%d", len(slaveOnline), len(slaveKey)),
-		"project": len(dockerNum),
-		"alarm":   len(alarm),
-		"gateway": len(gateway),
+		"pgid":         utils.IDMd5(),
+		"nav":          "home",
+		"slave":        fmt.Sprintf("%d/%d", len(slaveOnline), len(slaveKey)),
+		"slave_online": len(slaveOnline),
+		"slave_total":  len(slaveKey),
+		"project":      len(dockerNum),
+		"alarm":        len(alarm),
+		"gateway":      len(gateway),
 	})
 }
 

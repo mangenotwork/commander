@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>方案 B · 现代轻盈 — Commander</title>
+<style>
+* { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+:root{
+  --bg:#f6f7fa; --card:#ffffff; --line:#e9ecf2; --line2:#dfe3eb;
+  --tx:#141b26; --tx2:#3d4757; --mu:#7a8597; --mu2:#9aa3b2;
+  --pri:#4f46e5; --pri-l:#eef0ff; --ok:#12b57a; --okl:#e7f8f1;
+  --warn:#d98216; --warnl:#fdf3e3; --bad:#e0455b; --badl:#fdecef;
+  --sh:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+  --sh2:0 8px 24px rgba(16,24,40,.08);
+}
+html,body{ margin:0; padding:0; }
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:14px; line-height:1.55; color:var(--tx); background:var(--bg); min-height:100vh;
+}
+.mono{ font-family:"JetBrains Mono",Consolas,ui-monospace,SFMono-Regular,monospace; }
+
+/* top */
+.top{
+  height:60px; display:flex; align-items:center; gap:12px; padding:0 22px;
+  background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:20;
+}
+.mark{
+  width:30px; height:30px; border-radius:9px; display:grid; place-items:center;
+  background:linear-gradient(135deg,#6366f1,#3b82f6); color:#fff; font-weight:700; font-size:15px;
+  box-shadow:0 4px 12px rgba(79,70,229,.28);
+}
+.brand{ font-weight:650; font-size:16px; letter-spacing:.2px; }
+.search{
+  display:flex; align-items:center; gap:8px; margin-left:18px; height:34px; padding:0 12px;
+  width:260px; border:1px solid var(--line2); border-radius:9px; background:#fafbfd; color:var(--mu);
+  font-size:13px;
+}
+.search svg{ width:14px; height:14px; }
+.top .sp{ flex:1; }
+.tlink{ color:var(--tx2); font-size:13px; text-decoration:none; padding:6px 10px; border-radius:8px; }
+.tlink:hover{ background:#f3f5f9; }
+.avatar{
+  width:30px; height:30px; border-radius:50%; background:#eef0ff; color:var(--pri);
+  display:grid; place-items:center; font-size:12px; font-weight:600; border:1px solid #e1e4ff;
+}
+
+/* shell */
+.shell{ display:flex; align-items:flex-start; }
+.side{
+  width:236px; flex:none; padding:18px 14px 30px; background:#fff;
+  border-right:1px solid var(--line); min-height:1400px;
+}
+.grp{ font-size:10.5px; letter-spacing:.1em; color:var(--mu2); text-transform:uppercase; padding:14px 10px 6px; }
+.si{
+  display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:9px;
+  color:var(--tx2); text-decoration:none; font-size:13px; margin-bottom:2px;
+}
+.si:hover{ background:#f5f7fb; }
+.si.on{ background:var(--pri-l); color:var(--pri); font-weight:600; }
+.si svg{ width:16px; height:16px; flex:none; opacity:.75; }
+.si.on svg{ opacity:1; }
+.si .n{ margin-left:auto; font-size:10.5px; background:#f1f3f8; color:var(--mu); padding:1px 6px; border-radius:6px; }
+.si.on .n{ background:#fff; color:var(--pri); }
+.splan{
+  margin-top:20px; padding:14px; border-radius:12px; background:linear-gradient(135deg,#f4f5ff,#eef3ff);
+  border:1px solid #e4e8ff;
+}
+.splan h4{ margin:0 0 4px; font-size:12.5px; font-weight:600; color:#2f3671; }
+.splan p{ margin:0 0 10px; font-size:11.5px; color:#6b74a3; line-height:1.5; }
+.splan a{ display:inline-block; font-size:11.5px; padding:4px 10px; border-radius:7px; background:#fff; color:var(--pri);
+  border:1px solid #dfe3ff; text-decoration:none; }
+
+/* main */
+.main{ flex:1; min-width:0; padding:24px 26px 40px; }
+.phead{ display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+.phead h1{ margin:0; font-size:22px; font-weight:650; letter-spacing:-.2px; }
+.phead .sub{ color:var(--mu); font-size:12.5px; margin-top:2px; }
+.btnp{
+  height:34px; padding:0 14px; border-radius:9px; background:var(--pri); color:#fff; border:0;
+  font-size:13px; display:inline-flex; align-items:center; gap:7px; text-decoration:none; cursor:pointer;
+  box-shadow:0 2px 8px rgba(79,70,229,.25);
+}
+.btnp svg{ width:14px; height:14px; }
+.btnp.ghost{ background:#fff; color:var(--tx2); border:1px solid var(--line2); box-shadow:none; }
+
+/* kpis */
+.kpis{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+.kpi{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; box-shadow:var(--sh); }
+.kpi .row{ display:flex; align-items:flex-start; justify-content:space-between; }
+.kpi .ic{ width:36px; height:36px; border-radius:10px; display:grid; place-items:center; }
+.kpi .ic svg{ width:17px; height:17px; }
+.kpi .lab{ font-size:12.5px; color:var(--mu); margin-top:12px; }
+.kpi .val{ font-size:30px; font-weight:650; letter-spacing:-.8px; line-height:1.15; margin-top:1px; }
+.kpi .val small{ font-size:12px; color:var(--mu); font-weight:500; margin-left:6px; letter-spacing:0; }
+.chip{ font-size:11px; padding:2px 7px; border-radius:7px; font-weight:500; }
+.chip.up{ color:var(--ok); background:var(--okl); }
+.chip.dn{ color:var(--bad); background:var(--badl); }
+.chip.wn{ color:var(--warn); background:var(--warnl); }
+
+/* alarm */
+.alarm{
+  display:flex; align-items:center; gap:12px; margin-top:16px; padding:12px 16px; border-radius:12px;
+  background:var(--badl); border:1px solid #f8d9df; font-size:13px; color:#8d2230;
+}
+.alarm .ic{ width:28px; height:28px; border-radius:9px; background:#fff; display:grid; place-items:center; color:var(--bad); }
+.alarm b{ font-weight:600; }
+.alarm a{ margin-left:auto; color:var(--bad); font-size:12.5px; text-decoration:none; font-weight:500; }
+
+/* quick tiles */
+.sect{ display:flex; align-items:baseline; justify-content:space-between; margin:26px 0 12px; }
+.sect h2{ margin:0; font-size:14px; font-weight:650; }
+.sect a{ font-size:12.5px; color:var(--pri); text-decoration:none; }
+.tiles{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.tile{
+  display:flex; align-items:center; gap:11px; padding:13px 14px; border-radius:12px;
+  background:#fff; border:1px solid var(--line); box-shadow:var(--sh); text-decoration:none;
+  color:var(--tx); font-size:13px; transition:.15s;
+}
+.tile:hover{ box-shadow:var(--sh2); transform:translateY(-1px); border-color:var(--line2); }
+.tile .ic{ width:32px; height:32px; border-radius:9px; display:grid; place-items:center; flex:none; }
+.tile .ic svg{ width:15px; height:15px; }
+.tile .cv{ margin-left:auto; color:var(--mu2); font-size:14px; }
+
+/* servers grid */
+.srvs{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.srv{
+  background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 16px 14px;
+  box-shadow:var(--sh); position:relative; overflow:hidden;
+}
+.srv:before{ content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--ok); }
+.srv.off:before{ background:var(--bad); }
+.srv.off{ background:#fcfcfd; }
+.stop{ display:flex; align-items:center; gap:9px; }
+.sdot{ width:8px; height:8px; border-radius:50%; background:var(--ok); }
+.sdot.off{ background:var(--bad); }
+.sname{ font-size:16px; font-weight:650; letter-spacing:-.2px; }
+.sip{ color:var(--mu); font-size:12.5px; }
+.stop .sp{ flex:1; }
+.pill{ font-size:11px; padding:2px 8px; border-radius:20px; font-weight:500; }
+.pill.ok{ color:var(--ok); background:var(--okl); }
+.pill.bad{ color:var(--bad); background:var(--badl); }
+.meta{ display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+.tag{ font-size:11px; color:var(--mu); background:#f5f6fa; border:1px solid #eeeff4; border-radius:6px; padding:1px 7px; }
+.tag.wn{ color:var(--warn); background:var(--warnl); border-color:#f6e5c9; }
+
+.rings{ display:flex; gap:10px; margin:14px 0 12px; }
+.ring{
+  width:58px; height:58px; border-radius:50%; display:grid; place-items:center; flex:none;
+  background:conic-gradient(var(--c) calc(var(--p) * 1%), #eef0f5 0);
+  position:relative;
+}
+.ring:after{ content:""; position:absolute; inset:7px; background:#fff; border-radius:50%; }
+.ring .v{ position:relative; z-index:1; font-size:15px; font-weight:650; color:var(--tx); }
+.ring .v small{ font-size:10px; color:var(--mu); font-weight:500; }
+.rlab{ display:flex; flex-direction:column; align-items:center; gap:5px; }
+.rlab span{ font-size:11px; color:var(--mu); letter-spacing:.04em; }
+.rwrap{ flex:1; display:flex; align-items:center; gap:18px; }
+
+.acts{ display:flex; align-items:center; gap:6px; padding-top:11px; border-top:1px dashed #eef0f4; }
+.ib{
+  width:29px; height:29px; border-radius:8px; border:1px solid var(--line2); background:#fff;
+  color:var(--tx2); display:grid; place-items:center; text-decoration:none; cursor:pointer;
+}
+.ib:hover{ border-color:#c9d0dc; background:#f7f8fc; }
+.ib svg{ width:14px; height:14px; opacity:.8; }
+.ib.on{ color:var(--pri); border-color:#dfe3ff; background:#f7f8ff; }
+.acts .sp{ flex:1; }
+.ib.txt{ width:auto; padding:0 9px; font-size:11.5px; letter-spacing:.2px; }
+.ib.dan{ color:var(--bad); border-color:#f6dbe0; background:#fef7f8; }
+.ib.off{ opacity:.4; }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="mark">C</div>
+  <span class="brand">Commander</span>
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    搜索服务器 / 项目 / 容器
+  </div>
+  <span class="sp"></span>
+  <a class="tlink" href="#">使用文档</a>
+  <a class="tlink" href="#">设置</a>
+  <div class="avatar">M</div>
+</div>
+
+<div class="shell">
+  <aside class="side">
+    <div class="grp">导航</div>
+    <a class="si on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>面板</a>
+    <a class="si" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg>服务器控制<span class="n">4</span></a>
+    <a class="si" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="M3 13l9 5 9-5"/></svg>项目<span class="n">12</span></a>
+
+    <div class="grp">运维</div>
+    <a class="si" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9h16M4 15h16"/></svg>Docker 管理</a>
+    <a class="si" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 13.5 0 18"/></svg>网络代理</a>
+    <a class="si" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h11l-3-3"/><path d="M20 16H9l3 3"/></svg>项目网关</a>
+    <a class="si" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19V7h14v12M9 7V4h6v3"/></svg>Nginx 管理</a>
+    <a class="si" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v10m0 0 4-4m-4 4-4-4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>软件部署</a>
+    <a class="si" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/></svg>缓存</a>
+    <a class="si" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-6 4 3 4-7 5 4"/></svg>监控<span class="n">3</span></a>
+    <a class="si" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v5l3 2"/></svg>记录</a>
+    <a class="si" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3"/></svg>快照数据</a>
+
+    <div class="grp">帮助</div>
+    <a class="si" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5h12a2 2 0 0 1 2 2v12H7a2 2 0 0 1-2-2V5Z"/><path d="M9 9h6"/></svg>使用文档</a>
+    <a class="si" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2"/></svg>设置</a>
+
+    <div class="splan">
+      <h4>升级到 v1.3</h4>
+      <p>新增离线服务器快照归档与批量部署能力。</p>
+      <a href="#">查看更新</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="phead">
+      <div>
+        <h1>面板</h1>
+        <div class="sub">3 台在线 · 1 台离线 · 60 秒自动刷新</div>
+      </div>
+      <div style="display:flex;gap:9px">
+        <a class="btnp ghost" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/></svg>刷新</a>
+        <a class="btnp" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>添加服务器</a>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="row">
+          <div class="ic" style="background:#eef0ff;color:#4f46e5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg></div>
+          <span class="chip up">3 在线</span>
+        </div>
+        <div class="lab">服务器</div>
+        <div class="val">4</div>
+      </div>
+      <div class="kpi">
+        <div class="row">
+          <div class="ic" style="background:#e8f8f2;color:#12b57a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="M3 13l9 5 9-5"/></svg></div>
+          <span class="chip up">↑ 2 本周</span>
+        </div>
+        <div class="lab">项目</div>
+        <div class="val">12</div>
+      </div>
+      <div class="kpi">
+        <div class="row">
+          <div class="ic" style="background:#fdecef;color:#e0455b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4 2.5 20h19L12 4Z"/><path d="M12 10v4m0 3v1"/></svg></div>
+          <span class="chip dn">2 待处理</span>
+        </div>
+        <div class="lab">报警</div>
+        <div class="val">3</div>
+      </div>
+      <div class="kpi">
+        <div class="row">
+          <div class="ic" style="background:#f4edff;color:#8b5cf6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h11l-3-3"/><path d="M20 16H9l3 3"/></svg></div>
+          <span class="chip wn">19 条规则</span>
+        </div>
+        <div class="lab">网关</div>
+        <div class="val">7</div>
+      </div>
+    </div>
+
+    <div class="alarm">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4 2.5 20h19L12 4Z"/><path d="M12 10v4m0 3v1"/></svg></span>
+      <span><b>node2</b> 已离线 4 分 12 秒　·　<b>node1</b> CPU 持续超过 90%</span>
+      <a href="#">查看监控 →</a>
+    </div>
+
+    <div class="sect"><h2>快捷入口</h2><a href="#">自定义</a></div>
+    <div class="tiles">
+      <a class="tile" href="#"><span class="ic" style="background:#eef0ff;color:#4f46e5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9h16M4 15h16"/></svg></span>Docker 管理<span class="cv">›</span></a>
+      <a class="tile" href="#"><span class="ic" style="background:#e8f8f2;color:#12b57a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 13.5 0 18"/></svg></span>网络代理<span class="cv">›</span></a>
+      <a class="tile" href="#"><span class="ic" style="background:#f4edff;color:#8b5cf6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h11l-3-3"/><path d="M20 16H9l3 3"/></svg></span>项目网关<span class="cv">›</span></a>
+      <a class="tile" href="#"><span class="ic" style="background:#fdf3e3;color:#d98216"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v10m0 0 4-4m-4 4-4-4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span>软件部署<span class="cv">›</span></a>
+      <a class="tile" href="#"><span class="ic" style="background:#eef0ff;color:#4f46e5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v5l3 2"/></svg></span>快照数据<span class="cv">›</span></a>
+      <a class="tile" href="#"><span class="ic" style="background:#e8f8f2;color:#12b57a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-6 4 3 4-7 5 4"/></svg></span>监控<span class="cv">›</span></a>
+      <a class="tile" href="#"><span class="ic" style="background:#fdf3e3;color:#d98216"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5h12a2 2 0 0 1 2 2v12H7a2 2 0 0 1-2-2V5Z"/><path d="M9 9h6"/></svg></span>使用文档<span class="cv">›</span></a>
+      <a class="tile" href="#"><span class="ic" style="background:#eef0ff;color:#4f46e5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2"/></svg></span>设置<span class="cv">›</span></a>
+    </div>
+
+    <div class="sect"><h2>服务器</h2><a href="#">全部服务器 →</a></div>
+    <div class="srvs">
+
+      <div class="srv">
+        <div class="stop">
+          <span class="sdot"></span><span class="sname">master1</span>
+          <span class="sip mono">192.168.0.190</span>
+          <span class="sp"></span><span class="pill ok">在线</span>
+        </div>
+        <div class="meta"><span class="tag">linux / amd64</span><span class="tag">slave v1.2.0</span><span class="tag">Docker 20.10.11</span><span class="tag">已运行 14 天</span></div>
+        <div class="rings">
+          <div class="rwrap">
+            <div class="rlab"><div class="ring" style="--p:9;--c:#12b57a"><span class="v">9<small>%</small></span></div><span>CPU</span></div>
+            <div class="rlab"><div class="ring" style="--p:12;--c:#4f46e5"><span class="v">12<small>%</small></span></div><span>内存</span></div>
+            <div class="rlab"><div class="ring" style="--p:34;--c:#8b5cf6"><span class="v">34<small>%</small></span></div><span>磁盘</span></div>
+          </div>
+        </div>
+        <div class="acts">
+          <a class="ib" href="#" title="配置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2.4"/><path d="M12 4v2m0 12v2M4 12h2m12 0h2"/></svg></a>
+          <a class="ib" href="#" title="控制台"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v13H4zM8 7V4h8v3"/></svg></a>
+          <a class="ib" href="#" title="终端"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 21h10M8 10l2.5 2.5L8 15m5 0h4"/></svg></a>
+          <a class="ib" href="#" title="监控"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-6 4 3 4-7 5 4"/></svg></a>
+          <a class="ib" href="#" title="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h6l2 2h8v9H4z"/></svg></a>
+          <a class="ib txt" href="#" title="Docker">Docker</a>
+          <a class="ib txt" href="#" title="Nginx">Nginx</a>
+          <span class="sp"></span>
+          <a class="ib off" href="#" title="在线服务器不可删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V5h6v2m-8 2v11h10V9"/></svg></a>
+        </div>
+      </div>
+
+      <div class="srv">
+        <div class="stop">
+          <span class="sdot"></span><span class="sname">node1</span>
+          <span class="sip mono">192.168.0.191</span>
+          <span class="sp"></span><span class="pill ok">在线</span>
+        </div>
+        <div class="meta"><span class="tag">linux / amd64</span><span class="tag">slave v1.2.0</span><span class="tag wn">CPU 偏高</span><span class="tag">已运行 8 天</span></div>
+        <div class="rings">
+          <div class="rwrap">
+            <div class="rlab"><div class="ring" style="--p:47;--c:#12b57a"><span class="v">47<small>%</small></span></div><span>CPU</span></div>
+            <div class="rlab"><div class="ring" style="--p:63;--c:#4f46e5"><span class="v">63<small>%</small></span></div><span>内存</span></div>
+            <div class="rlab"><div class="ring" style="--p:71;--c:#8b5cf6"><span class="v">71<small>%</small></span></div><span>磁盘</span></div>
+          </div>
+        </div>
+        <div class="acts">
+          <a class="ib" href="#" title="配置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2.4"/><path d="M12 4v2m0 12v2M4 12h2m12 0h2"/></svg></a>
+          <a class="ib" href="#" title="控制台"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v13H4zM8 7V4h8v3"/></svg></a>
+          <a class="ib" href="#" title="终端"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 21h10M8 10l2.5 2.5L8 15m5 0h4"/></svg></a>
+          <a class="ib" href="#" title="监控"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-6 4 3 4-7 5 4"/></svg></a>
+          <a class="ib" href="#" title="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h6l2 2h8v9H4z"/></svg></a>
+          <a class="ib txt" href="#" title="Docker">Docker</a>
+          <a class="ib txt" href="#" title="Nginx">Nginx</a>
+          <span class="sp"></span>
+          <a class="ib off" href="#" title="在线服务器不可删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V5h6v2m-8 2v11h10V9"/></svg></a>
+        </div>
+      </div>
+
+      <div class="srv off">
+        <div class="stop">
+          <span class="sdot off"></span><span class="sname">node2</span>
+          <span class="sip mono">192.168.0.192</span>
+          <span class="sp"></span><span class="pill bad">离线</span>
+        </div>
+        <div class="meta"><span class="tag">linux / amd64</span><span class="tag">slave v1.1.8</span><span class="tag wn">未安装 Docker</span><span class="tag">最后在线 4 分钟前</span></div>
+        <div class="rings">
+          <div class="rwrap">
+            <div class="rlab"><div class="ring" style="--p:0;--c:#c8ccd6"><span class="v" style="color:#9aa3b2">—</span></div><span>CPU</span></div>
+            <div class="rlab"><div class="ring" style="--p:0;--c:#c8ccd6"><span class="v" style="color:#9aa3b2">—</span></div><span>内存</span></div>
+            <div class="rlab"><div class="ring" style="--p:0;--c:#c8ccd6"><span class="v" style="color:#9aa3b2">—</span></div><span>磁盘</span></div>
+          </div>
+        </div>
+        <div class="acts">
+          <a class="ib" href="#" title="配置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2.4"/><path d="M12 4v2m0 12v2M4 12h2m12 0h2"/></svg></a>
+          <a class="ib" href="#" title="控制台"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v13H4zM8 7V4h8v3"/></svg></a>
+          <a class="ib" href="#" title="监控"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-6 4 3 4-7 5 4"/></svg></a>
+          <a class="ib" href="#" title="快照"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3"/></svg></a>
+          <span class="sp"></span>
+          <a class="ib dan" href="#" title="删除服务器"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V5h6v2m-8 2v11h10V9"/></svg></a>
+        </div>
+      </div>
+
+      <div class="srv">
+        <div class="stop">
+          <span class="sdot"></span><span class="sname">win-node3</span>
+          <span class="sip mono">192.168.0.193</span>
+          <span class="sp"></span><span class="pill ok">在线</span>
+        </div>
+        <div class="meta"><span class="tag">windows / amd64</span><span class="tag">slave v1.2.0</span><span class="tag">Docker 24.0</span><span class="tag">已运行 3 天</span></div>
+        <div class="rings">
+          <div class="rwrap">
+            <div class="rlab"><div class="ring" style="--p:22;--c:#12b57a"><span class="v">22<small>%</small></span></div><span>CPU</span></div>
+            <div class="rlab"><div class="ring" style="--p:38;--c:#4f46e5"><span class="v">38<small>%</small></span></div><span>内存</span></div>
+            <div class="rlab"><div class="ring" style="--p:52;--c:#8b5cf6"><span class="v">52<small>%</small></span></div><span>磁盘</span></div>
+          </div>
+        </div>
+        <div class="acts">
+          <a class="ib" href="#" title="配置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2.4"/><path d="M12 4v2m0 12v2M4 12h2m12 0h2"/></svg></a>
+          <a class="ib" href="#" title="控制台"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v13H4zM8 7V4h8v3"/></svg></a>
+          <a class="ib" href="#" title="终端"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 21h10M8 10l2.5 2.5L8 15m5 0h4"/></svg></a>
+          <a class="ib" href="#" title="监控"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-6 4 3 4-7 5 4"/></svg></a>
+          <a class="ib" href="#" title="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h6l2 2h8v9H4z"/></svg></a>
+          <a class="ib txt" href="#" title="Docker">Docker</a>
+          <a class="ib txt" href="#" title="Nginx">Nginx</a>
+          <span class="sp"></span>
+          <a class="ib off" href="#" title="在线服务器不可删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V5h6v2m-8 2v11h10V9"/></svg></a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+</body>
+</html>

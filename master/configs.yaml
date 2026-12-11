@@ -19,8 +19,8 @@ jwt:
 # data 常规数据持久化
 # performance 性能采集持久化
 dbPath:
-  data: "/media/ManGe/fe3b15b2-5de5-42d6-98ce-ed93b8af992b/master_db/data.db"
-  performance: "/media/ManGe/fe3b15b2-5de5-42d6-98ce-ed93b8af992b/master_db/performance.db"
+  data: "D:/commander/master_db/data.db"
+  performance: "D:/commander/master_db/performance.db"
 # 安全策略
 # passwordExpireDays 密码有效期（天），0 表示不强制轮换
 # loginFailLimit    登录失败阈值（次）

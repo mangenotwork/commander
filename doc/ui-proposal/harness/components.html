@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>Commander · 共享组件样式核对</title>
+    <link href="../../../master/static/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../../../master/static/css/commander.css" rel="stylesheet">
+    <style>
+        body { padding-top: 16px; }
+        .col-md-10-like { max-width: 1120px; margin: 0 auto; padding: 0 24px 48px; }
+    </style>
+</head>
+<body>
+<div class="col-md-10-like">
+
+    <div class="page-head">
+        <h4 class="page-title">设置 <small>共享组件核对</small></h4>
+        <div class="page-actions">
+            <button class="btn btn-default" type="button">刷新</button>
+            <button class="btn btn-primary" type="button">主操作</button>
+            <button class="btn btn-danger" type="button">危险操作</button>
+        </div>
+    </div>
+
+    <div class="alert alert-danger">danger：无法连接到 master，请检查网络。</div>
+    <div class="alert alert-warning">warning：该服务器不是最新版本，建议升级 slave。</div>
+    <div class="alert alert-success">success：配置已保存。</div>
+    <div class="alert alert-info">info：端口转发规则将在 5 秒后生效。</div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="panel-plain">
+                <h5>账号安全</h5>
+                <dl class="dl-horizontal">
+                    <dt>账号</dt><dd>admin</dd>
+                    <dt>密码状态</dt><dd><span class="label label-success">正常</span></dd>
+                    <dt>上次修改</dt><dd>2026-11-20 10:12</dd>
+                    <dt>密码有效期</dt><dd>30 天轮换</dd>
+                </dl>
+                <a class="btn btn-default" href="#">修改密码</a>
+                <div class="form-help">修改密码后其它已登录会话的令牌会失效。</div>
+            </div>
+
+            <div class="panel-plain">
+                <h5>表单控件</h5>
+                <div class="form-group">
+                    <label>服务器名称</label>
+                    <input type="text" class="form-control" placeholder="例如 master1">
+                </div>
+                <div class="form-group">
+                    <label>系统类型</label>
+                    <select class="form-control">
+                        <option>linux / amd64</option>
+                        <option>windows / amd64</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <span class="input-group-addon">IP</span>
+                    <input type="text" class="form-control" placeholder="10.0.40.203">
+                    <span class="input-group-btn">
+                        <button class="btn btn-default" type="button">添加</button>
+                    </span>
+                </div>
+                <div class="form-help">白名单为空表示不启用。</div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="panel-plain">
+                <h5>状态标签与进度</h5>
+                <p>
+                    <span class="label label-success">在线</span>
+                    <span class="label label-danger">离线</span>
+                    <span class="label label-warning">CPU 偏高</span>
+                    <span class="label label-info">运行中</span>
+                    <span class="label label-primary">已部署</span>
+                    <span class="label label-default">linux</span>
+                </p>
+                <div class="progress">
+                    <div class="progress-bar" style="width: 9%">9%</div>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar progress-bar-info" style="width: 47%">47%</div>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar progress-bar-warning" style="width: 78%">78%</div>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar progress-bar-success" style="width: 100%">100%</div>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <button class="btn btn-default btn-xs" type="button">xs</button>
+                <button class="btn btn-default btn-sm" type="button">sm</button>
+                <button class="btn btn-default" type="button">默认</button>
+                <button class="btn btn-default btn-lg" type="button">lg</button>
+                <button class="btn btn-primary btn-sm" type="button">主要</button>
+                <button class="btn btn-default disabled" type="button">禁用</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-head" style="margin-top: 10px;">
+        <h4 class="page-title">容器列表 <small>表格样式</small></h4>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+            <tr>
+                <th>容器名称</th>
+                <th>镜像</th>
+                <th>服务器</th>
+                <th>状态</th>
+                <th style="width: 170px;">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>project-api</td>
+                <td class="mono">api:2026.12</td>
+                <td class="mono">192.168.0.191</td>
+                <td><span class="label label-success">运行中</span></td>
+                <td>
+                    <button class="btn btn-default btn-sm" type="button">日志</button>
+                    <button class="btn btn-default btn-sm" type="button">重启</button>
+                </td>
+            </tr>
+            <tr>
+                <td>redis-1</td>
+                <td class="mono">redis:7.2</td>
+                <td class="mono">192.168.0.190</td>
+                <td><span class="label label-success">运行中</span></td>
+                <td>
+                    <button class="btn btn-default btn-sm" type="button">日志</button>
+                    <button class="btn btn-default btn-sm" type="button">重启</button>
+                </td>
+            </tr>
+            <tr>
+                <td>web-nginx</td>
+                <td class="mono">nginx:1.25</td>
+                <td class="mono">192.168.0.193</td>
+                <td><span class="label label-warning">重启中</span></td>
+                <td>
+                    <button class="btn btn-default btn-sm" type="button">日志</button>
+                    <button class="btn btn-default btn-sm" type="button">重启</button>
+                </td>
+            </tr>
+            <tr>
+                <td>worker-2</td>
+                <td class="mono">worker:2026.12</td>
+                <td class="mono">192.168.0.192</td>
+                <td><span class="label label-danger">已停止</span></td>
+                <td>
+                    <button class="btn btn-default btn-sm" type="button">日志</button>
+                    <button class="btn btn-default btn-sm" type="button">重启</button>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-responsive" style="margin-top: 12px;">
+        <table class="table">
+            <thead><tr><th>IP / CIDR</th><th style="width: 90px;">操作</th></tr></thead>
+            <tbody>
+            <tr><td colspan="2" class="table-empty">未配置白名单（不限制登录 IP）</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>
