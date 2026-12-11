@@ -12,6 +12,7 @@ import (
 	"github.com/mangenotwork/commander/master/cron"
 	"github.com/mangenotwork/commander/master/dao"
 	"github.com/mangenotwork/commander/master/http_server"
+	"github.com/mangenotwork/commander/master/raftcluster"
 	"github.com/mangenotwork/commander/master/udp_server"
 )
 
@@ -23,6 +24,13 @@ func main() {
 	// 初始化 UDP 通讯加密。必须在 UDP 服务启动前完成。
 	if err := initCrypto(); err != nil {
 		logger.Error("UDP 加密初始化失败，服务终止: ", err)
+		panic(err)
+	}
+
+	// 初始化 Raft 集群。必须在 DBInit 之后、UDP/HTTP 服务启动之前。
+	// 成功后把 raft 实例注入 dao，使所有写操作经 Raft 复制。
+	if err := initRaft(); err != nil {
+		logger.Error("Raft 集群初始化失败，服务终止: ", err)
 		panic(err)
 	}
 	logger.Info("启动服务......")
@@ -55,6 +63,31 @@ func main() {
 
 	select {}
 
+}
+
+// initRaft 从 configs.yaml 的 raft 段初始化集群，并把提交器注入 dao。
+func initRaft() error {
+	c := conf.MasterConf.Raft
+	if c == nil || !c.Enable {
+		return nil // 未启用则保持单机模式
+	}
+	cluster, err := raftcluster.Init(raftcluster.Config{
+		Enabled:           c.Enable,
+		NodeID:            c.NodeID,
+		BindAddr:          c.BindAddr,
+		Advertise:         c.Advertise,
+		Peers:             c.Peers,
+		RaftDir:           c.RaftDir,
+		LeaderHTTP:        c.LeaderHTTP,
+		Bootstrap:         c.Bootstrap,
+		SnapshotThreshold: c.SnapshotThreshold,
+	})
+	if err != nil {
+		return err
+	}
+	// 注入 dao 作为写提交器；Follower 的写会被拒绝并由 Web 层重定向到 Leader。
+	dao.SetSubmitter(cluster)
+	return nil
 }
 
 // initCrypto 从 configs.yaml 的 crypto 段初始化 UDP 加密层。

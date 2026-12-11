@@ -2,9 +2,9 @@ package dao
 
 import (
 	"encoding/json"
+	"github.com/boltdb/bolt"
 	"github.com/mangenotwork/commander/common/entity"
 	"github.com/mangenotwork/commander/common/logger"
-	"github.com/boltdb/bolt"
 )
 
 // 网络代理 网络转发的数据持久化

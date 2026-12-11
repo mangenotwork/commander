@@ -2,7 +2,6 @@ package dao
 
 import (
 	"encoding/json"
-	"fmt"
 	"sync"
 	"time"
 
@@ -132,46 +131,19 @@ func CreatePerformanceTable(table string) {
 	}
 }
 
-// ClearTable 清空（删除）一个表
+// ClearTable 清空（删除）一个表（集群模式下经 Raft 提交）
 func ClearTable(table string) error {
-	db := OpenDB()
-	return db.Update(func(tx *bolt.Tx) error {
-		return tx.DeleteBucket([]byte(table))
-	})
+	return submitOrLocal(&LogCommand{Op: OpDeleteBucket, Bucket: table})
 }
 
-// Delete 删除一个 key
+// Delete 删除一个 key（集群模式下经 Raft 提交）
 func Delete(table, key string) error {
-	db := OpenDB()
-	if db == nil {
-		logger.Error("OpenDB is fail.")
-		return fmt.Errorf("OpenDB is fail.")
-	}
-	return db.Update(func(tx *bolt.Tx) error {
-		b := tx.Bucket([]byte(table))
-		if b == nil {
-			logger.Error("未获取到表 ", table)
-			return fmt.Errorf("未获取到表 %s", table)
-		}
-		return b.Delete([]byte(key))
-	})
+	return submitOrLocal(&LogCommand{Op: OpDelete, Bucket: table, Key: key})
 }
 
-// PerformanceDelete 删除性能表中的一个 key
+// PerformanceDelete 删除性能表中的一个 key（集群模式下经 Raft 提交）
 func PerformanceDelete(table, key string) error {
-	db := OpenPerformanceDB()
-	if db == nil {
-		logger.Error("OpenPerformanceDB is fail.")
-		return fmt.Errorf("OpenPerformanceDB is fail.")
-	}
-	return db.Update(func(tx *bolt.Tx) error {
-		b := tx.Bucket([]byte(table))
-		if b == nil {
-			logger.Error("未获取到表 ", table)
-			return fmt.Errorf("未获取到表 %s", table)
-		}
-		return b.Delete([]byte(key))
-	})
+	return submitOrLocal(&LogCommand{Op: OpPerfDelete, Bucket: table, Key: key})
 }
 
 // PerformanceDeleteKeys 批量删除性能表中的一个或多个 key。
@@ -181,39 +153,16 @@ func PerformanceDeleteKeys(table string, keys []string) error {
 	if len(keys) == 0 {
 		return nil
 	}
-	db := OpenPerformanceDB()
-	if db == nil {
-		logger.Error("OpenPerformanceDB is fail.")
-		return fmt.Errorf("OpenPerformanceDB is fail.")
-	}
-	return db.Update(func(tx *bolt.Tx) error {
-		b := tx.Bucket([]byte(table))
-		if b == nil {
-			return fmt.Errorf("未获取到表 %s", table)
-		}
-		for _, key := range keys {
-			if err := b.Delete([]byte(key)); err != nil {
-				return err
-			}
-		}
-		return nil
-	})
+	return submitOrLocal(&LogCommand{Op: OpPerfDeleteKeys, Bucket: table, Keys: keys})
 }
 
-// Set 写入 JSON 数据
+// Set 写入 JSON 数据（集群模式下经 Raft 提交）
 func Set(table, key string, data interface{}) error {
 	value, err := utils.Any2JsonB(data)
 	if err != nil {
 		return err
 	}
-	db := OpenDB()
-	return db.Update(func(tx *bolt.Tx) error {
-		b := tx.Bucket([]byte(table))
-		if b == nil {
-			return fmt.Errorf("未获取到表 %s", table)
-		}
-		return b.Put([]byte(key), value)
-	})
+	return submitOrLocal(&LogCommand{Op: OpPut, Bucket: table, Key: key, Value: value})
 }
 
 // Get 读取 JSON 数据

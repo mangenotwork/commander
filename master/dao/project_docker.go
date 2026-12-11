@@ -58,29 +58,13 @@ func (dao *DaoProjectDocker) Delete(key string) error {
 var ProjectDockerContainerBucketName = "ProjectDockerContainer_%s" // %s 是项目
 
 func (dao *DaoProjectDocker) SetProjectDockerContainer(project, containerId string, value *entity.DockerContainerDeploy) error {
-	db := OpenDB()
-	var err error
-	return db.Update(func(tx *bolt.Tx) error {
-		bkName := fmt.Sprintf(ProjectDockerContainerBucketName, project)
-		b := tx.Bucket([]byte(bkName))
-		logger.Info("SetPerformance b = ", b)
-		if b == nil {
-			b, err = tx.CreateBucket([]byte(bkName))
-			if err != nil {
-				logger.Error("create the bucket [%s] failed! %v\n", bkName, err)
-				return err
-			}
-		}
-		if b != nil {
-			valueB, valueErr := utils.Any2JsonB(value)
-			if valueErr != nil {
-				logger.Error("put the data of new block into Dbfailed! %v\n", valueErr)
-				return valueErr
-			}
-			return b.Put([]byte(containerId), valueB)
-		}
-		return nil
-	})
+	bkName := fmt.Sprintf(ProjectDockerContainerBucketName, project)
+	valueB, err := utils.Any2JsonB(value)
+	if err != nil {
+		logger.Error("put the data of new block into Dbfailed! %v\n", err)
+		return err
+	}
+	return submitOrLocal(&LogCommand{Op: OpPut, Bucket: bkName, Key: containerId, Value: valueB})
 }
 
 func (dao *DaoProjectDocker) GetProjectDockerContainer(project string) ([]*entity.DockerContainerDeploy, []string, error) {
@@ -110,14 +94,6 @@ func (dao *DaoProjectDocker) GetProjectDockerContainer(project string) ([]*entit
 }
 
 func (dao *DaoProjectDocker) DelProjectDockerContainer(project, containerId string) error {
-	db := OpenDB()
 	bkName := fmt.Sprintf(ProjectDockerContainerBucketName, project)
-	return db.Update(func(tx *bolt.Tx) error {
-		b := tx.Bucket([]byte(bkName))
-		if err := b.Delete([]byte(containerId)); err != nil {
-			logger.Info("你要删除的key不存在")
-			return err
-		}
-		return nil
-	})
+	return submitOrLocal(&LogCommand{Op: OpDelete, Bucket: bkName, Key: containerId})
 }

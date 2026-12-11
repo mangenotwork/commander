@@ -47,3 +47,28 @@ crypto:
   mode: strict
   secret: "commander"
   timeWindow: 60
+
+# ============================================================
+# master 集群（Raft）—— 默认关闭，单机部署无需修改
+# 启用后：所有持久化写操作经 Raft 复制到多数派；非 Leader 的
+# Web 请求会 307 重定向到 Leader；slave 通过 VIP 只连 Leader。
+#
+# 三节点示例（每节点仅 nodeId/bindAddr/advertise/leaderHttp 不同）：
+#   nodeId: m1, bindAddr: 0.0.0.0:8300, advertise: 10.0.40.201:8300,
+#   leaderHttp: 10.0.40.201:18888, bootstrap: true
+#   peers 三节点保持一致：
+#     peers:
+#       - "m1/10.0.40.201:8300@10.0.40.201:18888"
+#       - "m2/10.0.40.202:8300@10.0.40.202:18888"
+#       - "m3/10.0.40.203:8300@10.0.40.203:18888"
+# ============================================================
+raft:
+  enable: false
+  nodeId: "m1"
+  bindAddr: "0.0.0.0:8300"
+  advertise: ""
+  peers: []
+  raftDir: "./raft_data"
+  leaderHttp: ""
+  bootstrap: false
+  snapshotThreshold: 8192

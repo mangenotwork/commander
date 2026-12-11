@@ -20,6 +20,10 @@ import (
 func ClearPerformance() {
 	for {
 		time.Sleep(100 * time.Second)
+		// 集群模式下仅 Leader 执行写型清理任务，Follower 跳过
+		if !dao.CanWriteLocal() {
+			continue
+		}
 		logger.Info("开始清理旧的 performance 数据 ")
 		// 按梯度清理
 		logger.Info("清理 一年前的数据 每天保留一条")

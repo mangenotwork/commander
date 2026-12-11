@@ -18,33 +18,17 @@ var PerformanceBucketName = "Performance_%s"
 type DaoPerformance struct {
 }
 
-// SetPerformance 保存性能采集数据
+// SetPerformance 保存性能采集数据（集群模式下经 Raft 提交）
 func (*DaoPerformance) SetPerformance(slave string, value *entity.SlavePerformance) error {
-	db := OpenPerformanceDB()
-	var err error
-	return db.Update(func(tx *bolt.Tx) error {
-		bkName := fmt.Sprintf(PerformanceBucketName, slave)
-		b := tx.Bucket([]byte(bkName))
-		//logger.Info("SetPerformance b = ", b)
-		if b == nil {
-			b, err = tx.CreateBucket([]byte(bkName))
-			if err != nil {
-				logger.Info("create the bucket [%s] failed! %v\n", bkName, err)
-				return err
-			}
-		}
-		if b != nil {
-			timeStamp := utils.NowTimeStr()
-			value.TimeStamp = timeStamp
-			valueB, valueErr := utils.Any2JsonB(value)
-			if valueErr != nil {
-				logger.Info("put the data of new block into Dbfailed! %v\n", valueErr)
-				return valueErr
-			}
-			return b.Put([]byte(timeStamp), valueB)
-		}
-		return nil
-	})
+	bkName := fmt.Sprintf(PerformanceBucketName, slave)
+	timeStamp := utils.NowTimeStr()
+	value.TimeStamp = timeStamp
+	valueB, err := utils.Any2JsonB(value)
+	if err != nil {
+		logger.Info("put the data of new block into Dbfailed! %v\n", err)
+		return err
+	}
+	return submitOrLocal(&LogCommand{Op: OpPerfPut, Bucket: bkName, Key: timeStamp, Value: valueB})
 }
 
 func (dao *DaoPerformance) Del(slave string, key string) error {
@@ -63,16 +47,10 @@ func (dao *DaoPerformance) DelKeys(slave string, keys []string) error {
 	return PerformanceDeleteKeys(bkName, keys)
 }
 
-// DeleteAll 删除某个 slave 的整个性能数据 bucket（删除服务器时清理）
+// DeleteAll 删除某个 slave 的整个性能数据 bucket（集群模式下经 Raft 提交）
 func (dao *DaoPerformance) DeleteAll(slave string) error {
-	db := OpenPerformanceDB()
 	bkName := fmt.Sprintf(PerformanceBucketName, slave)
-	return db.Update(func(tx *bolt.Tx) error {
-		if tx.Bucket([]byte(bkName)) == nil {
-			return nil
-		}
-		return tx.DeleteBucket([]byte(bkName))
-	})
+	return submitOrLocal(&LogCommand{Op: OpPerfDeleteBucket, Bucket: bkName})
 }
 
 // GetPerformanceMinute 指定时间段获取

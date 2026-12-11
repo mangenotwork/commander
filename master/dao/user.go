@@ -2,10 +2,10 @@ package dao
 
 import (
 	"encoding/json"
+	"github.com/boltdb/bolt"
 	"github.com/mangenotwork/commander/common/entity"
 	"github.com/mangenotwork/commander/common/logger"
 	"github.com/mangenotwork/commander/common/utils"
-	"github.com/boltdb/bolt"
 )
 
 const TABLE_User = "user"
@@ -17,17 +17,7 @@ func (dao *DaoUser) Set(data *entity.User) error {
 	if err != nil {
 		return err
 	}
-	db := OpenDB()
-	return db.Update(func(tx *bolt.Tx) error {
-		b := tx.Bucket([]byte(TABLE_User))
-		if b != nil {
-			err = b.Put([]byte("user"), value)
-			if err != nil {
-				return err
-			}
-		}
-		return nil
-	})
+	return submitOrLocal(&LogCommand{Op: OpPut, Bucket: TABLE_User, Key: "user", Value: value})
 }
 
 func (dao *DaoUser) Get() (*entity.User, error) {
@@ -47,17 +37,7 @@ func (dao *DaoUser) SetWhiteIP(ip string) error {
 	if err != nil {
 		return err
 	}
-	db := OpenDB()
-	return db.Update(func(tx *bolt.Tx) error {
-		b := tx.Bucket([]byte(TABLE_User))
-		if b != nil {
-			err = b.Put([]byte("white"), value)
-			if err != nil {
-				return err
-			}
-		}
-		return nil
-	})
+	return submitOrLocal(&LogCommand{Op: OpPut, Bucket: TABLE_User, Key: "white", Value: value})
 }
 
 // GetWhite 获取白名单

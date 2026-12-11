@@ -1,14 +1,23 @@
 package routers
 
 import (
+	"github.com/gin-gonic/gin"
+
 	"github.com/mangenotwork/commander/master/handler"
+	"github.com/mangenotwork/commander/master/raftcluster"
 )
 
 func V1() {
 
-	v1 := Router.Group("", HttpMiddleware())
+	// 集群模式：非 Leader 节点重定向到 Leader（须在业务路由之前）
+	v1 := Router.Group("", HttpMiddleware(), LeaderRedirect())
 
 	// ========================================================================================== pg (页面)
+	// 集群状态接口（本地可读，不重定向）
+	v1.GET("/raft/status", func(c *gin.Context) {
+		c.JSON(200, raftcluster.Global().Stats())
+	})
+
 	v1.GET("/", handler.PGLogin)                                                // 登录页面
 	v1.GET("/docs", handler.PGDocs)                                             // 使用文档（未登录可访问）
 	v1.POST("/register", handler.Register)                                      // 注册（首次创建账号）

@@ -17,6 +17,11 @@ import (
 // 审计日志保留天数来自 configs.yaml 的 security.auditRetentionDays。
 func ClearOperate() {
 	for {
+		// 集群模式下仅 Leader 执行写型清理任务，Follower 跳过
+		if !dao.CanWriteLocal() {
+			time.Sleep(6 * time.Hour)
+			continue
+		}
 		days := conf.MasterSecurity().AuditRetentionDays
 		if days > 0 {
 			n := new(dao.DaoOperate).Cleanup(days)

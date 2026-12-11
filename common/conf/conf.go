@@ -23,6 +23,7 @@ type masterConfigs struct {
 	DBPath     *DBPath         `yaml:"dbPath"`
 	Security   *SecurityConfig `yaml:"security"`
 	Crypto     *CryptoConfig   `yaml:"crypto"`
+	Raft       *RaftConfig     `yaml:"raft"`
 }
 
 // slaveConfigs slave 配置
@@ -42,6 +43,19 @@ type CryptoConfig struct {
 	Secret     string `yaml:"secret"`     // 32 字节的 hex 或 base64
 	SlaveID    string `yaml:"slaveId"`    // 仅 slave 需要，作为 KeyID 参与认证
 	TimeWindow int    `yaml:"timeWindow"` // 防重放时间窗（秒），默认 60
+}
+
+// RaftConfig master 集群（Raft）配置，仅 master 使用。
+type RaftConfig struct {
+	Enable            bool     `yaml:"enable"`            // 是否启用集群模式
+	NodeID            string   `yaml:"nodeId"`            // 本节点唯一 ID
+	BindAddr          string   `yaml:"bindAddr"`          // raft 传输监听 host:port
+	Advertise         string   `yaml:"advertise"`         // 对外通告地址 host:port（默认同 bindAddr）
+	Peers             []string `yaml:"peers"`             // 初始成员，格式 "id/raftAddr@httpAddr"
+	RaftDir           string   `yaml:"raftDir"`           // raft 数据与快照目录
+	LeaderHTTP        string   `yaml:"leaderHttp"`        // 本节点 HTTP 地址 host:port，供重定向
+	Bootstrap         bool     `yaml:"bootstrap"`         // 是否首次引导集群
+	SnapshotThreshold uint64   `yaml:"snapshotThreshold"` // 快照阈值（日志条数）
 }
 
 // HttpServer http服务

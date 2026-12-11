@@ -39,9 +39,11 @@ COPY master/static/ /app/static/
 COPY deploy/docker/master/configs.yaml /app/configs.yaml
 
 # 18888: Web / HTTP API    16666: UDP(slave 通讯)    17777: TCP
+# 8300: Raft 集群节点间通讯（启用集群时需要）
 EXPOSE 18888/tcp
 EXPOSE 16666/udp
 EXPOSE 17777/tcp
+EXPOSE 8300/tcp
 
 # 数据目录：db、可执行文件仓库、项目文件
 VOLUME ["/data"]

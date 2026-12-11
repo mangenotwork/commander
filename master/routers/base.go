@@ -9,6 +9,7 @@ import (
 	"github.com/mangenotwork/commander/common/utils"
 	"github.com/mangenotwork/commander/master/dao"
 	"github.com/mangenotwork/commander/master/handler"
+	"github.com/mangenotwork/commander/master/raftcluster"
 
 	"github.com/gin-gonic/gin"
 )
@@ -97,6 +98,35 @@ func CorsHandler() gin.HandlerFunc {
 			ctx.JSON(http.StatusOK, "Options Request!")
 		}
 		ctx.Next()
+	}
+}
+
+// LeaderRedirect 集群模式下，非 Leader 节点把请求 307 重定向到 Leader。
+// 单机模式或未启用 raft 时直接放行。
+// 例外：登录/注册等入口页也重定向，避免用户从 Follower 登录后 token 不通用；
+// /raft/status 集群状态接口本地可读，不重定向。
+func LeaderRedirect() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		cluster := raftcluster.Global()
+		if cluster == nil || cluster.IsLeader() {
+			c.Next()
+			return
+		}
+		path := c.Request.URL.Path
+		if path == "/raft/status" {
+			c.Next()
+			return
+		}
+		leaderHTTP := cluster.LeaderHTTPAddr()
+		if leaderHTTP == "" {
+			// 选举中，暂无 Leader：返回 503 让调用方重试
+			c.JSON(503, gin.H{"code": 503, "msg": "集群正在选举 Leader，请稍后重试"})
+			c.Abort()
+			return
+		}
+		target := "http://" + leaderHTTP + c.Request.URL.RequestURI()
+		c.Redirect(307, target)
+		c.Abort()
 	}
 }
 
