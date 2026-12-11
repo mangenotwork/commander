@@ -22,8 +22,18 @@ type Stream struct {
 	Data    []byte      // 数据
 }
 
-// Packet 封包
+// Packet 封包。
+// 启用加密（crypto.enable=true 且 mode!=off）时走 v2 AES-GCM，否则保持 v1 明文，
+// 对外签名不变，所有既有调用点无需修改。
 func Packet(cmd CommandCode, ctxId string, data []byte) ([]byte, error) {
+	if modeV2() {
+		return packetV2(cmd, ctxId, data)
+	}
+	return packetV1(cmd, ctxId, data)
+}
+
+// packetV1 原始明文封包（未启用加密时使用）
+func packetV1(cmd CommandCode, ctxId string, data []byte) ([]byte, error) {
 	var (
 		err    error
 		stream []byte

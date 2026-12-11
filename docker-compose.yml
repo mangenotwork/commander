@@ -36,6 +36,8 @@ services:
       - "17777:17777/tcp"   # TCP（预留端口，当前版本未使用）
     environment:
       TZ: Asia/Shanghai
+      # UDP 通讯加密口令，须与 slave 一致；生产建议改为长随机值
+      COMMANDER_UDP_SECRET: ${COMMANDER_UDP_SECRET:-commander}
     volumes:
       - master-data:/data
       # 如需自定义配置，取消下面注释并修改文件：
@@ -55,6 +57,8 @@ services:
       - master
     environment:
       TZ: Asia/Shanghai
+      # UDP 通讯加密口令，须与 master 一致
+      COMMANDER_UDP_SECRET: ${COMMANDER_UDP_SECRET:-commander}
     volumes:
       - slave-linux-data:/data
       # 管理宿主机 Docker 需要挂载 socket

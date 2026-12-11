@@ -8,6 +8,7 @@ import (
 	"github.com/mangenotwork/commander/common/check"
 	"github.com/mangenotwork/commander/common/conf"
 	"github.com/mangenotwork/commander/common/logger"
+	"github.com/mangenotwork/commander/common/protocol"
 	"github.com/mangenotwork/commander/master/cron"
 	"github.com/mangenotwork/commander/master/dao"
 	"github.com/mangenotwork/commander/master/http_server"
@@ -18,6 +19,12 @@ func main() {
 	conf.MasterInitConf()
 	check.MasterInitPath()
 	dao.DBInit()
+
+	// 初始化 UDP 通讯加密。必须在 UDP 服务启动前完成。
+	if err := initCrypto(); err != nil {
+		logger.Error("UDP 加密初始化失败，服务终止: ", err)
+		panic(err)
+	}
 	logger.Info("启动服务......")
 
 	// 启动 Master UDP 服务
@@ -48,4 +55,18 @@ func main() {
 
 	select {}
 
+}
+
+// initCrypto 从 configs.yaml 的 crypto 段初始化 UDP 加密层。
+func initCrypto() error {
+	c := conf.MasterConf.Crypto
+	if c == nil {
+		return nil // 未配置则保持 v1 明文，向后兼容
+	}
+	return protocol.InitCrypto(protocol.CryptoConfig{
+		Enable:     c.Enable,
+		Mode:       protocol.CryptoMode(c.Mode),
+		Secret:     c.Secret,
+		TimeWindow: c.TimeWindow,
+	})
 }

@@ -31,3 +31,11 @@ security:
   lockMinutes: 30
   auditRetentionDays: 90
   trustedProxies: []
+
+# UDP 通讯加密（必须与 slave 的 crypto.secret 完全一致）
+# secret 可直接写明文（如 commander），也支持 ${ENV_NAME} 从环境变量读取
+crypto:
+  enable: true
+  mode: strict
+  secret: "commander"
+  timeWindow: 60

@@ -5,3 +5,6 @@
 
 # 本地数据/配置（Docker 部署时挂载的目录）
 /deploy/docker/data/
+
+# WorkBuddy 工作区本地数据（记忆、日志等，不提交）
+.workbuddy/

@@ -15,3 +15,13 @@ dbPath:
 fileServer:
   port: 18889
   secret: "jsabweuhfdhjadsghja"
+
+# UDP 通讯加密（必须与 master 的 crypto.secret 完全一致）
+# slaveId: 本节点标识（如主机名/IP），作为 KeyID 参与认证，便于 master 识别
+# secret:  通讯口令，与 master 保持一致（明文 commander 或 ${ENV_NAME}）
+crypto:
+  enable: true
+  mode: strict
+  secret: "commander"
+  slaveId: "slave-linux-01"
+  timeWindow: 60

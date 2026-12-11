@@ -4,3 +4,11 @@ master:
 
 # master HTTP 通讯地址
 masterHttp: "http://10.0.40.203:18888"
+
+# UDP 通讯加密（必须与 master 的 crypto.secret 完全一致）
+crypto:
+  enable: true
+  mode: strict
+  secret: "commander"
+  slaveId: "slave-windows-01"
+  timeWindow: 60

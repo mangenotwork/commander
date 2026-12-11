@@ -25,6 +25,9 @@ services:
       args:
         WINDOWS_BASE: ${WINDOWS_BASE:-mcr.microsoft.com/windows/servercore:ltsc2022}
     restart: unless-stopped
+    # UDP 通讯加密口令，须与 master 一致
+    environment:
+      COMMANDER_UDP_SECRET: ${COMMANDER_UDP_SECRET:-commander}
     # 单独使用 Docker 部署 slave 时，一般需要想上报宿主机信息，
     # 但 Windows 容器无法像 Linux 一样共享宿主机命名空间，默认按 NAT 网络运行。
     #

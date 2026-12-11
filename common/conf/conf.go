@@ -22,6 +22,7 @@ type masterConfigs struct {
 	Jwt        *Jwt            `yaml:"jwt"`
 	DBPath     *DBPath         `yaml:"dbPath"`
 	Security   *SecurityConfig `yaml:"security"`
+	Crypto     *CryptoConfig   `yaml:"crypto"`
 }
 
 // slaveConfigs slave 配置
@@ -30,6 +31,17 @@ type slaveConfigs struct {
 	MasterHttp string           `yaml:"masterHttp"`
 	DBPath     *DBPath          `yaml:"dbPath"`
 	FileServer *SlaveFileServer `yaml:"fileServer"`
+	Crypto     *CryptoConfig    `yaml:"crypto"`
+}
+
+// CryptoConfig UDP 通讯加密配置（master 与 slave 共用）
+// Secret 支持 ${ENV_NAME} 从环境变量读取，避免密钥硬编码进配置文件。
+type CryptoConfig struct {
+	Enable     bool   `yaml:"enable"`
+	Mode       string `yaml:"mode"`       // off / relaxed / strict，默认 strict
+	Secret     string `yaml:"secret"`     // 32 字节的 hex 或 base64
+	SlaveID    string `yaml:"slaveId"`    // 仅 slave 需要，作为 KeyID 参与认证
+	TimeWindow int    `yaml:"timeWindow"` // 防重放时间窗（秒），默认 60
 }
 
 // HttpServer http服务

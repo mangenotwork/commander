@@ -33,3 +33,17 @@ security:
   lockMinutes: 30
   auditRetentionDays: 90
   trustedProxies: []
+
+# UDP 通讯加密（master 与所有 slave 必须使用相同的 secret）
+# enable:      是否启用，false 则保持明文 v1（用于回滚）
+# mode:        strict=只接受加密包（推荐）；relaxed=灰度期同时接受明文；
+#              off=不加密（等价于 enable:false）
+# secret:      通讯口令（master 与所有 slave 必须一致）
+#              可直接写明文（如 commander，程序用 SHA256 派生密钥），
+#              也支持 ${ENV_NAME} 从环境变量读取；生产建议改为长随机值
+# timeWindow:  防重放时间窗口（秒），默认 60
+crypto:
+  enable: true
+  mode: strict
+  secret: "commander"
+  timeWindow: 60

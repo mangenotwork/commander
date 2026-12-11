@@ -136,7 +136,7 @@
 
             <div class="dash-srvs">
 
-                <div class="dash-srv" :class="{'is-off': item.online != '在线'}" v-for="item in slve_info" :key="item.ip">
+                <div class="dash-srv is-clickable" :class="{'is-off': item.online != '在线'}" v-for="item in slve_info" :key="item.ip" @click="GoToSlave(item, $event)">
                     <div class="dash-srv-head">
                         <span class="dash-dot"></span>
                         <a class="dash-srv-name" :href="'/slave/'+item.ip">{{item.host_name || item.ip}}</a>
@@ -307,6 +307,17 @@
             now_slave: {},
         },
         methods: {
+            // 点击服务器卡片任意空白处，直接进入该服务器的管理页
+            GoToSlave: function (item, event){
+                // 卡片内的链接/按钮各自处理，避免误触发整卡跳转
+                if (event && event.target && event.target.closest && event.target.closest('a, button')) {
+                    return;
+                }
+                if (!item || !item.ip) {
+                    return;
+                }
+                window.location.href = "/slave/" + item.ip;
+            },
             GetSlveInfo:function (){
                 const t = this;
                 AjaxRequest(t.url.SlaveList(), {}, "GET", function(d){

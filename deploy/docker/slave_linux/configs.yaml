@@ -21,3 +21,11 @@ dbPath:
 fileServer:
   port: "18889"
   secret: "commander-docker-file-secret-change-me"
+
+# UDP 通讯加密（必须与 master 的 crypto.secret 完全一致）
+crypto:
+  enable: true
+  mode: strict
+  secret: "commander"
+  slaveId: "slave-linux-01"
+  timeWindow: 60

@@ -60,6 +60,7 @@ $mockVue = @"
         data: { slve_info: mockServers, now_slave: {} },
         methods: {
             GetSlveInfo: function () {},
+            GoToSlave: function (item, event) { if (event && event.target && event.target.closest && event.target.closest('a, button')) { return; } console.log('goto slave', item && item.ip); },
             SlaveInfo: function (item) { this.now_slave = item; },
             DeleteSlave: function () {},
             OpenSSH: function () {},

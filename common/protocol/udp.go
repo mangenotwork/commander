@@ -217,7 +217,12 @@ func UDPClient(handler Handler, fs []func(conn *net.UDPConn), errFs []func()) {
 
 			if n >= 33 {
 				packet := data[:n]
-				s := DecryptPacket(packet, n)
+				// 完整校验：GCM 认证 + 时间戳窗口 + 防重放；失败直接丢弃。
+				s, openErr := OpenPacket(packet)
+				if openErr != nil {
+					logger.Warn("[UDP 丢弃非法包] ", openErr)
+					continue
+				}
 				// TODO 中间件
 				logger.Info("Command = ", s.Sign, s.CtxId, s.Command.Chinese())
 				//logger.Info("读到数据 packet = ", string(packet))

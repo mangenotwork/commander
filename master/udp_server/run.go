@@ -43,7 +43,12 @@ func RunUDPServer() {
 			_ = protocol.AllUdpClient.Set(client, 31*time.Second)
 			if n > 25 {
 				packet := data[:n]
-				s := protocol.DecryptPacket(packet, n)
+				// 完整校验：GCM 认证 + 时间戳窗口 + 防重放；失败直接丢弃，不进入业务处理。
+				s, err := protocol.OpenPacket(packet)
+				if err != nil {
+					logger.Warnf("[UDP 丢弃非法包] slave:%s; 原因:%v", client.IP, err)
+					continue
+				}
 				logger.Infof("[UDP Packet]slave:%s; sign:%s; ctx:%s| %s;",
 					client.IP, s.Sign, s.CtxId, s.Command.Chinese())
 				go Handle(client, s)

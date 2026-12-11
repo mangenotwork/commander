@@ -597,6 +597,17 @@ pre {
     padding: 16px 16px 14px;
 }
 
+.dash-srv.is-clickable {
+    cursor: pointer;
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.dash-srv.is-clickable:hover {
+    border-color: var(--pri);
+    box-shadow: 0 6px 18px rgba(16, 24, 40, .10);
+    transform: translateY(-1px);
+}
+
 .dash-srv::before {
     content: "";
     position: absolute;
